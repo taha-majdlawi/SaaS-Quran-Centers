@@ -145,9 +145,10 @@ export function SiteChat({ locale, autoOpen = false }: { locale: string; autoOpe
   }, []);
 
   // the home page greets the visitor with the panel already open, once they have had
-  // a moment to see the page; not again after they close it in this visit
+  // a moment to see the page; not again after they close it in this visit. Computers
+  // only: on a phone the panel would cover most of the screen.
   useEffect(() => {
-    if (!autoOpen) return;
+    if (!autoOpen || !window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches) return;
     let closed = false;
     try {
       closed = sessionStorage.getItem(DISMISSED) === '1';
