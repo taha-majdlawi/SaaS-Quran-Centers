@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/supabase/supabase_client.dart';
 import '../../core/tenant/tenant_controller.dart';
@@ -139,8 +138,8 @@ class _EventFormScreenState extends State<EventFormScreen> {
       } else {
         context.pop();
       }
-    } on PostgrestException catch (e) {
-      setState(() => _error = e.message);
+    } catch (e) {
+      setState(() => _error = friendlyError(e, currentStrings.common.actionFailed));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -161,9 +160,14 @@ class _EventFormScreenState extends State<EventFormScreen> {
     if (ok != true) return;
     try {
       await _repository.deleteEntry(_orgId, widget.entryId!);
-      if (mounted) context.go('/calendar');
-    } on PostgrestException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) {
+        // back to the list, keeping what is under it: leave the form, then the entry that no longer exists
+        final router = GoRouter.of(context);
+        if (router.canPop()) router.pop();
+        if (router.canPop()) router.pop();
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = friendlyError(e, currentStrings.common.actionFailed));
     }
   }
 

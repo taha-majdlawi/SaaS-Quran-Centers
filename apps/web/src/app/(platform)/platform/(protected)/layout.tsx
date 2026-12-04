@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   LogOut,
   Megaphone,
+  MessagesSquare,
   ScrollText,
   Settings,
   ToggleLeft,
@@ -45,6 +46,9 @@ export default async function PlatformProtectedLayout({ children }: { children: 
   const alertCount = ((alerts as { rows?: unknown[] } | null)?.rows ?? []).length;
   const { data: openErrors } = await supabase.rpc('platform_open_error_count');
   const errorCount = Number(openErrors ?? 0);
+  // visitors the assistant handed over to a person (0100)
+  const { data: waitingChats } = await supabase.rpc('platform_ai_waiting_count');
+  const chatCount = Number(waitingChats ?? 0);
 
   // the page being shown (middleware.ts): its menu entry is highlighted
   const here = '/' + (((await headers()).get('x-bustan-path') ?? '').split('/').filter(Boolean)[0] ?? '');
@@ -53,6 +57,7 @@ export default async function PlatformProtectedLayout({ children }: { children: 
     { href: '/organizations', label: 'المراكز', icon: Building2 },
     { href: '/alerts', label: 'تنبيهات المراكز', icon: BellRing, count: alertCount },
     { href: '/errors', label: 'الأخطاء', icon: Bug, count: errorCount },
+    { href: '/conversations', label: 'المحادثات', icon: MessagesSquare, count: chatCount },
     { href: '/users', label: 'الحسابات', icon: Users },
     { href: '/plans', label: 'الخطط والحدود', icon: Layers },
     { href: '/billing', label: 'المدفوعات والاشتراكات', icon: CreditCard },
@@ -64,7 +69,7 @@ export default async function PlatformProtectedLayout({ children }: { children: 
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="shrink-0 border-b border-gray-200 bg-white p-4 md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto md:border-b-0 md:border-e">
+      <aside className="vt-sidebar shrink-0 border-b border-gray-200 bg-white p-4 md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto md:border-b-0 md:border-e">
         <div className="mb-5 flex items-center gap-3 px-1">
           <PlatformLogo size={40} />
           <div className="leading-tight">
@@ -101,7 +106,7 @@ export default async function PlatformProtectedLayout({ children }: { children: 
           </SubmitButton>
         </form>
       </aside>
-      <main className="min-w-0 flex-1 p-4 sm:p-8">
+      <main className="garden-main min-w-0 flex-1 p-4 sm:p-8">
         {mfaUnavailable && (
           <p className="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
             التحقق بخطوتين غير مفعّل بعد: Supabase رفض إعداده. فعّل TOTP من لوحة Supabase (Authentication ← Multi-Factor)، ثم{' '}

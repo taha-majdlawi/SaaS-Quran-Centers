@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/supabase/supabase_client.dart';
 import '../../core/tenant/organization.dart';
@@ -79,15 +78,16 @@ class _SerdListScreenState extends State<SerdListScreen> {
 
   void _reload() => setState(() => _future = _load(_loadedForOrgId!));
 
-  Future<void> _run(Future<void> Function() action, String done) async {
+  Future<void> _run(Future<void> Function() action, String done, {bool celebrate = false}) async {
     try {
       await action();
       if (mounted) {
+        if (celebrate) celebrateWithLeaves(context);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(done)));
         _reload();
       }
-    } on PostgrestException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyError(e, tr(context).common.actionFailed))));
     }
   }
 
@@ -119,7 +119,7 @@ class _SerdListScreenState extends State<SerdListScreen> {
       );
       if (studentId == null) return;
     }
-    await _run(() => _repository.review(row.id, 'approve', studentId: studentId), currentStrings.serd.approved);
+    await _run(() => _repository.review(row.id, 'approve', studentId: studentId), currentStrings.serd.approved, celebrate: true);
   }
 
   Future<void> _reject(SerdRow row) async {
