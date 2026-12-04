@@ -81,6 +81,14 @@ export function readModelReply(raw: string): { text: string; handoff: boolean } 
   return { text, handoff };
 }
 
+/**
+ * The visitor plainly asks for a person. Checked in code as well as by the model, so
+ * such a request always reaches the owner's inbox even when a small model forgets the marker.
+ */
+export function wantsPerson(text: string): boolean {
+  return /(أكلم|اكلم|أتكلم|اتكلم|أتحدث|اتحدث|أتواصل|اتواصل|تواصل)\s*(مع)?\s*(أحد|احد|شخص|حدا|موظف|انسان|إنسان|الإدارة|الادارة|المسؤول|الدعم|فريق)|موظف|شخص حقيقي|إنسان حقيقي|خدمة العملاء|\b(human|real person|representative|talk to (someone|a person|support|an agent))\b/i.test(text);
+}
+
 /** Splits text into plain parts and links, so the bubble can show links without HTML injection. */
 export function linkParts(text: string): { text: string; href?: string }[] {
   const parts: { text: string; href?: string }[] = [];
