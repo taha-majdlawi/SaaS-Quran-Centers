@@ -19,6 +19,7 @@ import {
   MessagesSquare,
   ScrollText,
   Settings,
+  Sparkles,
   ToggleLeft,
   Users,
   type LucideIcon,
@@ -54,6 +55,7 @@ export default async function PlatformProtectedLayout({ children }: { children: 
   const here = '/' + (((await headers()).get('x-bustan-path') ?? '').split('/').filter(Boolean)[0] ?? '');
   const nav: { href: string; label: string; icon: LucideIcon; count?: number }[] = [
     { href: '/', label: 'نظرة عامة', icon: LayoutDashboard },
+    { href: '/assistant', label: 'مساعد المالك', icon: Sparkles },
     { href: '/organizations', label: 'المراكز', icon: Building2 },
     { href: '/alerts', label: 'تنبيهات المراكز', icon: BellRing, count: alertCount },
     { href: '/errors', label: 'الأخطاء', icon: Bug, count: errorCount },

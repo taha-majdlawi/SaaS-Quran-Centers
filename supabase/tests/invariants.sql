@@ -106,6 +106,8 @@ begin
   if v_n > 0 then v_fail := v_fail || text 'student sees other centers'; end if;
   begin perform public.center_report(v_org); v_fail := v_fail || text 'student can run center_report'; exception when others then null; end;
   begin perform public.admin_attention(v_org); v_fail := v_fail || text 'student can run admin_attention'; exception when others then null; end;
+  begin perform public.center_ai_take(v_org); v_fail := v_fail || text 'student can use the director assistant'; exception when others then null; end;
+  begin perform public.platform_ai_take(); v_fail := v_fail || text 'student can use the owner assistant'; exception when others then null; end;
   begin perform public.platform_overview(); v_fail := v_fail || text 'student can run platform_overview'; exception when others then null; end;
   begin perform public.platform_set_org(v_org, 'suspended'); v_fail := v_fail || text 'student can run platform_set_org'; exception when others then null; end;
   reset role;

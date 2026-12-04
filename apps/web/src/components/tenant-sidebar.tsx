@@ -13,6 +13,7 @@ import { StaffNav, type NavSectionView } from '@/components/staff-nav';
 // migration 0015's member_has_module()).
 export const TENANT_MODULES = [
   { slug: 'dashboard', label: 'لوحة التحكم' },
+  { slug: 'assistant', label: 'مساعد المدير', adminOnly: true },
   { slug: 'quran', label: 'المصحف' },
   { slug: 'students', label: 'الطلاب', module: 'students' },
   { slug: 'teachers', label: 'المعلمون', adminOnly: true },
@@ -47,7 +48,7 @@ export const TENANT_MODULES = [
 
 /** Which menu section each page sits in (same groups as the mobile app's drawer). */
 const SECTION_OF: Record<string, 'teaching' | 'motivation' | 'comms' | 'admin' | null> = {
-  dashboard: null, quran: null, search: null,
+  dashboard: null, assistant: null, quran: null, search: null,
   students: 'teaching', teachers: 'teaching', circles: 'teaching', stages: 'teaching', attendance: 'teaching',
   gatherings: 'teaching', recitations: 'teaching', 'external-recitations': 'teaching', reviews: 'teaching', serd: 'teaching',
   points: 'motivation', badges: 'motivation', market: 'motivation', 'circle-challenges': 'motivation',
