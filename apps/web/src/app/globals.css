@@ -387,9 +387,6 @@ html:not([dir]) {
   transform-origin: bottom right;
   animation: site-chat-open 0.22s ease-out;
 }
-[dir='rtl'] .site-chat-panel {
-  transform-origin: bottom left;
-}
 @keyframes site-chat-open {
   from {
     opacity: 0;
@@ -403,10 +400,10 @@ html:not([dir]) {
   0%,
   86%,
   100% {
-    box-shadow: 0 10px 20px -6px rgb(15 63 45 / 0.45);
+    box-shadow: 0 10px 20px -6px rgb(120 84 18 / 0.45);
   }
   93% {
-    box-shadow: 0 0 0 10px rgb(30 122 84 / 0.12), 0 10px 20px -6px rgb(15 63 45 / 0.45);
+    box-shadow: 0 0 0 10px rgb(217 174 75 / 0.2), 0 10px 20px -6px rgb(120 84 18 / 0.45);
   }
 }
 .site-chat-dots {

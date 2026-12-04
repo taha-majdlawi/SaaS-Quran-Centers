@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { cleanVisitorText, isUuid, isVisitorKey, ownerIsTalking, readModelReply, toModelHistory, type StoredMessage } from '@/lib/ai/chat-core';
+import { cleanVisitorText, isUuid, isVisitorKey, ownerIsTalking, readModelReply, toModelHistory, wantsPerson, type StoredMessage } from '@/lib/ai/chat-core';
 import { CONTACT, publicSystemPrompt, type KnowledgePlan } from '@/lib/ai/knowledge';
-import { AiUnavailable, generateReply } from '@/lib/ai/provider';
+import { AiUnavailable, CHAT_MODELS, generateReply } from '@/lib/ai/provider';
 
 // The website's chat bubble (components/site-chat.tsx). Anyone may ask, so every
 // guard lives here: the visitor proves a conversation is theirs with the random key
@@ -35,7 +35,7 @@ function newVisitorKey(): string {
 const sinceMinutes = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 
 async function post(request: Request) {
-  let body: { conversationId?: unknown; visitorKey?: unknown; message?: unknown; locale?: unknown; page?: unknown };
+  let body: { conversationId?: unknown; visitorKey?: unknown; message?: unknown; locale?: unknown; page?: unknown; model?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -111,7 +111,10 @@ async function post(request: Request) {
   if (ownerIsTalking(history)) return NextResponse.json({ ...base, reply: null, waiting: true });
 
   let reply = FALLBACK;
-  let handoff = false;
+  let handoff = wantsPerson(text);
+  // one of the listed free models may be asked for by name (to compare them on the live
+  // site); anything else uses the configured one. The same limits apply either way.
+  const model = (CHAT_MODELS as readonly string[]).includes(body.model as string) ? (body.model as string) : undefined;
   const dayStart = new Date();
   dayStart.setUTCHours(0, 0, 0, 0);
   const { count: usedToday } = await admin
@@ -123,10 +126,10 @@ async function post(request: Request) {
   if ((usedToday ?? 0) < LIMITS.repliesPerDay) {
     try {
       const { data: plans } = await admin.rpc('public_plans');
-      const raw = await generateReply({ system: publicSystemPrompt((plans ?? []) as KnowledgePlan[], 'web'), history: toModelHistory(history) });
+      const raw = await generateReply({ system: publicSystemPrompt((plans ?? []) as KnowledgePlan[], 'web'), history: toModelHistory(history), model });
       const read = readModelReply(raw);
       if (read.text) reply = read.text;
-      handoff = read.handoff;
+      handoff = handoff || read.handoff;
     } catch (e) {
       if (!(e instanceof AiUnavailable)) console.error('site chat: model failed', e);
       handoff = true; // a person should see a visitor the assistant could not answer

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HANDOFF_MARK, cleanVisitorText, isVisitorKey, linkParts, ownerIsTalking, readModelReply, toModelHistory, type StoredMessage } from './chat-core';
+import { HANDOFF_MARK, cleanVisitorText, wantsPerson, isVisitorKey, linkParts, ownerIsTalking, readModelReply, toModelHistory, type StoredMessage } from './chat-core';
 import { plansText, publicSystemPrompt } from './knowledge';
 
 const msg = (id: number, role: StoredMessage['role'], body: string, at = '2026-12-04T10:00:00Z'): StoredMessage => ({ id, role, body, created_at: at });
@@ -76,5 +76,13 @@ test('plans come from the live list and the prompt carries the rules and the Gaz
   const p = publicSystemPrompt([], 'web');
   assert.match(p, /قطاع غزة/);
   assert.ok(p.includes(HANDOFF_MARK));
-  assert.match(p, /لا تملك أي وصول لبيانات أي مركز/);
+  assert.match(p, /ليس لديك أي وصول لبيانات أي مركز/);
+});
+
+test('a plain request for a person is caught without the model', () => {
+  assert.ok(wantsPerson('أريد أن أكلم أحدًا من الإدارة'));
+  assert.ok(wantsPerson('بدي اتواصل مع موظف'));
+  assert.ok(wantsPerson('Can I talk to a real person?'));
+  assert.ok(!wantsPerson('كم سعر الاشتراك؟'));
+  assert.ok(!wantsPerson('هل يوجد تطبيق للجوال؟'));
 });

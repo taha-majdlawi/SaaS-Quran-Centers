@@ -16,6 +16,8 @@ interface Line {
 }
 
 const STORE = 'bustan-site-chat';
+/** Set when the visitor closes the panel, so it does not open by itself again this visit. */
+const DISMISSED = 'bustan-site-chat-closed';
 
 const STRINGS = {
   ar: {
@@ -84,15 +86,31 @@ function Text({ body }: { body: string }) {
   );
 }
 
-export function SiteChat({ locale }: { locale: string }) {
+export function SiteChat({ locale, autoOpen = false }: { locale: string; autoOpen?: boolean }) {
   const t = locale === 'ar' ? STRINGS.ar : STRINGS.en;
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  const opened = useRef<'auto' | 'hand'>('hand');
+  const setOpen = useCallback((next: boolean | ((v: boolean) => boolean)) => {
+    setOpenState((prev) => {
+      const v = typeof next === 'function' ? next(prev) : next;
+      if (prev && !v) {
+        try {
+          sessionStorage.setItem(DISMISSED, '1');
+        } catch {
+          // private window: it may open again on the next visit, nothing more
+        }
+      }
+      return v;
+    });
+  }, []);
   const [lines, setLines] = useState<Line[]>([]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const conv = useRef<{ id: string; key: string } | null>(null);
   const lastId = useRef(0);
+  /** A message is on its way: the timer must not fetch it too, or it shows twice. */
+  const sending = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -108,7 +126,7 @@ export function SiteChat({ locale }: { locale: string }) {
 
   const pull = useCallback(async () => {
     const c = conv.current;
-    if (!c) return;
+    if (!c || sending.current) return;
     try {
       const res = await fetch(`/api/chat?c=${encodeURIComponent(c.id)}&k=${encodeURIComponent(c.key)}&after=${lastId.current}`, { cache: 'no-store' });
       if (res.status === 404) {
@@ -126,12 +144,31 @@ export function SiteChat({ locale }: { locale: string }) {
     conv.current = readStore();
   }, []);
 
+  // the home page greets the visitor with the panel already open, once they have had
+  // a moment to see the page; not again after they close it in this visit
+  useEffect(() => {
+    if (!autoOpen) return;
+    let closed = false;
+    try {
+      closed = sessionStorage.getItem(DISMISSED) === '1';
+    } catch {
+      // no storage: open anyway
+    }
+    if (closed) return;
+    const timer = setTimeout(() => {
+      opened.current = 'auto';
+      setOpenState(true);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [autoOpen]);
+
   // while open: load once, then pick up the team's answers
   useEffect(() => {
     if (!open) return;
     void pull();
     const timer = setInterval(() => void pull(), 20_000);
-    inputRef.current?.focus();
+    if (opened.current === 'hand') inputRef.current?.focus();
+    opened.current = 'hand';
     return () => clearInterval(timer);
   }, [open, pull]);
 
@@ -154,6 +191,7 @@ export function SiteChat({ locale }: { locale: string }) {
     const tempId = `tmp-${Date.now()}`;
     setLines((prev) => [...prev, { id: tempId, role: 'user', body: message }]);
     setBusy(true);
+    sending.current = true;
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
@@ -169,7 +207,12 @@ export function SiteChat({ locale }: { locale: string }) {
       }
       conv.current = { id: data.conversationId, key: data.visitorKey };
       writeStore(conv.current);
-      setLines((prev) => prev.map((l) => (l.id === tempId ? { ...l, id: data.userMessageId ?? tempId } : l)));
+      // the stored copy may already be on screen (a fetch that started before this send): keep one
+      setLines((prev) =>
+        prev.some((l) => l.id === data.userMessageId)
+          ? prev.filter((l) => l.id !== tempId)
+          : prev.map((l) => (l.id === tempId ? { ...l, id: data.userMessageId ?? tempId } : l)),
+      );
       if (typeof data.userMessageId === 'number') lastId.current = Math.max(lastId.current, data.userMessageId);
       if (data.reply) merge([data.reply as Line]);
       if (data.waiting) setStatus(t.waiting);
@@ -179,17 +222,20 @@ export function SiteChat({ locale }: { locale: string }) {
       setDraft(message);
       setStatus(t.failed);
     } finally {
+      sending.current = false;
       setBusy(false);
       inputRef.current?.focus();
     }
   }
 
   return (
-    <div className="fixed bottom-4 end-4 z-40 print:hidden" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+    // bottom right in every language: the growing tree (components/growing-tree.tsx) stands bottom left
+    <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end print:hidden" dir="ltr">
       {open && (
         <section
           role="dialog"
           aria-label={t.title}
+          dir={locale === 'ar' ? 'rtl' : 'ltr'}
           className="site-chat-panel mb-3 flex h-[min(34rem,calc(100dvh-6rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-black/10 bg-[#FBFAF6] shadow-2xl"
         >
           <header className="flex items-center gap-3 bg-gradient-to-l from-[#0F3F2D] to-[#1E7A54] px-4 py-3 text-white">
@@ -292,7 +338,7 @@ export function SiteChat({ locale }: { locale: string }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? t.close : t.open}
-        className="site-chat-fab ms-auto grid h-14 w-14 place-items-center rounded-full bg-[#1E7A54] text-white shadow-lg ring-4 ring-white/70 transition hover:scale-105"
+        className="site-chat-fab grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-[#D9AE4B] to-[#A87A22] text-white shadow-lg ring-4 ring-white/80 transition hover:scale-105"
       >
         {open ? <X size={24} aria-hidden /> : <MessageCircle size={26} aria-hidden />}
       </button>

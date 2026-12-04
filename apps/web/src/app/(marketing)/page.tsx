@@ -356,7 +356,7 @@ export default async function MarketingHomePage() {
           </div>
         </div>
       </footer>
-      <SiteChat locale={locale} />
+      <SiteChat locale={locale} autoOpen />
     </div>
   );
 }
