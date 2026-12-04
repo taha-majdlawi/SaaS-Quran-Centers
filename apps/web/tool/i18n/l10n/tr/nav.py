@@ -1,5 +1,6 @@
 # nav - Türkçe. Same keys as the spec's English column.
 T = {'items': {'dashboard': 'Kontrol paneli',
+           'assistant': 'Müdür asistanı',
            'quran': 'Kur’an',
            'students': 'Öğrenciler',
            'teachers': 'Öğretmenler',

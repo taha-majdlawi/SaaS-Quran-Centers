@@ -1,5 +1,6 @@
 # nav - Français. Same keys as the spec's English column.
 T = {'items': {'dashboard': 'Tableau de bord',
+           'assistant': 'Assistant du directeur',
            'quran': 'Coran',
            'students': 'Élèves',
            'teachers': 'Enseignants',
