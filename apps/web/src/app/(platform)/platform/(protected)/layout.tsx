@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   LogOut,
   Megaphone,
+  MessagesSquare,
   ScrollText,
   Settings,
   ToggleLeft,
@@ -45,6 +46,9 @@ export default async function PlatformProtectedLayout({ children }: { children: 
   const alertCount = ((alerts as { rows?: unknown[] } | null)?.rows ?? []).length;
   const { data: openErrors } = await supabase.rpc('platform_open_error_count');
   const errorCount = Number(openErrors ?? 0);
+  // visitors the assistant handed over to a person (0100)
+  const { data: waitingChats } = await supabase.rpc('platform_ai_waiting_count');
+  const chatCount = Number(waitingChats ?? 0);
 
   // the page being shown (middleware.ts): its menu entry is highlighted
   const here = '/' + (((await headers()).get('x-bustan-path') ?? '').split('/').filter(Boolean)[0] ?? '');
@@ -53,6 +57,7 @@ export default async function PlatformProtectedLayout({ children }: { children: 
     { href: '/organizations', label: 'المراكز', icon: Building2 },
     { href: '/alerts', label: 'تنبيهات المراكز', icon: BellRing, count: alertCount },
     { href: '/errors', label: 'الأخطاء', icon: Bug, count: errorCount },
+    { href: '/conversations', label: 'المحادثات', icon: MessagesSquare, count: chatCount },
     { href: '/users', label: 'الحسابات', icon: Users },
     { href: '/plans', label: 'الخطط والحدود', icon: Layers },
     { href: '/billing', label: 'المدفوعات والاشتراكات', icon: CreditCard },
