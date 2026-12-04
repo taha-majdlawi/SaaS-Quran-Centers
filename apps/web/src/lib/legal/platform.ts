@@ -17,7 +17,7 @@ const CONTACT = 'support@bustan-alquran.com';
 export const privacy: Record<'ar' | 'en', LegalDoc> = {
   ar: {
     title: 'سياسة الخصوصية',
-    updated: 'آخر تحديث: أكتوبر 2026',
+    updated: 'آخر تحديث: ديسمبر 2026',
     intro: 'بستان القرآن منصة لإدارة مراكز تحفيظ القرآن الكريم: موقع (bustan-alquran.com) وتطبيق جوال. توضّح هذه الصفحة البيانات التي نجمعها، وكيف نستخدمها ونحميها، وحقوقك فيها.',
     sections: [
       {
@@ -34,6 +34,7 @@ export const privacy: Record<'ar' | 'en', LegalDoc> = {
           'بيانات التعليم التي يدخلها المركز: أسماء الطلاب وأرقامهم وأرقام التواصل، والحلقات، والحضور، والتسميع والحفظ والمراجعة، والنقاط والشارات، والرسوم إن فعّلها المركز.',
           'التسجيلات الصوتية للتسميع التي يرسلها الطالب لمعلمه، والصور المرسلة في المحادثات.',
           'بيانات تقنية: رمز الإشعارات للجهاز، وتقارير الأعطال (دون محتوى شخصي) لإصلاح المشكلات.',
+          'محادثات زوار الموقع مع «مساعد بستان القرآن»: نص الأسئلة والردود، لنرد على الزائر ونحسّن الإجابات، مع بصمة مشفّرة غير قابلة للعكس لعنوان الاتصال لمنع إساءة الاستخدام. المساعد لا يصل إلى بيانات أي مركز.',
         ],
       },
       {
@@ -47,7 +48,7 @@ export const privacy: Record<'ar' | 'en', LegalDoc> = {
         heading: 'مزوّدو الخدمة',
         body: [
           'قاعدة البيانات والتخزين وتسجيل الدخول: Supabase.',
-          'استضافة الموقع والفحص الآلي للتسميع: Cloudflare.',
+          'استضافة الموقع والفحص الآلي للتسميع وإجابات مساعد الموقع: Cloudflare.',
           'إشعارات الجوال: Google Firebase.',
           'تسجيل الدخول بحساب Google لمن يختاره: Google.',
           'رسائل البريد (تأكيد الحساب وإعادة كلمة السر): Resend.',
@@ -78,7 +79,7 @@ export const privacy: Record<'ar' | 'en', LegalDoc> = {
   },
   en: {
     title: 'Privacy Policy',
-    updated: 'Last updated: October 2026',
+    updated: 'Last updated: December 2026',
     intro: 'Bustan Al-Quran is a platform for running Quran memorization centers: a website (bustan-alquran.com) and a mobile app. This page explains what data we collect, how we use and protect it, and your rights.',
     sections: [
       {
@@ -95,6 +96,7 @@ export const privacy: Record<'ar' | 'en', LegalDoc> = {
           'Teaching data entered by the center: students’ names, numbers and contact numbers, circles, attendance, recitation, memorization and review, points and badges, and fees if the center turns them on.',
           'Recitation recordings a student sends to their teacher, and pictures sent in conversations.',
           'Technical data: the device’s notification token, and crash reports (without personal content) to fix problems.',
+          'Website visitors’ chats with the “Bustan assistant”: the questions and answers, to reply to the visitor and improve the answers, with a one-way hash of the connection address to stop abuse. The assistant cannot reach any center’s data.',
         ],
       },
       {
@@ -107,7 +109,7 @@ export const privacy: Record<'ar' | 'en', LegalDoc> = {
       {
         heading: 'Service providers',
         body: [
-          'Supabase (database, storage, sign-in), Cloudflare (website hosting and automatic recitation checks), Google Firebase (mobile notifications), Google (Google sign-in, for those who choose it) and Resend (email: account confirmation and password reset).',
+          'Supabase (database, storage, sign-in), Cloudflare (website hosting, automatic recitation checks and the website assistant’s answers), Google Firebase (mobile notifications), Google (Google sign-in, for those who choose it) and Resend (email: account confirmation and password reset).',
         ],
       },
       {

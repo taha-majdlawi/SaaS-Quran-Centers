@@ -6,6 +6,7 @@ import { LOCALES, fmt } from '@/lib/i18n/config';
 import { createClient } from '@/lib/supabase/server';
 import { QuranFont } from '@/components/quran-font';
 import { RevealOnScroll } from '@/components/reveal-on-scroll';
+import { SiteChat } from '@/components/site-chat';
 import {
   Award,
   BarChart3,
@@ -355,6 +356,7 @@ export default async function MarketingHomePage() {
           </div>
         </div>
       </footer>
+      <SiteChat locale={locale} />
     </div>
   );
 }
