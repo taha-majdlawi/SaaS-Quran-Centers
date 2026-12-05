@@ -137,6 +137,7 @@ begin
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
--- the public part is what the website assistant tells any visitor anyway
+-- signed-in assistants call it with their session; the website assistant through the service role
 revoke all on function public.ai_knowledge_text(text) from public;
-grant execute on function public.ai_knowledge_text(text) to anon, authenticated, service_role;
+revoke all on function public.ai_knowledge_text(text) from anon;
+grant execute on function public.ai_knowledge_text(text) to authenticated, service_role;
