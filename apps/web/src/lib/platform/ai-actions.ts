@@ -46,8 +46,9 @@ export async function compareModels(_prev: CompareState, formData: FormData): Pr
   const question = cleanVisitorText(formData.get('question'));
   if (!question) return { error: 'اكتب سؤالًا (حتى 1000 حرف)' };
 
-  const { data: plans } = await createAdminClient().rpc('public_plans');
-  const system = publicSystemPrompt((plans ?? []) as KnowledgePlan[], 'web');
+  const admin = createAdminClient();
+  const [{ data: plans }, { data: sections }] = await Promise.all([admin.rpc('public_plans'), admin.rpc('ai_knowledge_text', { p_scope: 'public' })]);
+  const system = publicSystemPrompt((plans ?? []) as KnowledgePlan[], 'web', sections as string | null);
   const answers = await Promise.all(
     CHAT_MODELS.map(async (model) => {
       const started = Date.now();
@@ -60,4 +61,27 @@ export async function compareModels(_prev: CompareState, formData: FormData): Pr
     }),
   );
   return { question, answers };
+}
+
+// ---- what the assistants know (/knowledge, 0102) ----------------------------------------
+
+export async function saveKnowledge(formData: FormData) {
+  const pos = Number(s(formData, 'position'));
+  await run(
+    'platform_ai_knowledge_save',
+    {
+      p_id: s(formData, 'id') || null,
+      p_title: s(formData, 'title'),
+      p_body: s(formData, 'body'),
+      p_audience: s(formData, 'audience') || 'everyone',
+      p_position: Number.isFinite(pos) ? Math.round(pos) : 100,
+      p_active: formData.get('active') === 'on',
+    },
+    '/knowledge',
+    'saved',
+  );
+}
+
+export async function deleteKnowledge(formData: FormData) {
+  await run('platform_ai_knowledge_delete', { p_id: s(formData, 'id') }, '/knowledge', 'deleted');
 }

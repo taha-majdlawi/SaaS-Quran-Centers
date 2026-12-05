@@ -9,6 +9,7 @@ import { createClient } from '@/lib/supabase/server';
 import { PlatformLogo } from '@/components/org-logo';
 import {
   BellRing,
+  BookOpen,
   Building2,
   Bug,
   CreditCard,
@@ -56,6 +57,7 @@ export default async function PlatformProtectedLayout({ children }: { children: 
   const nav: { href: string; label: string; icon: LucideIcon; count?: number }[] = [
     { href: '/', label: 'نظرة عامة', icon: LayoutDashboard },
     { href: '/assistant', label: 'مساعد المالك', icon: Sparkles },
+    { href: '/knowledge', label: 'معرفة المساعد', icon: BookOpen },
     { href: '/organizations', label: 'المراكز', icon: Building2 },
     { href: '/alerts', label: 'تنبيهات المراكز', icon: BellRing, count: alertCount },
     { href: '/errors', label: 'الأخطاء', icon: Bug, count: errorCount },

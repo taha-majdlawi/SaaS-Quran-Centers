@@ -44,7 +44,24 @@ export function plansText(plans: KnowledgePlan[]): string {
     .join('\n');
 }
 
-export function knowledgeText(plans: KnowledgePlan[]): string {
+/**
+ * What the assistants know: the sections the owner keeps on /knowledge (0102), with
+ * the live plan prices added. Without those sections (none yet, or the database
+ * unreachable) the built-in text below is used, so an assistant never goes blank.
+ */
+export function knowledgeText(plans: KnowledgePlan[], sections?: string | null): string {
+  if (sections && sections.trim()) {
+    return `# بستان القرآن
+
+${sections.trim()}
+
+## الخطط والأسعار الحالية (بالدولار، تلقائيًا من صفحة الخطط)
+${plansText(plans)}`;
+  }
+  return builtinKnowledge(plans);
+}
+
+function builtinKnowledge(plans: KnowledgePlan[]): string {
   return `# بستان القرآن
 منصة عربية لإدارة مراكز ودور تحفيظ القرآن الكريم. تجمع الحلقات والمعلمين والطلاب وأولياء الأمور في مكان واحد، على الويب وتطبيق الجوال، بلا دفاتر ولا تعقيد تقني. صوت المنصة مستوحى من البستان: المركز يبدأ «بذرة» وينمو «غرسة» ثم «شجرة».
 
@@ -95,13 +112,13 @@ ${plansText(plans)}
 - الموقع: ${CONTACT.site}`;
 }
 
-export function publicSystemPrompt(plans: KnowledgePlan[], channel: 'web' | 'whatsapp'): string {
+export function publicSystemPrompt(plans: KnowledgePlan[], channel: 'web' | 'whatsapp', sections?: string | null): string {
   const where = channel === 'web' ? 'فقاعة المحادثة على موقع بستان القرآن' : 'رقم واتساب بستان القرآن';
   // Facts first, rules last, then short examples: small free models follow what they read last.
   return `أنت «مساعد بستان القرآن»، تجيب الزوار عبر ${where}، وتعتمد فقط على المعلومات التالية.
 
 <المعلومات>
-${knowledgeText(plans)}
+${knowledgeText(plans, sections)}
 </المعلومات>
 
 طريقة الرد:

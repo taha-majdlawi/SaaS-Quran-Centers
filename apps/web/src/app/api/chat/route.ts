@@ -125,8 +125,9 @@ async function post(request: Request) {
 
   if ((usedToday ?? 0) < LIMITS.repliesPerDay) {
     try {
-      const { data: plans } = await admin.rpc('public_plans');
-      const raw = await generateReply({ system: publicSystemPrompt((plans ?? []) as KnowledgePlan[], 'web'), history: toModelHistory(history), model });
+      const [{ data: plans }, { data: sections }] = await Promise.all([admin.rpc('public_plans'), admin.rpc('ai_knowledge_text', { p_scope: 'public' })]);
+      const system = publicSystemPrompt((plans ?? []) as KnowledgePlan[], 'web', sections as string | null);
+      const raw = await generateReply({ system, history: toModelHistory(history), model });
       const read = readModelReply(raw);
       if (read.text) reply = read.text;
       handoff = handoff || read.handoff;
