@@ -36,13 +36,13 @@ async function post(request: Request): Promise<Response> {
     const { data: allowed, error } = await supabase.rpc('center_ai_take', { p_org: org.id });
     if (error) return bad('المساعد متاح لمدير المركز فقط', 403);
     if (allowed !== true) return bad('انتهت أسئلة المساعد لهذا اليوم، ويعود غدًا بإذن الله.', 429);
-    const [snapshot, facts] = await Promise.all([centerSnapshot(supabase, org.id as string), platformFacts(supabase)]);
+    const [snapshot, facts] = await Promise.all([centerSnapshot(supabase, org.id as string), platformFacts(supabase, 'center')]);
     system = directorSystemPrompt(org.name as string, snapshot, facts);
   } else if (body.kind === 'owner') {
     const { data: allowed, error } = await supabase.rpc('platform_ai_take');
     if (error) return bad('غير مصرّح', 403);
     if (allowed !== true) return bad('انتهت أسئلة المساعد لهذا اليوم، ويعود غدًا.', 429);
-    const [snapshot, facts] = await Promise.all([ownerSnapshot(supabase), platformFacts(supabase)]);
+    const [snapshot, facts] = await Promise.all([ownerSnapshot(supabase), platformFacts(supabase, 'owner')]);
     system = ownerSystemPrompt(snapshot, facts);
   } else {
     return bad('طلب غير صالح');

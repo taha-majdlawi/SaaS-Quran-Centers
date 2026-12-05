@@ -132,10 +132,10 @@ export async function ownerSnapshot(supabase: SupabaseClient): Promise<Record<st
   };
 }
 
-/** What Bustan is and offers (the same facts the website assistant answers from). */
-export async function platformFacts(supabase: SupabaseClient): Promise<string> {
-  const plans = (await settle(supabase.rpc('public_plans'))) as KnowledgePlan[] | null;
-  return knowledgeText(plans ?? []);
+/** What Bustan is and offers: the owner's knowledge sections for this assistant (0102), with live prices. */
+export async function platformFacts(supabase: SupabaseClient, scope: 'center' | 'owner'): Promise<string> {
+  const [plans, sections] = await Promise.all([settle(supabase.rpc('public_plans')), settle(supabase.rpc('ai_knowledge_text', { p_scope: scope }))]);
+  return knowledgeText((plans ?? []) as KnowledgePlan[], sections as string | null);
 }
 
 function snapshotText(snapshot: Record<string, unknown>): string {

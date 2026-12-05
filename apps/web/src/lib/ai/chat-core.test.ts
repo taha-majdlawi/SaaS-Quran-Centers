@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HANDOFF_MARK, cleanVisitorText, wantsPerson, isVisitorKey, linkParts, ownerIsTalking, readModelReply, toModelHistory, type StoredMessage } from './chat-core';
-import { plansText, publicSystemPrompt } from './knowledge';
+import { knowledgeText, plansText, publicSystemPrompt } from './knowledge';
 
 const msg = (id: number, role: StoredMessage['role'], body: string, at = '2026-12-04T10:00:00Z'): StoredMessage => ({ id, role, body, created_at: at });
 
@@ -85,4 +85,14 @@ test('a plain request for a person is caught without the model', () => {
   assert.ok(wantsPerson('Can I talk to a real person?'));
   assert.ok(!wantsPerson('كم سعر الاشتراك؟'));
   assert.ok(!wantsPerson('هل يوجد تطبيق للجوال؟'));
+});
+
+test("the owner's sections replace the built-in facts, and prices stay live", () => {
+  const plans = [{ code: 'seed', name: 'بذرة', price_cents: 0, yearly_price_cents: null, currency: 'USD', max_students: 30, max_teachers: 2 }];
+  const k = knowledgeText(plans, '## عرض رمضان' + String.fromCharCode(10) + 'خصم 20%');
+  assert.match(k, /عرض رمضان/);
+  assert.match(k, /بذرة: مجانية/);
+  assert.doesNotMatch(k, /عرض خاص لمراكز قطاع غزة/); // the built-in text is not mixed in
+  assert.match(knowledgeText(plans, null), /عرض خاص لمراكز قطاع غزة/); // nothing kept yet: built-in
+  assert.match(knowledgeText(plans, '  '), /عرض خاص لمراكز قطاع غزة/);
 });

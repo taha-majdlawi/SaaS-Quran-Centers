@@ -108,6 +108,10 @@ begin
   begin perform public.admin_attention(v_org); v_fail := v_fail || text 'student can run admin_attention'; exception when others then null; end;
   begin perform public.center_ai_take(v_org); v_fail := v_fail || text 'student can use the director assistant'; exception when others then null; end;
   begin perform public.platform_ai_take(); v_fail := v_fail || text 'student can use the owner assistant'; exception when others then null; end;
+  begin perform public.platform_ai_knowledge_save(null, 'x x', 'y', 'everyone', 1, true); v_fail := v_fail || text 'student can edit assistant knowledge'; exception when others then null; end;
+  begin perform public.platform_ai_knowledge_delete((select id from public.ai_knowledge limit 1)); v_fail := v_fail || text 'student can delete assistant knowledge'; exception when others then null; end;
+  begin perform public.ai_knowledge_text('center'); v_fail := v_fail || text 'student can read the directors knowledge'; exception when others then null; end;
+  begin perform public.ai_knowledge_text('owner'); v_fail := v_fail || text 'student can read the owner knowledge'; exception when others then null; end;
   begin perform public.platform_overview(); v_fail := v_fail || text 'student can run platform_overview'; exception when others then null; end;
   begin perform public.platform_set_org(v_org, 'suspended'); v_fail := v_fail || text 'student can run platform_set_org'; exception when others then null; end;
   reset role;
