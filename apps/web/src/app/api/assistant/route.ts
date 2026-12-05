@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { readModelReply } from '@/lib/ai/chat-core';
-import { centerSnapshot, directorSystemPrompt, ownerSnapshot, ownerSystemPrompt, sanitizeHistory } from '@/lib/ai/assistants';
+import { centerSnapshot, directorSystemPrompt, ownerSnapshot, ownerSystemPrompt, platformFacts, sanitizeHistory } from '@/lib/ai/assistants';
 import { AiUnavailable, generateReply } from '@/lib/ai/provider';
 
 // The private assistants (lib/ai/assistants.ts): { kind: 'center', org: slug } from a
@@ -36,12 +36,14 @@ async function post(request: Request): Promise<Response> {
     const { data: allowed, error } = await supabase.rpc('center_ai_take', { p_org: org.id });
     if (error) return bad('المساعد متاح لمدير المركز فقط', 403);
     if (allowed !== true) return bad('انتهت أسئلة المساعد لهذا اليوم، ويعود غدًا بإذن الله.', 429);
-    system = directorSystemPrompt(org.name as string, await centerSnapshot(supabase, org.id as string));
+    const [snapshot, facts] = await Promise.all([centerSnapshot(supabase, org.id as string), platformFacts(supabase)]);
+    system = directorSystemPrompt(org.name as string, snapshot, facts);
   } else if (body.kind === 'owner') {
     const { data: allowed, error } = await supabase.rpc('platform_ai_take');
     if (error) return bad('غير مصرّح', 403);
     if (allowed !== true) return bad('انتهت أسئلة المساعد لهذا اليوم، ويعود غدًا.', 429);
-    system = ownerSystemPrompt(await ownerSnapshot(supabase));
+    const [snapshot, facts] = await Promise.all([ownerSnapshot(supabase), platformFacts(supabase)]);
+    system = ownerSystemPrompt(snapshot, facts);
   } else {
     return bad('طلب غير صالح');
   }

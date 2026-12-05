@@ -25,6 +25,7 @@ export const CONTACT = {
   site: 'https://bustan-alquran.com',
   signup: 'https://bustan-alquran.com/signup',
   appStore: 'https://apps.apple.com/app/id6833879505',
+  googlePlay: 'https://play.google.com/store/apps/details?id=com.bustanalquran.bustan_alquran_app',
 } as const;
 
 const money = (cents: number, currency: string) =>
@@ -86,7 +87,7 @@ ${plansText(plans)}
 
 ## التطبيق
 - تطبيق الآيفون على App Store: ${CONTACT.appStore}
-- تطبيق أندرويد قريبًا على Google Play.
+- تطبيق أندرويد على Google Play: ${CONTACT.googlePlay}
 
 ## التواصل
 - واتساب: ${CONTACT.whatsapp} (${CONTACT.whatsappLink})
@@ -117,7 +118,7 @@ ${knowledgeText(plans)}
 
 أمثلة:
 الزائر: هل يوجد تطبيق للجوال؟
-المساعد: نعم، تطبيق الآيفون متاح على App Store: ${CONTACT.appStore} وتطبيق أندرويد قريبًا على Google Play. يعمل للمعلم والطالب وولي الأمر حتى مع ضعف الإنترنت.
+المساعد: نعم، تطبيق الآيفون متاح على App Store: ${CONTACT.appStore} وتطبيق أندرويد على Google Play: ${CONTACT.googlePlay} يعمل للمعلم والطالب وولي الأمر حتى مع ضعف الإنترنت.
 
 الزائر: أريد أن أكلم أحدًا من الإدارة
 المساعد: أكيد، سيتواصل معك أحد أعضاء الفريق قريبًا هنا. ويمكنك أيضًا مراسلتنا على واتساب ${CONTACT.whatsapp}.
