@@ -28,7 +28,9 @@ test('the prompts carry the data, the pages and the read-only rule', () => {
   assert.match(d, /"الطلاب النشطون":12/);
   assert.match(d, /\/attendance/);
   assert.match(d, /أنت تقرأ فقط/);
-  const o = ownerSystemPrompt({ 'أخطاء مفتوحة': null });
+  const o = ownerSystemPrompt({ 'أخطاء مفتوحة': null }, 'تطبيق أندرويد على Google Play: https://play.google.com/x');
+  assert.match(o, /Google Play/);
+  assert.match(o, /هو الإدارة وفريق الدعم/);
   assert.match(o, /غير متاح الآن/);
   assert.match(o, /\/billing/);
 });
