@@ -35,7 +35,7 @@ export const tr: Dictionary = {
   },
 
   marketing: {
-    nav: { features: 'Özellikler', how: 'Nasıl çalışır', pricing: 'Planlar', faq: 'SSS' },
+    nav: { about: 'Hakkında', features: 'Özellikler', how: 'Nasıl çalışır', pricing: 'Planlar', faq: 'SSS' },
     badge: 'Kur’an hafızlık merkezlerini yönetme platformu',
     heroTitle: 'Kur’an bahçesine ağacınızı dikin',
     heroBody: 'Halkalarınızı, öğretmenlerinizi, öğrencilerinizi ve velilerinizi tek bir bahçede buluşturun — yoklama, dinletme, serd, puanlar ve rozetler, web’de ve mobil uygulamada, hiçbir teknik zahmet olmadan.',
@@ -46,19 +46,54 @@ export const tr: Dictionary = {
     heroImageCaption: 'Bu fotoğraf Gazze’deki İkra Merkezi’nde çekildi',
     verse: '﴿أَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ أَصْلُهَا ثَابِتٌ وَفَرْعُهَا فِي السَّمَاءِ﴾',
     verseRef: '“Güzel bir söz, kökü sağlam, dalları göğe uzanan güzel bir ağaç gibidir.” — İbrâhîm 14:24',
-    preview: {
-      center: 'Nur Kur’an Merkezi',
-      today: 'Bugün',
-      stats: [
-        { value: '128', label: 'gelen öğrenci' },
-        { value: '46', label: 'bugünkü dinletme' },
-        { value: '9', label: 'halka' },
+    stats: {
+      kicker: 'Platformun veritabanından canlı rakamlar',
+      title: 'Bugün bahçe, rakamlarla',
+      body: 'Bu rakamlar, sayfayı açtığınız anda platformda gerçekten çalışan merkezlerden hesaplanır — tahmin ya da pazarlama rakamı değildir.',
+      centers: 'merkez',
+      students: 'öğrenci',
+      teachers: 'öğretmen',
+      circles: 'aktif halka',
+      recitations: 'kayıtlı ezber dinletme',
+      recitations30: 'son 30 günde dinletme',
+      attendance: 'yoklama kaydı',
+      serd: 'serd oturumu',
+    },
+    about: {
+      kicker: 'Platform hakkında',
+      title: 'Bustan Al-Quran nedir?',
+      lead: 'Bustan Al-Quran, Kur’an hafızlık merkezlerini yönetmek için Arapça öncelikli, eksiksiz bir bulut platformudur. Müdürü, öğretmenleri, öğrencileri ve velileri web ve mobilde tek bir sistemde buluşturur.',
+      body: [
+        'Öğrencinin tüm yolculuğunu takip eder: kayıt ve günlük yoklama, sure, ayet ve notla ezber dinletme, cüz cüz serd ve hatimde sertifika. Her merkezin kendi bağlantısı, logosu ve renkleriyle kendine ait bir alanı vardır; verileri diğer merkezlerden tamamen ayrıdır.',
+        'Bustan sahadan doğdu: gerçek hafızlık merkezlerinde her gün kullanılan “Eqraa” adlı bir uygulama ve yönetim paneli olarak başladı. Onu, sunucu, programcı ya da merkez başına ayrı kopya gerektirmeden her yerdeki her merkeze hizmet eden tek bir platform olarak yeniden kurduk.',
       ],
-      rows: [
-        { name: 'Übey b. Kâ‘b halkası', detail: 'Kehf · Mükemmel', badge: 'award' },
-        { name: 'Zeyd b. Sâbit halkası', detail: 'Amme cüzü · Çok iyi', badge: 'star' },
-        { name: 'İbn Mes‘ûd halkası', detail: '5 cüz serd', badge: 'tree' },
+      pillars: [
+        { icon: 'sprout', title: 'Misyonumuz', body: 'Kur’an halkalarını yürütenleri defter ve tablo yükünden kurtarmak, öğretime odaklanmalarını sağlamak.' },
+        {
+          icon: 'tree',
+          title: 'Vizyonumuz',
+          body: 'Küçük ya da büyük her hafızlık merkezinin, Allah’ın Kitabı’na yakışır modern bir sisteme uygun bir fiyatla sahip olması.',
+        },
+        { icon: 'handshake', title: 'Değerlerimiz', body: 'Verilerinize emanet bilinci, kullanımda sadelik ve her ayrıntıda özen.' },
       ],
+      facts: [
+        { value: '4', label: 'rol: müdür, öğretmen, öğrenci, veli' },
+        { value: '4', label: 'dil: Arapça, İngilizce, Türkçe, Fransızca' },
+        { value: '3', label: 'platform: web, Android, iPhone' },
+        { value: '14', label: 'günlük, tüm özellikleri içeren ücretsiz deneme' },
+      ],
+    },
+    apps: {
+      title: 'Bahçe cebinizde',
+      body: 'Öğretmen, öğrenci ve veli için tek uygulama. Zayıf bağlantıda bile çalışır, bağlantı geri geldiğinde verileri yükler.',
+      appStore: 'App Store’dan indirin',
+      googlePlay: 'Google Play’den edinin',
+    },
+    contact: {
+      title: 'Yardım için buradayız',
+      body: 'Kayıttan önce bir sorunuz mu var? Verilerinizi başka bir sistemden taşımak için yardım mı gerekiyor? Bustan Al-Quran ekibiyle doğrudan iletişime geçin.',
+      whatsapp: 'WhatsApp',
+      email: 'E-posta',
     },
     featuresTitle: 'Bahçenizin büyümek için ihtiyaç duyduğu her şey',
     featuresBody: 'Kur’an halkaları için özel olarak yapılmış araçlar — kayıt gününden hatim gününe kadar.',
@@ -71,6 +106,14 @@ export const tr: Dictionary = {
       { icon: 'chart', title: 'Raporlar ve hedefler', body: 'Halkalar, öğretmenler ve öğrenciler için raporlar ve takip edebileceğiniz ezber hedefleri.' },
       { icon: 'bell', title: 'Duyurular ve mesajlar', body: 'Merkez duyuruları, uygulama içi mesajlar ve etkinlikler ile yarışmalar için bir takvim.' },
       { icon: 'globe', title: 'Merkezinizin herkese açık sayfası', body: 'Kendi renkleriniz ve logonuzla kendi web adresiniz ve ziyaretçiler için bir sayfa.' },
+      {
+        icon: 'mic',
+        title: 'Mushaf ve kendi kendine dinletme',
+        body: 'Uygulamada tam bir mushaf: öğrenci sesiyle okur, öğretmen kaydı dinleyip notlandırır.',
+      },
+      { icon: 'certificate', title: 'Doğrulanabilir sertifikalar', body: 'Hatim ve serd sertifikaları; herkesin doğruluğunu kontrol edebileceği bir kodla.' },
+      { icon: 'wallet', title: 'Öğrenci ücretleri', body: 'Öğrenci başına ücret planları, ödeme takibi ve makbuzlar.' },
+      { icon: 'sparkles', title: 'Akıllı asistan', body: 'Müdür panelinde, platformu adım adım anlatan bir asistan.' },
     ],
     rolesTitle: 'Bahçede herkese bir yer',
     roles: [
@@ -115,6 +158,11 @@ export const tr: Dictionary = {
       { q: 'Nasıl ödeme yaparım?', a: 'Banka havalesi, e-cüzdan veya nakit ile, ardından “Abonelik ve ödeme” sayfasından bildirin — onaylanır onaylanmaz plan etkinleşir.' },
       { q: 'Mobil uygulama var mı?', a: 'Evet — öğretmenler, öğrenciler ve veliler için; zayıf bağlantıda da çalışır.' },
       { q: 'Bir veli başka çocukların verilerini görebilir mi?', a: 'Hayır. Her veli yalnızca kendi çocuklarını, her öğrenci yalnızca kendini görür.' },
+      { q: 'Ücretsiz deneme var mı?', a: 'Evet. Her yeni merkez, tüm özellikleri içeren 14 günlük bir denemeyle başlar; kart gerekmez.' },
+      {
+        q: 'Gazze’deki merkezler için bir teklif var mı?',
+        a: 'Evet. Bustan Al-Quran’ın basılı broşürünü alan Gazze Şeridi’ndeki merkezler, tüm özellikleriyle bir ay ücretsiz kullanır: merkezinizi kaydedin, ardından broşürün fotoğrafını ve merkezin adını WhatsApp’tan gönderin.',
+      },
     ],
     finalTitle: 'Bize katılın — Kur’an bahçesine ağacınızı dikin',
     finalBody: '“Sizin en hayırlınız Kur’an’ı öğrenen ve öğretendir.” Bugün başlayın; idari işleri bahçe taşısın, siz önemli olana odaklanın.',

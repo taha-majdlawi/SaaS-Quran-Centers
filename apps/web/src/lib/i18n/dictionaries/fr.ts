@@ -35,7 +35,7 @@ export const fr: Dictionary = {
   },
 
   marketing: {
-    nav: { features: 'Fonctionnalités', how: 'Comment ça marche', pricing: 'Formules', faq: 'FAQ' },
+    nav: { about: 'À propos', features: 'Fonctionnalités', how: 'Comment ça marche', pricing: 'Formules', faq: 'FAQ' },
     badge: 'La plateforme de gestion des centres de mémorisation du Coran',
     heroTitle: 'Plantez votre arbre dans le jardin du Coran',
     heroBody: 'Réunissez vos cercles, enseignants, élèves et parents dans un seul jardin — présences, récitation, serd, points et badges, sur le web et l’application mobile, sans aucune difficulté technique.',
@@ -46,19 +46,58 @@ export const fr: Dictionary = {
     heroImageCaption: 'Photo prise au centre Iqra, à Gaza',
     verse: '﴿أَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ أَصْلُهَا ثَابِتٌ وَفَرْعُهَا فِي السَّمَاءِ﴾',
     verseRef: '« Une bonne parole est comme un bel arbre dont la racine est ferme et la ramure s’élance dans le ciel. » — Ibrahim 14:24',
-    preview: {
-      center: 'Centre coranique Al-Nour',
-      today: 'Aujourd’hui',
-      stats: [
-        { value: '128', label: 'élèves présents' },
-        { value: '46', label: 'récitations aujourd’hui' },
-        { value: '9', label: 'cercles' },
+    stats: {
+      kicker: 'Chiffres en direct de la base de données',
+      title: 'Le jardin aujourd’hui, en chiffres',
+      body: 'Calculés à l’ouverture de cette page, à partir des centres qui utilisent réellement la plateforme — ni estimations, ni chiffres marketing.',
+      centers: 'centres',
+      students: 'élèves',
+      teachers: 'enseignants',
+      circles: 'cercles actifs',
+      recitations: 'récitations enregistrées',
+      recitations30: 'récitations ces 30 derniers jours',
+      attendance: 'relevés de présence',
+      serd: 'séances de serd',
+    },
+    about: {
+      kicker: 'À propos de la plateforme',
+      title: 'Qu’est-ce que Bustan Al-Quran ?',
+      lead: 'Bustan Al-Quran est une plateforme cloud complète, pensée d’abord en arabe, pour gérer les centres de mémorisation du Coran. Elle réunit le directeur, les enseignants, les élèves et les parents dans un seul système, sur le web et sur mobile.',
+      body: [
+        'Elle suit tout le parcours de l’élève : inscription et présence quotidienne, récitation par sourate, verset et note, serd par juz, et certificats à la fin. Chaque centre a son propre espace — son lien, son logo, ses couleurs — et ses données sont totalement isolées des autres centres.',
+        'Bustan est né sur le terrain : d’abord une application et un tableau de bord appelés « Eqraa », utilisés chaque jour dans de vrais centres de mémorisation. Nous l’avons reconstruit en une seule plateforme au service de tout centre, partout — sans serveur, sans programmeur, sans copie séparée.',
       ],
-      rows: [
-        { name: 'Cercle Ubayy ibn Ka‘b', detail: 'Al-Kahf · Excellent', badge: 'award' },
-        { name: 'Cercle Zayd ibn Thabit', detail: 'Juz ‘Amma · Très bien', badge: 'star' },
-        { name: 'Cercle Ibn Mas‘ud', detail: 'Serd de 5 juz', badge: 'tree' },
+      pillars: [
+        {
+          icon: 'sprout',
+          title: 'Notre mission',
+          body: 'Libérer ceux qui animent les cercles du Coran des cahiers et des tableurs, pour qu’ils se consacrent à l’enseignement.',
+        },
+        {
+          icon: 'tree',
+          title: 'Notre vision',
+          body: 'Que chaque centre, petit ou grand, dispose d’un système moderne digne du Livre d’Allah, à un prix accessible.',
+        },
+        { icon: 'handshake', title: 'Nos valeurs', body: 'La fiabilité avec vos données, la simplicité d’usage et le soin du détail.' },
       ],
+      facts: [
+        { value: '4', label: 'rôles : directeur, enseignant, élève, parent' },
+        { value: '4', label: 'langues : arabe, anglais, turc, français' },
+        { value: '3', label: 'plateformes : web, Android, iPhone' },
+        { value: '14', label: 'jours d’essai gratuit, toutes fonctionnalités' },
+      ],
+    },
+    apps: {
+      title: 'Le jardin dans votre poche',
+      body: 'Une seule application pour les enseignants, les élèves et les parents. Elle fonctionne même avec une connexion faible et synchronise au retour du réseau.',
+      appStore: 'Télécharger dans l’App Store',
+      googlePlay: 'Disponible sur Google Play',
+    },
+    contact: {
+      title: 'Nous sommes là pour vous aider',
+      body: 'Une question avant de vous inscrire ? Besoin d’aide pour transférer vos données d’un autre système ? Contactez directement l’équipe Bustan Al-Quran.',
+      whatsapp: 'WhatsApp',
+      email: 'E-mail',
     },
     featuresTitle: 'Tout ce dont votre jardin a besoin pour grandir',
     featuresBody: 'Des outils conçus spécialement pour les cercles coraniques — du jour de l’inscription au jour de la khatma.',
@@ -71,6 +110,18 @@ export const fr: Dictionary = {
       { icon: 'chart', title: 'Rapports et objectifs', body: 'Des rapports pour les cercles, les enseignants et les élèves, et des objectifs de mémorisation à suivre.' },
       { icon: 'bell', title: 'Annonces et messages', body: 'Annonces du centre, messagerie intégrée et un calendrier pour les événements et concours.' },
       { icon: 'globe', title: 'La page publique de votre centre', body: 'Votre propre adresse web avec vos couleurs et votre logo, et une page pour les visiteurs.' },
+      { icon: 'mic', title: 'Mushaf et auto-récitation', body: 'Un mushaf complet dans l’application : l’élève y récite, l’enseignant réécoute et note.' },
+      {
+        icon: 'certificate',
+        title: 'Certificats vérifiables',
+        body: 'Des certificats de khatma et de serd, avec un code permettant à chacun d’en vérifier l’authenticité.',
+      },
+      { icon: 'wallet', title: 'Frais de scolarité', body: 'Des formules de frais par élève, le suivi des paiements et les reçus.' },
+      {
+        icon: 'sparkles',
+        title: 'Assistant intelligent',
+        body: 'Un assistant dans le tableau de bord du directeur, qui le guide pas à pas dans la plateforme.',
+      },
     ],
     rolesTitle: 'Une place pour chacun dans le jardin',
     roles: [
@@ -115,6 +166,14 @@ export const fr: Dictionary = {
       { q: 'Comment payer ?', a: 'Par virement bancaire, portefeuille électronique ou espèces, puis signalez-le depuis la page « Abonnement et paiement » — la formule est activée dès confirmation.' },
       { q: 'Y a-t-il une application mobile ?', a: 'Oui — pour les enseignants, les élèves et les parents, et elle fonctionne avec une connexion faible.' },
       { q: 'Un parent peut-il voir les données d’autres enfants ?', a: 'Non. Chaque parent ne voit que ses propres enfants, et chaque élève que lui-même.' },
+      {
+        q: 'Y a-t-il un essai gratuit ?',
+        a: 'Oui. Chaque nouveau centre commence par un essai de 14 jours avec toutes les fonctionnalités, sans carte bancaire.',
+      },
+      {
+        q: 'Y a-t-il une offre pour les centres de Gaza ?',
+        a: 'Oui. Les centres de la bande de Gaza qui ont reçu le dépliant imprimé de Bustan Al-Quran bénéficient d’un mois complet gratuit : inscrivez votre centre, puis envoyez une photo du dépliant et le nom du centre sur WhatsApp.',
+      },
     ],
     finalTitle: 'Rejoignez-nous — plantez votre arbre dans le jardin du Coran',
     finalBody: '« Les meilleurs d’entre vous sont ceux qui apprennent le Coran et l’enseignent. » Commencez aujourd’hui et laissez le jardin porter l’administratif, pour vous concentrer sur l’essentiel.',
