@@ -65,7 +65,6 @@ export const en: Dictionary = {
       lead: 'Bustan Al-Quran is a complete, Arabic-first cloud platform for running Quran memorization centers. It brings the director, teachers, students and guardians together in one system, on the web and on mobile.',
       body: [
         'It follows each student’s whole journey: enrolment and daily attendance, recitation by surah, ayah and grade, serd by juz, and certificates at completion. Every center gets its own space — its own link, logo and colours — with its data fully isolated from every other center.',
-        'Bustan was born in the field: it began as an app and admin panel called “Eqraa” used every day in real memorization centers. We rebuilt it as one platform that serves any center anywhere — no server, no programmer, no separate copy per center.',
       ],
       pillars: [
         {

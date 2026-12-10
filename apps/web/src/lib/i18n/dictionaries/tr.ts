@@ -65,7 +65,6 @@ export const tr: Dictionary = {
       lead: 'Bustan Al-Quran, Kur’an hafızlık merkezlerini yönetmek için Arapça öncelikli, eksiksiz bir bulut platformudur. Müdürü, öğretmenleri, öğrencileri ve velileri web ve mobilde tek bir sistemde buluşturur.',
       body: [
         'Öğrencinin tüm yolculuğunu takip eder: kayıt ve günlük yoklama, sure, ayet ve notla ezber dinletme, cüz cüz serd ve hatimde sertifika. Her merkezin kendi bağlantısı, logosu ve renkleriyle kendine ait bir alanı vardır; verileri diğer merkezlerden tamamen ayrıdır.',
-        'Bustan sahadan doğdu: gerçek hafızlık merkezlerinde her gün kullanılan “Eqraa” adlı bir uygulama ve yönetim paneli olarak başladı. Onu, sunucu, programcı ya da merkez başına ayrı kopya gerektirmeden her yerdeki her merkeze hizmet eden tek bir platform olarak yeniden kurduk.',
       ],
       pillars: [
         { icon: 'sprout', title: 'Misyonumuz', body: 'Kur’an halkalarını yürütenleri defter ve tablo yükünden kurtarmak, öğretime odaklanmalarını sağlamak.' },
