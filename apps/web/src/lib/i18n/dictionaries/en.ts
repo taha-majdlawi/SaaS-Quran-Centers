@@ -35,7 +35,7 @@ export const en: Dictionary = {
   },
 
   marketing: {
-    nav: { features: 'Features', how: 'How it works', pricing: 'Plans', faq: 'FAQ' },
+    nav: { about: 'About', features: 'Features', how: 'How it works', pricing: 'Plans', faq: 'FAQ' },
     badge: 'The platform for running Quran memorization centers',
     heroTitle: 'Plant your tree in the Quran orchard',
     heroBody: 'Bring your circles, teachers, students and guardians together in one garden — attendance, recitation, serd, points and badges, on the web and the mobile app, with no technical hassle.',
@@ -46,19 +46,57 @@ export const en: Dictionary = {
     heroImageCaption: 'This photo was taken at Iqra Center in Gaza',
     verse: '﴿أَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ أَصْلُهَا ثَابِتٌ وَفَرْعُهَا فِي السَّمَاءِ﴾',
     verseRef: '“A good word is like a good tree: its root is firm and its branches reach the sky.” — Ibrahim 14:24',
-    preview: {
-      center: 'Al-Noor Quran Center',
-      today: 'Today',
-      stats: [
-        { value: '128', label: 'students present' },
-        { value: '46', label: 'recitations today' },
-        { value: '9', label: 'circles' },
+    stats: {
+      kicker: 'Live numbers from the platform’s database',
+      title: 'The orchard today, in numbers',
+      body: 'Counted the moment you open this page, from the centers actually running on the platform — no estimates, no marketing figures.',
+      centers: 'centers',
+      students: 'students',
+      teachers: 'teachers',
+      circles: 'active circles',
+      recitations: 'recitations recorded',
+      recitations30: 'recitations in the last 30 days',
+      attendance: 'attendance records',
+      serd: 'serd sessions',
+    },
+    about: {
+      kicker: 'About the platform',
+      title: 'What is Bustan Al-Quran?',
+      lead: 'Bustan Al-Quran is a complete, Arabic-first cloud platform for running Quran memorization centers. It brings the director, teachers, students and guardians together in one system, on the web and on mobile.',
+      body: [
+        'It follows each student’s whole journey: enrolment and daily attendance, recitation by surah, ayah and grade, serd by juz, and certificates at completion. Every center gets its own space — its own link, logo and colours — with its data fully isolated from every other center.',
       ],
-      rows: [
-        { name: 'Ubayy ibn Ka‘b circle', detail: 'Al-Kahf · Excellent', badge: 'award' },
-        { name: 'Zayd ibn Thabit circle', detail: 'Juz ‘Amma · Very good', badge: 'star' },
-        { name: 'Ibn Mas‘ud circle', detail: 'Serd of 5 juz', badge: 'tree' },
+      pillars: [
+        {
+          icon: 'sprout',
+          title: 'Our mission',
+          body: 'To lift the burden of notebooks and spreadsheets from the people who run Quran circles, so they can focus on teaching.',
+        },
+        {
+          icon: 'tree',
+          title: 'Our vision',
+          body: 'Every memorization center, small or large, with a modern system worthy of the Book of Allah, at a price it can afford.',
+        },
+        { icon: 'handshake', title: 'Our values', body: 'Trust with your data, simplicity in use, and care in every detail.' },
       ],
+      facts: [
+        { value: '4', label: 'roles: director, teacher, student, guardian' },
+        { value: '4', label: 'languages: Arabic, English, Turkish, French' },
+        { value: '3', label: 'platforms: web, Android, iPhone' },
+        { value: '14', label: 'day free trial with every feature' },
+      ],
+    },
+    apps: {
+      title: 'The orchard in your pocket',
+      body: 'One app for teachers, students and guardians. It works even on a weak connection and uploads when the connection returns.',
+      appStore: 'Download on the App Store',
+      googlePlay: 'Get it on Google Play',
+    },
+    contact: {
+      title: 'We are here to help',
+      body: 'A question before signing up? Need help moving your data from another system? Talk to the Bustan Al-Quran team directly.',
+      whatsapp: 'WhatsApp',
+      email: 'Email',
     },
     featuresTitle: 'Everything your orchard needs to grow',
     featuresBody: 'Tools built specifically for Quran circles — from enrolment day to the day of the khatma.',
@@ -71,6 +109,14 @@ export const en: Dictionary = {
       { icon: 'chart', title: 'Reports & goals', body: 'Reports for circles, teachers and students, and memorization goals you can track.' },
       { icon: 'bell', title: 'Announcements & messages', body: 'Center announcements, in-app messages and a calendar for events and competitions.' },
       { icon: 'globe', title: 'Your center’s public page', body: 'Your own web address with your colors and logo, and a page for visitors.' },
+      { icon: 'mic', title: 'Mushaf & self-recitation', body: 'A full mushaf in the app: students recite into it, and the teacher listens back and grades.' },
+      {
+        icon: 'certificate',
+        title: 'Verifiable certificates',
+        body: 'Certificates for completions and serd, with a code anyone can use to check they are genuine.',
+      },
+      { icon: 'wallet', title: 'Student fees', body: 'Fee plans per student, payment tracking and receipts.' },
+      { icon: 'sparkles', title: 'Smart assistant', body: 'An assistant inside the director’s dashboard that guides them step by step through the platform.' },
     ],
     rolesTitle: 'A place for everyone in the orchard',
     roles: [
@@ -115,6 +161,11 @@ export const en: Dictionary = {
       { q: 'How do I pay?', a: 'By bank transfer, e-wallet or cash, then report it from the “Subscription & payment” page — the plan is activated as soon as it’s confirmed.' },
       { q: 'Is there a mobile app?', a: 'Yes — for teachers, students and guardians, and it works on weak connections.' },
       { q: 'Can a guardian see other children’s data?', a: 'No. Each guardian sees only their own children, and each student only themselves.' },
+      { q: 'Is there a free trial?', a: 'Yes. Every new center starts with a 14-day trial with every feature, and no card is needed.' },
+      {
+        q: 'Is there an offer for centers in Gaza?',
+        a: 'Yes. Centers in the Gaza Strip that received the printed Bustan Al-Quran leaflet get a full month free with every feature: register your center, then send a photo of the leaflet and your center’s name on WhatsApp.',
+      },
     ],
     finalTitle: 'Join us — plant your tree in the Quran orchard',
     finalBody: '“The best of you are those who learn the Quran and teach it.” Start today and let the orchard carry the admin work, so you can focus on what matters.',

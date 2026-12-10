@@ -7,8 +7,10 @@ import { createClient } from '@/lib/supabase/server';
 import { QuranFont } from '@/components/quran-font';
 import { RevealOnScroll } from '@/components/reveal-on-scroll';
 import { SiteChat } from '@/components/site-chat';
+import { CONTACT } from '@/lib/ai/knowledge';
 import {
   Award,
+  BadgeCheck,
   BarChart3,
   Bell,
   BookOpen,
@@ -24,14 +26,19 @@ import {
   Leaf,
   Lock,
   type LucideIcon,
+  Mail,
   MapPin,
+  MessageCircle,
+  Mic,
   Plus,
   Smartphone,
+  Sparkles,
   Sprout,
   Star,
   TreeDeciduous,
   Trees,
   Users,
+  Wallet,
 } from 'lucide-react';
 
 // The page's icons - line icons in the brand colour (the texts name them by key).
@@ -39,6 +46,7 @@ const ICONS: Record<string, LucideIcon> = {
   book: BookOpen, attendance: ClipboardCheck, award: Award, family: Users, phone: Smartphone, chart: BarChart3, bell: Bell,
   globe: Globe, admin: LayoutDashboard, teacher: GraduationCap, student: BookOpenCheck, guardian: HeartHandshake,
   sprout: Sprout, leaf: Leaf, tree: TreeDeciduous, trees: Trees, lock: Lock, landmark: Landmark, handshake: Handshake, star: Star,
+  mic: Mic, certificate: BadgeCheck, wallet: Wallet, sparkles: Sparkles,
 };
 function Icon({ name, size = 22, className = '' }: { name: string; size?: number; className?: string }) {
   const C = ICONS[name] ?? BookOpen;
@@ -68,14 +76,42 @@ interface PublicPlan {
 const price = (cents: number, currency: string) =>
   currency === 'USD' ? `$${(cents / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}` : `${(cents / 100).toLocaleString('en-US')} ${currency}`;
 
+interface PlatformStats {
+  centers: number;
+  students: number;
+  teachers: number;
+  circles: number;
+  recitations: number;
+  recitations_30d: number;
+  attendance_records: number;
+  serd_sessions: number;
+}
+
 const container = 'mx-auto w-full max-w-6xl px-5 sm:px-8';
 
 export default async function MarketingHomePage() {
   const { t, locale } = await getI18n();
   const m = t.marketing;
   const supabase = await createClient();
-  const { data } = await supabase.rpc('public_plans');
-  const plans = (data ?? []) as PublicPlan[];
+  // plans and the live platform counts (0103) together; either failing only hides its section
+  const [plansRes, statsRes] = await Promise.all([supabase.rpc('public_plans'), supabase.rpc('public_platform_stats')]);
+  const plans = (plansRes.data ?? []) as PublicPlan[];
+  const stats = ((statsRes.data ?? []) as PlatformStats[])[0] ?? null;
+  const num = new Intl.NumberFormat('en-US'); // the same digits as the prices and facts
+  const statCards = stats
+    ? (
+        [
+          { v: stats.centers, label: m.stats.centers, icon: 'landmark' },
+          { v: stats.students, label: m.stats.students, icon: 'student' },
+          { v: stats.teachers, label: m.stats.teachers, icon: 'teacher' },
+          { v: stats.circles, label: m.stats.circles, icon: 'family' },
+          { v: stats.recitations, label: m.stats.recitations, icon: 'book' },
+          { v: stats.recitations_30d, label: m.stats.recitations30, icon: 'chart' },
+          { v: stats.attendance_records, label: m.stats.attendance, icon: 'attendance' },
+          { v: stats.serd_sessions, label: m.stats.serd, icon: 'award' },
+        ] as const
+      ).filter((c) => Number(c.v) > 0)
+    : [];
 
   return (
     <div className="relative isolate min-h-screen overflow-x-hidden text-gray-800">
@@ -107,6 +143,7 @@ export default async function MarketingHomePage() {
             <span className="whitespace-nowrap text-lg font-bold text-brand">{t.common.brand}</span>
           </a>
           <nav className="hidden items-center gap-6 text-sm text-gray-600 md:flex">
+            <a href="#about" className="link-underline hover:text-brand">{m.nav.about}</a>
             <a href="#features" className="link-underline hover:text-brand">{m.nav.features}</a>
             <a href="#how" className="link-underline hover:text-brand">{m.nav.how}</a>
             <a href="#pricing" className="link-underline hover:text-brand">{m.nav.pricing}</a>
@@ -169,14 +206,36 @@ export default async function MarketingHomePage() {
         {/* everything below passes over the photo: a light veil lets it show faintly through */}
         <div className="bg-[#FBFAF6]/[0.86]">
 
-        {/* the product, right under the photo */}
-        <section className="relative">
-          <div className={`${container} relative py-14 md:py-20`}>
-            <div data-reveal className="mx-auto max-w-3xl">
-              <DashboardPreview m={m} />
+        {/* live numbers, straight from the database (0103) - shown only once there is something to count */}
+        {statCards.length > 0 && (
+          <section id="numbers" className="relative bg-ink text-white">
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(30,122,84,0.35),transparent_65%)]" />
+            <div className={`${container} relative py-16 md:py-20`}>
+              <div data-reveal className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                <div className="max-w-2xl">
+                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-300">
+                    <span className="relative flex h-2.5 w-2.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                    </span>
+                    {m.stats.kicker}
+                  </span>
+                  <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">{m.stats.title}</h2>
+                </div>
+                <p className="max-w-md text-sm leading-7 text-white/70">{m.stats.body}</p>
+              </div>
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 lg:grid-cols-4">
+                {statCards.map((c, i) => (
+                  <div key={c.label} data-reveal style={{ '--d': `${(i % 4) * 80}ms` } as React.CSSProperties} className="flex flex-col gap-2 bg-ink p-6">
+                    <Icon name={c.icon} size={20} className="text-brand-accent" />
+                    <dd className="text-3xl font-extrabold tabular-nums sm:text-4xl">{num.format(Number(c.v))}</dd>
+                    <dt className="text-sm text-white/70">{c.label}</dt>
+                  </div>
+                ))}
+              </dl>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* verse */}
         <section className="border-y border-black/10 bg-white/70">
@@ -190,24 +249,59 @@ export default async function MarketingHomePage() {
           </QuranFont>
         </section>
 
-        {/* features */}
-        <section id="features" className={`${container} scroll-mt-20 py-20`}>
-          <SectionHead title={m.featuresTitle} body={m.featuresBody} />
-          <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {m.features.map((f, i) => (
-              <div key={f.title} data-reveal style={{ '--d': `${(i % 4) * 90}ms` } as React.CSSProperties} className="border-t border-black/15 pt-5">
-                <h3 className="mb-2 flex items-center gap-2 font-bold text-gray-900">
-                  <Icon name={f.icon} size={18} className="shrink-0 text-brand" />
-                  {f.title}
-                </h3>
-                <p className="text-sm leading-7 text-gray-600">{f.body}</p>
+        {/* about the platform */}
+        <section id="about" className={`${container} scroll-mt-20 py-20`}>
+          <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+            <div data-reveal>
+              <span className="border-s-2 border-brand ps-3 text-sm font-semibold text-brand">{m.about.kicker}</span>
+              <h2 className="mt-4 text-3xl font-extrabold text-gray-900 sm:text-4xl">{m.about.title}</h2>
+              <p className="mt-5 text-lg font-semibold leading-9 text-gray-800">{m.about.lead}</p>
+              {m.about.body.map((para) => (
+                <p key={para} className="mt-4 leading-8 text-gray-600">{para}</p>
+              ))}
+            </div>
+            <div data-reveal style={{ '--d': '120ms' } as React.CSSProperties} className="grid grid-cols-2 content-start gap-4">
+              {m.about.facts.map((f) => (
+                <div key={f.label} className="rounded-xl border border-black/10 bg-white p-5 shadow-soft">
+                  <p className="text-4xl font-extrabold text-brand">{f.value}</p>
+                  <p className="mt-2 text-sm leading-6 text-gray-600">{f.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-14 grid gap-5 md:grid-cols-3">
+            {m.about.pillars.map((x, i) => (
+              <div key={x.title} data-reveal style={{ '--d': `${i * 100}ms` } as React.CSSProperties} className="rounded-xl border border-black/10 bg-white/80 p-6">
+                <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                  <Icon name={x.icon} size={22} />
+                </span>
+                <h3 className="mb-2 text-lg font-bold text-gray-900">{x.title}</h3>
+                <p className="text-sm leading-7 text-gray-600">{x.body}</p>
               </div>
             ))}
           </div>
         </section>
 
+        {/* features */}
+        <section id="features" className="scroll-mt-20 border-y border-black/10 bg-white/60 py-20">
+          <div className={container}>
+            <SectionHead title={m.featuresTitle} body={m.featuresBody} />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {m.features.map((f, i) => (
+                <div key={f.title} data-reveal style={{ '--d': `${(i % 4) * 90}ms` } as React.CSSProperties} className="group rounded-xl border border-black/10 bg-white p-5 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-soft">
+                  <span className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand transition group-hover:bg-brand group-hover:text-white">
+                    <Icon name={f.icon} size={20} />
+                  </span>
+                  <h3 className="mb-2 font-bold text-gray-900">{f.title}</h3>
+                  <p className="text-sm leading-7 text-gray-600">{f.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* roles */}
-        <section className="border-y border-black/10 bg-white/60 py-20">
+        <section className="py-20">
           <div className={container}>
             <SectionHead title={m.rolesTitle} />
             <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -218,6 +312,29 @@ export default async function MarketingHomePage() {
                   <p className="text-sm leading-7 text-gray-600">{r.body}</p>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* the mobile app, with the real store links */}
+        <section className={`${container} pb-4`}>
+          <div data-reveal className="flex flex-col gap-6 overflow-hidden rounded-2xl bg-brand p-8 text-white md:flex-row md:items-center md:justify-between md:p-10">
+            <div className="flex items-start gap-4">
+              <span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:inline-flex">
+                <Smartphone size={28} strokeWidth={1.75} aria-hidden />
+              </span>
+              <div className="max-w-xl">
+                <h2 className="text-2xl font-extrabold sm:text-3xl">{m.apps.title}</h2>
+                <p className="mt-2 leading-7 text-white/85">{m.apps.body}</p>
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <a href={CONTACT.appStore} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-white px-5 py-3 text-sm font-bold text-ink transition hover:bg-white/90">
+                {m.apps.appStore}
+              </a>
+              <a href={CONTACT.googlePlay} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-white/60 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">
+                {m.apps.googlePlay}
+              </a>
             </div>
           </div>
         </section>
@@ -330,6 +447,28 @@ export default async function MarketingHomePage() {
           </div>
         </section>
 
+        {/* contact */}
+        <section id="contact" className={`${container} scroll-mt-20 pt-20`}>
+          <div data-reveal className="grid gap-6 rounded-2xl border border-black/10 bg-white p-8 md:grid-cols-[1.2fr_1fr] md:items-center md:p-10">
+            <div>
+              <h2 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">{m.contact.title}</h2>
+              <p className="mt-3 leading-8 text-gray-600">{m.contact.body}</p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <a href={CONTACT.whatsappLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-lg border border-black/10 px-4 py-3 transition hover:border-brand/50 hover:bg-brand/5">
+                <MessageCircle size={20} className="shrink-0 text-brand" aria-hidden />
+                <span className="hidden text-sm text-gray-500 sm:inline">{m.contact.whatsapp}</span>
+                <span dir="ltr" className="ms-auto font-semibold text-gray-900">{CONTACT.whatsapp}</span>
+              </a>
+              <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-3 rounded-lg border border-black/10 px-4 py-3 transition hover:border-brand/50 hover:bg-brand/5">
+                <Mail size={20} className="shrink-0 text-brand" aria-hidden />
+                <span className="hidden text-sm text-gray-500 sm:inline">{m.contact.email}</span>
+                <span dir="ltr" className="ms-auto font-semibold text-gray-900">{CONTACT.email}</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
         {/* final call */}
         <section className={`${container} py-20`}>
           <div data-reveal className="flex flex-col items-start gap-6 border-t-2 border-gray-900 pt-10 md:flex-row md:items-end md:justify-between">
@@ -366,46 +505,6 @@ function SectionHead({ title, body }: { title: string; body?: string }) {
     <div data-reveal className="mb-10 max-w-2xl">
       <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">{title}</h2>
       {body && <p className="mt-3 leading-8 text-gray-600">{body}</p>}
-    </div>
-  );
-}
-
-/** A static illustration of a center's day - not live data. */
-function DashboardPreview({ m }: { m: Awaited<ReturnType<typeof getI18n>>['t']['marketing'] }) {
-  return (
-    <div aria-hidden className="relative mx-auto w-full max-w-md">
-      <div className="relative rounded-xl border border-black/15 bg-white p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/icon-192.png" alt="" width={32} height={32} className="rounded-md" />
-            <span className="text-sm font-bold text-gray-900">{m.preview.center}</span>
-          </div>
-          <span className="text-xs font-semibold text-gray-500">{m.preview.today}</span>
-        </div>
-        <div className="mb-4 grid grid-cols-3 gap-2">
-          {m.preview.stats.map((s) => (
-            <div key={s.label} className="rounded-md border border-black/10 p-3 text-center">
-              <p className="text-xl font-extrabold text-gray-900">{s.value}</p>
-              <p className="text-[11px] text-gray-500">{s.label}</p>
-            </div>
-          ))}
-        </div>
-        <ul className="flex flex-col gap-2">
-          {m.preview.rows.map((r) => (
-            <li key={r.name} className="flex items-center justify-between rounded-md border border-black/10 px-3 py-2.5">
-              <div>
-                <p className="text-sm font-semibold text-gray-900">{r.name}</p>
-                <p className="text-xs text-gray-500">{r.detail}</p>
-              </div>
-              <span className="text-gray-400"><Icon name={r.badge} size={18} /></span>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-4 h-1.5 overflow-hidden rounded-sm bg-gray-100">
-          <div className="grow-bar h-full w-3/4 bg-brand" />
-        </div>
-      </div>
     </div>
   );
 }

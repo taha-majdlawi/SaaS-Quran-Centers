@@ -488,11 +488,12 @@ begin
     v_fail := v_fail || text 'approving a payment lifted a suspension';
   exception when others then null; end;
 
-  -- ===== the anonymous door is exactly five functions (public_plans: 0068, the marketing price list;
-  --       report_client_error: 0076, crash reports from signed-out pages)
+  -- ===== the anonymous door is exactly six functions (public_plans: 0068, the marketing price list;
+  --       report_client_error: 0076, crash reports from signed-out pages;
+  --       public_platform_stats: 0103, whole-platform counts for the landing page)
   select count(*) into v_n from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
-      and p.proname not in ('get_invitation', 'get_public_site', 'verify_certificate', 'public_plans', 'report_client_error');
+      and p.proname not in ('get_invitation', 'get_public_site', 'verify_certificate', 'public_plans', 'report_client_error', 'public_platform_stats');
   if v_n > 0 then v_fail := v_fail || ('anon can execute ' || v_n || ' extra functions'); end if;
 
   -- ===== October 2026 audit (0093): no account can be added to a center by a direct write (an admin
