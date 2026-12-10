@@ -196,6 +196,9 @@ export default async function MarketingHomePage() {
                 </a>
               </div>
               <p style={{ '--d': '520ms' } as React.CSSProperties} className="hero-in text-sm text-gray-500 lg:text-white/75">{m.heroNote}</p>
+              <div style={{ '--d': '600ms' } as React.CSSProperties} className="hero-in">
+                <StoreBadges m={m} small />
+              </div>
             </div>
           </div>
           </div>
@@ -306,14 +309,7 @@ export default async function MarketingHomePage() {
               <h2 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">{m.apps.title}</h2>
               <p className="mt-2 leading-7 text-gray-600">{m.apps.body}</p>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-3">
-              <a href={CONTACT.appStore} target="_blank" rel="noopener noreferrer" className="rounded-md bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand/90">
-                {m.apps.appStore}
-              </a>
-              <a href={CONTACT.googlePlay} target="_blank" rel="noopener noreferrer" className="rounded-md border border-gray-300 bg-white px-5 py-3 text-sm font-bold text-gray-800 transition hover:border-gray-500">
-                {m.apps.googlePlay}
-              </a>
-            </div>
+            <StoreBadges m={m} className="shrink-0" />
           </div>
         </section>
 
@@ -463,6 +459,9 @@ export default async function MarketingHomePage() {
       </main>
 
       <footer className="border-t border-black/5 bg-[#FBFAF6]/[0.94]">
+        <div className={`${container} flex justify-center border-b border-black/5 py-6 sm:justify-start`}>
+          <StoreBadges m={m} small />
+        </div>
         <div className={`${container} flex flex-col items-center justify-between gap-3 py-8 text-sm text-gray-500 sm:flex-row`}>
           <span>{m.footer}</span>
           <div className="flex gap-4">
@@ -483,6 +482,37 @@ function SectionHead({ title, body }: { title: string; body?: string }) {
     <div data-reveal className="mb-10 max-w-2xl">
       <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">{title}</h2>
       {body && <p className="mt-3 leading-8 text-gray-600">{body}</p>}
+    </div>
+  );
+}
+
+/** The real store links (lib/ai/knowledge.ts CONTACT): black badges with each store's mark. */
+function StoreBadges({ m, small = false, className = '' }: { m: Awaited<ReturnType<typeof getI18n>>['t']['marketing']; small?: boolean; className?: string }) {
+  const box = `inline-flex items-center gap-2.5 rounded-lg bg-black text-white ring-1 ring-white/20 transition hover:bg-gray-800 ${small ? 'px-3.5 py-2' : 'px-4 py-2.5'}`;
+  const ic = small ? 20 : 24;
+  return (
+    <div dir="ltr" className={`flex flex-wrap gap-3 ${className}`}>
+      <a href={CONTACT.appStore} target="_blank" rel="noopener noreferrer" className={box} aria-label={m.apps.appStore}>
+        <svg width={ic} height={ic} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+          <path d="M16.37 1.43c0 1.14-.42 2.2-1.25 3.06-.99 1.02-2.18 1.6-3.47 1.5-.02-.13-.03-.27-.03-.41 0-1.1.48-2.27 1.34-3.15.43-.44.97-.8 1.63-1.09.66-.28 1.28-.44 1.76-.47.01.19.02.38.02.56zm4.4 15.5c-.37.86-.8 1.65-1.3 2.38-.69 1-1.25 1.69-1.68 2.07-.67.62-1.39.94-2.16.96-.55 0-1.22-.16-1.99-.48-.78-.32-1.49-.48-2.15-.48-.69 0-1.42.16-2.21.48-.79.32-1.42.49-1.91.5-.74.03-1.48-.3-2.21-.98-.47-.41-1.06-1.12-1.77-2.13-.76-1.07-1.38-2.32-1.87-3.73-.52-1.53-.78-3.01-.78-4.45 0-1.65.36-3.07 1.07-4.26.56-.96 1.3-1.71 2.23-2.27.93-.56 1.93-.84 3.01-.86.59 0 1.36.18 2.32.54.95.36 1.56.54 1.83.54.2 0 .88-.21 2.04-.64 1.09-.39 2.02-.56 2.78-.49 2.05.17 3.6.98 4.62 2.44-1.84 1.11-2.75 2.67-2.73 4.68.02 1.56.58 2.86 1.69 3.89.5.48 1.06.85 1.68 1.11-.13.39-.28.77-.43 1.14z" />
+        </svg>
+        <span className="flex flex-col items-start leading-none">
+          <span className="text-[10px] opacity-80">Download on the</span>
+          <span className={`${small ? 'text-sm' : 'text-base'} font-semibold`}>App Store</span>
+        </span>
+      </a>
+      <a href={CONTACT.googlePlay} target="_blank" rel="noopener noreferrer" className={box} aria-label={m.apps.googlePlay}>
+        <svg width={ic} height={ic} viewBox="0 0 24 24" aria-hidden>
+          <path fill="#00D7FE" d="M3.6 1.8 13.4 12l-9.8 10.2c-.36-.2-.6-.6-.6-1.1V2.9c0-.5.24-.9.6-1.1z" />
+          <path fill="#FFCE00" d="m16.8 8.6-3.4 3.4 3.4 3.4 3.9-2.2c.84-.48.84-1.92 0-2.4l-3.9-2.2z" />
+          <path fill="#FF3A44" d="M3.6 22.2 13.4 12l3.4 3.4L5.2 22c-.6.34-1.2.4-1.6.2z" />
+          <path fill="#00F076" d="M3.6 1.8c.4-.2 1-.14 1.6.2l11.6 6.6-3.4 3.4L3.6 1.8z" />
+        </svg>
+        <span className="flex flex-col items-start leading-none">
+          <span className="text-[10px] uppercase opacity-80">Get it on</span>
+          <span className={`${small ? 'text-sm' : 'text-base'} font-semibold`}>Google Play</span>
+        </span>
+      </a>
     </div>
   );
 }
