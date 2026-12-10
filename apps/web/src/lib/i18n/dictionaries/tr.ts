@@ -47,9 +47,8 @@ export const tr: Dictionary = {
     verse: '﴿أَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ أَصْلُهَا ثَابِتٌ وَفَرْعُهَا فِي السَّمَاءِ﴾',
     verseRef: '“Güzel bir söz, kökü sağlam, dalları göğe uzanan güzel bir ağaç gibidir.” — İbrâhîm 14:24',
     stats: {
-      kicker: 'Platformun veritabanından canlı rakamlar',
-      title: 'Bugün bahçe, rakamlarla',
-      body: 'Bu rakamlar, sayfayı açtığınız anda platformda gerçekten çalışan merkezlerden hesaplanır — tahmin ya da pazarlama rakamı değildir.',
+      title: 'Rakamlarla platform',
+      body: 'Şu anda platformda çalışan merkezlerin sayıları, doğrudan veritabanından.',
       centers: 'merkez',
       students: 'öğrenci',
       teachers: 'öğretmen',

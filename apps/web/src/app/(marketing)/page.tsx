@@ -106,9 +106,7 @@ export default async function MarketingHomePage() {
           { v: stats.teachers, label: m.stats.teachers, icon: 'teacher' },
           { v: stats.circles, label: m.stats.circles, icon: 'family' },
           { v: stats.recitations, label: m.stats.recitations, icon: 'book' },
-          { v: stats.recitations_30d, label: m.stats.recitations30, icon: 'chart' },
           { v: stats.attendance_records, label: m.stats.attendance, icon: 'attendance' },
-          { v: stats.serd_sessions, label: m.stats.serd, icon: 'award' },
         ] as const
       ).filter((c) => Number(c.v) > 0)
     : [];
@@ -198,6 +196,9 @@ export default async function MarketingHomePage() {
                 </a>
               </div>
               <p style={{ '--d': '520ms' } as React.CSSProperties} className="hero-in text-sm text-gray-500 lg:text-white/75">{m.heroNote}</p>
+              <div style={{ '--d': '600ms' } as React.CSSProperties} className="hero-in">
+                <StoreBadges m={m} small />
+              </div>
             </div>
           </div>
           </div>
@@ -208,31 +209,18 @@ export default async function MarketingHomePage() {
 
         {/* live numbers, straight from the database (0103) - shown only once there is something to count */}
         {statCards.length > 0 && (
-          <section id="numbers" className="relative bg-ink text-white">
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(30,122,84,0.35),transparent_65%)]" />
-            <div className={`${container} relative py-16 md:py-20`}>
-              <div data-reveal className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                <div className="max-w-2xl">
-                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-300">
-                    <span className="relative flex h-2.5 w-2.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                    </span>
-                    {m.stats.kicker}
-                  </span>
-                  <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">{m.stats.title}</h2>
-                </div>
-                <p className="max-w-md text-sm leading-7 text-white/70">{m.stats.body}</p>
-              </div>
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 lg:grid-cols-4">
+          <section id="numbers" className="border-y border-black/10 bg-white/70">
+            <div className={`${container} py-12`}>
+              <h2 data-reveal className="text-xl font-extrabold text-gray-900">{m.stats.title}</h2>
+              <dl className="mt-6 grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
                 {statCards.map((c, i) => (
-                  <div key={c.label} data-reveal style={{ '--d': `${(i % 4) * 80}ms` } as React.CSSProperties} className="flex flex-col gap-2 bg-ink p-6">
-                    <Icon name={c.icon} size={20} className="text-brand-accent" />
-                    <dd className="text-3xl font-extrabold tabular-nums sm:text-4xl">{num.format(Number(c.v))}</dd>
-                    <dt className="text-sm text-white/70">{c.label}</dt>
+                  <div key={c.label} data-reveal style={{ '--d': `${i * 70}ms` } as React.CSSProperties} className="border-s border-black/15 ps-4">
+                    <dd className="text-3xl font-extrabold tabular-nums text-gray-900">{num.format(Number(c.v))}</dd>
+                    <dt className="mt-1 text-sm text-gray-600">{c.label}</dt>
                   </div>
                 ))}
               </dl>
+              <p className="mt-6 text-xs text-gray-500">{m.stats.body}</p>
             </div>
           </section>
         )}
@@ -260,21 +248,19 @@ export default async function MarketingHomePage() {
                 <p key={para} className="mt-4 leading-8 text-gray-600">{para}</p>
               ))}
             </div>
-            <div data-reveal style={{ '--d': '120ms' } as React.CSSProperties} className="grid grid-cols-2 content-start gap-4">
+            <div data-reveal style={{ '--d': '120ms' } as React.CSSProperties} className="grid grid-cols-2 content-start gap-x-8 gap-y-6">
               {m.about.facts.map((f) => (
-                <div key={f.label} className="rounded-xl border border-black/10 bg-white p-5 shadow-soft">
-                  <p className="text-4xl font-extrabold text-brand">{f.value}</p>
+                <div key={f.label} className="border-t border-black/15 pt-4">
+                  <p className="text-4xl font-extrabold text-gray-900">{f.value}</p>
                   <p className="mt-2 text-sm leading-6 text-gray-600">{f.label}</p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
+          <div className="mt-14 grid gap-x-10 gap-y-8 md:grid-cols-3">
             {m.about.pillars.map((x, i) => (
-              <div key={x.title} data-reveal style={{ '--d': `${i * 100}ms` } as React.CSSProperties} className="rounded-xl border border-black/10 bg-white/80 p-6">
-                <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-brand/10 text-brand">
-                  <Icon name={x.icon} size={22} />
-                </span>
+              <div key={x.title} data-reveal style={{ '--d': `${i * 100}ms` } as React.CSSProperties} className="border-t border-black/15 pt-5">
+                <Icon name={x.icon} size={22} className="mb-3 text-brand" />
                 <h3 className="mb-2 text-lg font-bold text-gray-900">{x.title}</h3>
                 <p className="text-sm leading-7 text-gray-600">{x.body}</p>
               </div>
@@ -283,16 +269,16 @@ export default async function MarketingHomePage() {
         </section>
 
         {/* features */}
-        <section id="features" className="scroll-mt-20 border-y border-black/10 bg-white/60 py-20">
+        <section id="features" className="scroll-mt-20 py-20">
           <div className={container}>
             <SectionHead title={m.featuresTitle} body={m.featuresBody} />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
               {m.features.map((f, i) => (
-                <div key={f.title} data-reveal style={{ '--d': `${(i % 4) * 90}ms` } as React.CSSProperties} className="group rounded-xl border border-black/10 bg-white p-5 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-soft">
-                  <span className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand transition group-hover:bg-brand group-hover:text-white">
-                    <Icon name={f.icon} size={20} />
-                  </span>
-                  <h3 className="mb-2 font-bold text-gray-900">{f.title}</h3>
+                <div key={f.title} data-reveal style={{ '--d': `${(i % 4) * 90}ms` } as React.CSSProperties} className="border-t border-black/15 pt-5">
+                  <h3 className="mb-2 flex items-center gap-2 font-bold text-gray-900">
+                    <Icon name={f.icon} size={18} className="shrink-0 text-brand" />
+                    {f.title}
+                  </h3>
                   <p className="text-sm leading-7 text-gray-600">{f.body}</p>
                 </div>
               ))}
@@ -301,7 +287,7 @@ export default async function MarketingHomePage() {
         </section>
 
         {/* roles */}
-        <section className="py-20">
+        <section className="border-y border-black/10 bg-white/60 py-20">
           <div className={container}>
             <SectionHead title={m.rolesTitle} />
             <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -318,24 +304,12 @@ export default async function MarketingHomePage() {
 
         {/* the mobile app, with the real store links */}
         <section className={`${container} pb-4`}>
-          <div data-reveal className="flex flex-col gap-6 overflow-hidden rounded-2xl bg-brand p-8 text-white md:flex-row md:items-center md:justify-between md:p-10">
-            <div className="flex items-start gap-4">
-              <span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:inline-flex">
-                <Smartphone size={28} strokeWidth={1.75} aria-hidden />
-              </span>
-              <div className="max-w-xl">
-                <h2 className="text-2xl font-extrabold sm:text-3xl">{m.apps.title}</h2>
-                <p className="mt-2 leading-7 text-white/85">{m.apps.body}</p>
-              </div>
+          <div data-reveal className="flex flex-col gap-6 border-y border-black/15 py-10 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-xl">
+              <h2 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">{m.apps.title}</h2>
+              <p className="mt-2 leading-7 text-gray-600">{m.apps.body}</p>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-3">
-              <a href={CONTACT.appStore} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-white px-5 py-3 text-sm font-bold text-ink transition hover:bg-white/90">
-                {m.apps.appStore}
-              </a>
-              <a href={CONTACT.googlePlay} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-white/60 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">
-                {m.apps.googlePlay}
-              </a>
-            </div>
+            <StoreBadges m={m} className="shrink-0" />
           </div>
         </section>
 
@@ -449,18 +423,18 @@ export default async function MarketingHomePage() {
 
         {/* contact */}
         <section id="contact" className={`${container} scroll-mt-20 pt-20`}>
-          <div data-reveal className="grid gap-6 rounded-2xl border border-black/10 bg-white p-8 md:grid-cols-[1.2fr_1fr] md:items-center md:p-10">
+          <div data-reveal className="grid gap-6 border-t border-black/15 pt-10 md:grid-cols-[1.2fr_1fr] md:items-center">
             <div>
               <h2 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">{m.contact.title}</h2>
               <p className="mt-3 leading-8 text-gray-600">{m.contact.body}</p>
             </div>
             <div className="flex flex-col gap-3">
-              <a href={CONTACT.whatsappLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-lg border border-black/10 px-4 py-3 transition hover:border-brand/50 hover:bg-brand/5">
+              <a href={CONTACT.whatsappLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-md border border-black/15 bg-white px-4 py-3 transition hover:border-gray-500">
                 <MessageCircle size={20} className="shrink-0 text-brand" aria-hidden />
                 <span className="hidden text-sm text-gray-500 sm:inline">{m.contact.whatsapp}</span>
                 <span dir="ltr" className="ms-auto font-semibold text-gray-900">{CONTACT.whatsapp}</span>
               </a>
-              <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-3 rounded-lg border border-black/10 px-4 py-3 transition hover:border-brand/50 hover:bg-brand/5">
+              <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-3 rounded-md border border-black/15 bg-white px-4 py-3 transition hover:border-gray-500">
                 <Mail size={20} className="shrink-0 text-brand" aria-hidden />
                 <span className="hidden text-sm text-gray-500 sm:inline">{m.contact.email}</span>
                 <span dir="ltr" className="ms-auto font-semibold text-gray-900">{CONTACT.email}</span>
@@ -485,6 +459,9 @@ export default async function MarketingHomePage() {
       </main>
 
       <footer className="border-t border-black/5 bg-[#FBFAF6]/[0.94]">
+        <div className={`${container} flex justify-center border-b border-black/5 py-6 sm:justify-start`}>
+          <StoreBadges m={m} small />
+        </div>
         <div className={`${container} flex flex-col items-center justify-between gap-3 py-8 text-sm text-gray-500 sm:flex-row`}>
           <span>{m.footer}</span>
           <div className="flex gap-4">
@@ -505,6 +482,37 @@ function SectionHead({ title, body }: { title: string; body?: string }) {
     <div data-reveal className="mb-10 max-w-2xl">
       <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">{title}</h2>
       {body && <p className="mt-3 leading-8 text-gray-600">{body}</p>}
+    </div>
+  );
+}
+
+/** The real store links (lib/ai/knowledge.ts CONTACT): black badges with each store's mark. */
+function StoreBadges({ m, small = false, className = '' }: { m: Awaited<ReturnType<typeof getI18n>>['t']['marketing']; small?: boolean; className?: string }) {
+  const box = `inline-flex items-center gap-2.5 rounded-lg bg-black text-white ring-1 ring-white/20 transition hover:bg-gray-800 ${small ? 'px-3.5 py-2' : 'px-4 py-2.5'}`;
+  const ic = small ? 20 : 24;
+  return (
+    <div dir="ltr" className={`flex flex-wrap gap-3 ${className}`}>
+      <a href={CONTACT.appStore} target="_blank" rel="noopener noreferrer" className={box} aria-label={m.apps.appStore}>
+        <svg width={ic} height={ic} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+          <path d="M16.37 1.43c0 1.14-.42 2.2-1.25 3.06-.99 1.02-2.18 1.6-3.47 1.5-.02-.13-.03-.27-.03-.41 0-1.1.48-2.27 1.34-3.15.43-.44.97-.8 1.63-1.09.66-.28 1.28-.44 1.76-.47.01.19.02.38.02.56zm4.4 15.5c-.37.86-.8 1.65-1.3 2.38-.69 1-1.25 1.69-1.68 2.07-.67.62-1.39.94-2.16.96-.55 0-1.22-.16-1.99-.48-.78-.32-1.49-.48-2.15-.48-.69 0-1.42.16-2.21.48-.79.32-1.42.49-1.91.5-.74.03-1.48-.3-2.21-.98-.47-.41-1.06-1.12-1.77-2.13-.76-1.07-1.38-2.32-1.87-3.73-.52-1.53-.78-3.01-.78-4.45 0-1.65.36-3.07 1.07-4.26.56-.96 1.3-1.71 2.23-2.27.93-.56 1.93-.84 3.01-.86.59 0 1.36.18 2.32.54.95.36 1.56.54 1.83.54.2 0 .88-.21 2.04-.64 1.09-.39 2.02-.56 2.78-.49 2.05.17 3.6.98 4.62 2.44-1.84 1.11-2.75 2.67-2.73 4.68.02 1.56.58 2.86 1.69 3.89.5.48 1.06.85 1.68 1.11-.13.39-.28.77-.43 1.14z" />
+        </svg>
+        <span className="flex flex-col items-start leading-none">
+          <span className="text-[10px] opacity-80">Download on the</span>
+          <span className={`${small ? 'text-sm' : 'text-base'} font-semibold`}>App Store</span>
+        </span>
+      </a>
+      <a href={CONTACT.googlePlay} target="_blank" rel="noopener noreferrer" className={box} aria-label={m.apps.googlePlay}>
+        <svg width={ic} height={ic} viewBox="0 0 24 24" aria-hidden>
+          <path fill="#00D7FE" d="M3.6 1.8 13.4 12l-9.8 10.2c-.36-.2-.6-.6-.6-1.1V2.9c0-.5.24-.9.6-1.1z" />
+          <path fill="#FFCE00" d="m16.8 8.6-3.4 3.4 3.4 3.4 3.9-2.2c.84-.48.84-1.92 0-2.4l-3.9-2.2z" />
+          <path fill="#FF3A44" d="M3.6 22.2 13.4 12l3.4 3.4L5.2 22c-.6.34-1.2.4-1.6.2z" />
+          <path fill="#00F076" d="M3.6 1.8c.4-.2 1-.14 1.6.2l11.6 6.6-3.4 3.4L3.6 1.8z" />
+        </svg>
+        <span className="flex flex-col items-start leading-none">
+          <span className="text-[10px] uppercase opacity-80">Get it on</span>
+          <span className={`${small ? 'text-sm' : 'text-base'} font-semibold`}>Google Play</span>
+        </span>
+      </a>
     </div>
   );
 }
