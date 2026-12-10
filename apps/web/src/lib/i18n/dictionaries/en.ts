@@ -47,9 +47,8 @@ export const en: Dictionary = {
     verse: '﴿أَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ أَصْلُهَا ثَابِتٌ وَفَرْعُهَا فِي السَّمَاءِ﴾',
     verseRef: '“A good word is like a good tree: its root is firm and its branches reach the sky.” — Ibrahim 14:24',
     stats: {
-      kicker: 'Live numbers from the platform’s database',
-      title: 'The orchard today, in numbers',
-      body: 'Counted the moment you open this page, from the centers actually running on the platform — no estimates, no marketing figures.',
+      title: 'The platform in numbers',
+      body: 'Counts from the centers running on the platform right now, read straight from the database.',
       centers: 'centers',
       students: 'students',
       teachers: 'teachers',

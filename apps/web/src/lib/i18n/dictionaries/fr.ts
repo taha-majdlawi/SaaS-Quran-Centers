@@ -47,9 +47,8 @@ export const fr: Dictionary = {
     verse: '﴿أَلَمْ تَرَ كَيْفَ ضَرَبَ اللَّهُ مَثَلًا كَلِمَةً طَيِّبَةً كَشَجَرَةٍ طَيِّبَةٍ أَصْلُهَا ثَابِتٌ وَفَرْعُهَا فِي السَّمَاءِ﴾',
     verseRef: '« Une bonne parole est comme un bel arbre dont la racine est ferme et la ramure s’élance dans le ciel. » — Ibrahim 14:24',
     stats: {
-      kicker: 'Chiffres en direct de la base de données',
-      title: 'Le jardin aujourd’hui, en chiffres',
-      body: 'Calculés à l’ouverture de cette page, à partir des centres qui utilisent réellement la plateforme — ni estimations, ni chiffres marketing.',
+      title: 'La plateforme en chiffres',
+      body: 'Les chiffres des centres qui utilisent la plateforme en ce moment, lus directement dans la base de données.',
       centers: 'centres',
       students: 'élèves',
       teachers: 'enseignants',

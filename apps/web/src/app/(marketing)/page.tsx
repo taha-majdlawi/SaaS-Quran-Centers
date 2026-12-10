@@ -106,9 +106,7 @@ export default async function MarketingHomePage() {
           { v: stats.teachers, label: m.stats.teachers, icon: 'teacher' },
           { v: stats.circles, label: m.stats.circles, icon: 'family' },
           { v: stats.recitations, label: m.stats.recitations, icon: 'book' },
-          { v: stats.recitations_30d, label: m.stats.recitations30, icon: 'chart' },
           { v: stats.attendance_records, label: m.stats.attendance, icon: 'attendance' },
-          { v: stats.serd_sessions, label: m.stats.serd, icon: 'award' },
         ] as const
       ).filter((c) => Number(c.v) > 0)
     : [];
@@ -208,31 +206,18 @@ export default async function MarketingHomePage() {
 
         {/* live numbers, straight from the database (0103) - shown only once there is something to count */}
         {statCards.length > 0 && (
-          <section id="numbers" className="relative bg-ink text-white">
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(30,122,84,0.35),transparent_65%)]" />
-            <div className={`${container} relative py-16 md:py-20`}>
-              <div data-reveal className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                <div className="max-w-2xl">
-                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-300">
-                    <span className="relative flex h-2.5 w-2.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                    </span>
-                    {m.stats.kicker}
-                  </span>
-                  <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">{m.stats.title}</h2>
-                </div>
-                <p className="max-w-md text-sm leading-7 text-white/70">{m.stats.body}</p>
-              </div>
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 lg:grid-cols-4">
+          <section id="numbers" className="border-y border-black/10 bg-white/70">
+            <div className={`${container} py-12`}>
+              <h2 data-reveal className="text-xl font-extrabold text-gray-900">{m.stats.title}</h2>
+              <dl className="mt-6 grid grid-cols-2 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
                 {statCards.map((c, i) => (
-                  <div key={c.label} data-reveal style={{ '--d': `${(i % 4) * 80}ms` } as React.CSSProperties} className="flex flex-col gap-2 bg-ink p-6">
-                    <Icon name={c.icon} size={20} className="text-brand-accent" />
-                    <dd className="text-3xl font-extrabold tabular-nums sm:text-4xl">{num.format(Number(c.v))}</dd>
-                    <dt className="text-sm text-white/70">{c.label}</dt>
+                  <div key={c.label} data-reveal style={{ '--d': `${i * 70}ms` } as React.CSSProperties} className="border-s border-black/15 ps-4">
+                    <dd className="text-3xl font-extrabold tabular-nums text-gray-900">{num.format(Number(c.v))}</dd>
+                    <dt className="mt-1 text-sm text-gray-600">{c.label}</dt>
                   </div>
                 ))}
               </dl>
+              <p className="mt-6 text-xs text-gray-500">{m.stats.body}</p>
             </div>
           </section>
         )}
@@ -260,21 +245,19 @@ export default async function MarketingHomePage() {
                 <p key={para} className="mt-4 leading-8 text-gray-600">{para}</p>
               ))}
             </div>
-            <div data-reveal style={{ '--d': '120ms' } as React.CSSProperties} className="grid grid-cols-2 content-start gap-4">
+            <div data-reveal style={{ '--d': '120ms' } as React.CSSProperties} className="grid grid-cols-2 content-start gap-x-8 gap-y-6">
               {m.about.facts.map((f) => (
-                <div key={f.label} className="rounded-xl border border-black/10 bg-white p-5 shadow-soft">
-                  <p className="text-4xl font-extrabold text-brand">{f.value}</p>
+                <div key={f.label} className="border-t border-black/15 pt-4">
+                  <p className="text-4xl font-extrabold text-gray-900">{f.value}</p>
                   <p className="mt-2 text-sm leading-6 text-gray-600">{f.label}</p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
+          <div className="mt-14 grid gap-x-10 gap-y-8 md:grid-cols-3">
             {m.about.pillars.map((x, i) => (
-              <div key={x.title} data-reveal style={{ '--d': `${i * 100}ms` } as React.CSSProperties} className="rounded-xl border border-black/10 bg-white/80 p-6">
-                <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-brand/10 text-brand">
-                  <Icon name={x.icon} size={22} />
-                </span>
+              <div key={x.title} data-reveal style={{ '--d': `${i * 100}ms` } as React.CSSProperties} className="border-t border-black/15 pt-5">
+                <Icon name={x.icon} size={22} className="mb-3 text-brand" />
                 <h3 className="mb-2 text-lg font-bold text-gray-900">{x.title}</h3>
                 <p className="text-sm leading-7 text-gray-600">{x.body}</p>
               </div>
@@ -283,16 +266,16 @@ export default async function MarketingHomePage() {
         </section>
 
         {/* features */}
-        <section id="features" className="scroll-mt-20 border-y border-black/10 bg-white/60 py-20">
+        <section id="features" className="scroll-mt-20 py-20">
           <div className={container}>
             <SectionHead title={m.featuresTitle} body={m.featuresBody} />
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
               {m.features.map((f, i) => (
-                <div key={f.title} data-reveal style={{ '--d': `${(i % 4) * 90}ms` } as React.CSSProperties} className="group rounded-xl border border-black/10 bg-white p-5 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-soft">
-                  <span className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand transition group-hover:bg-brand group-hover:text-white">
-                    <Icon name={f.icon} size={20} />
-                  </span>
-                  <h3 className="mb-2 font-bold text-gray-900">{f.title}</h3>
+                <div key={f.title} data-reveal style={{ '--d': `${(i % 4) * 90}ms` } as React.CSSProperties} className="border-t border-black/15 pt-5">
+                  <h3 className="mb-2 flex items-center gap-2 font-bold text-gray-900">
+                    <Icon name={f.icon} size={18} className="shrink-0 text-brand" />
+                    {f.title}
+                  </h3>
                   <p className="text-sm leading-7 text-gray-600">{f.body}</p>
                 </div>
               ))}
@@ -301,7 +284,7 @@ export default async function MarketingHomePage() {
         </section>
 
         {/* roles */}
-        <section className="py-20">
+        <section className="border-y border-black/10 bg-white/60 py-20">
           <div className={container}>
             <SectionHead title={m.rolesTitle} />
             <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -318,21 +301,16 @@ export default async function MarketingHomePage() {
 
         {/* the mobile app, with the real store links */}
         <section className={`${container} pb-4`}>
-          <div data-reveal className="flex flex-col gap-6 overflow-hidden rounded-2xl bg-brand p-8 text-white md:flex-row md:items-center md:justify-between md:p-10">
-            <div className="flex items-start gap-4">
-              <span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:inline-flex">
-                <Smartphone size={28} strokeWidth={1.75} aria-hidden />
-              </span>
-              <div className="max-w-xl">
-                <h2 className="text-2xl font-extrabold sm:text-3xl">{m.apps.title}</h2>
-                <p className="mt-2 leading-7 text-white/85">{m.apps.body}</p>
-              </div>
+          <div data-reveal className="flex flex-col gap-6 border-y border-black/15 py-10 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-xl">
+              <h2 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">{m.apps.title}</h2>
+              <p className="mt-2 leading-7 text-gray-600">{m.apps.body}</p>
             </div>
             <div className="flex shrink-0 flex-wrap gap-3">
-              <a href={CONTACT.appStore} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-white px-5 py-3 text-sm font-bold text-ink transition hover:bg-white/90">
+              <a href={CONTACT.appStore} target="_blank" rel="noopener noreferrer" className="rounded-md bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand/90">
                 {m.apps.appStore}
               </a>
-              <a href={CONTACT.googlePlay} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-white/60 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">
+              <a href={CONTACT.googlePlay} target="_blank" rel="noopener noreferrer" className="rounded-md border border-gray-300 bg-white px-5 py-3 text-sm font-bold text-gray-800 transition hover:border-gray-500">
                 {m.apps.googlePlay}
               </a>
             </div>
@@ -449,18 +427,18 @@ export default async function MarketingHomePage() {
 
         {/* contact */}
         <section id="contact" className={`${container} scroll-mt-20 pt-20`}>
-          <div data-reveal className="grid gap-6 rounded-2xl border border-black/10 bg-white p-8 md:grid-cols-[1.2fr_1fr] md:items-center md:p-10">
+          <div data-reveal className="grid gap-6 border-t border-black/15 pt-10 md:grid-cols-[1.2fr_1fr] md:items-center">
             <div>
               <h2 className="text-2xl font-extrabold text-gray-900 sm:text-3xl">{m.contact.title}</h2>
               <p className="mt-3 leading-8 text-gray-600">{m.contact.body}</p>
             </div>
             <div className="flex flex-col gap-3">
-              <a href={CONTACT.whatsappLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-lg border border-black/10 px-4 py-3 transition hover:border-brand/50 hover:bg-brand/5">
+              <a href={CONTACT.whatsappLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-md border border-black/15 bg-white px-4 py-3 transition hover:border-gray-500">
                 <MessageCircle size={20} className="shrink-0 text-brand" aria-hidden />
                 <span className="hidden text-sm text-gray-500 sm:inline">{m.contact.whatsapp}</span>
                 <span dir="ltr" className="ms-auto font-semibold text-gray-900">{CONTACT.whatsapp}</span>
               </a>
-              <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-3 rounded-lg border border-black/10 px-4 py-3 transition hover:border-brand/50 hover:bg-brand/5">
+              <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-3 rounded-md border border-black/15 bg-white px-4 py-3 transition hover:border-gray-500">
                 <Mail size={20} className="shrink-0 text-brand" aria-hidden />
                 <span className="hidden text-sm text-gray-500 sm:inline">{m.contact.email}</span>
                 <span dir="ltr" className="ms-auto font-semibold text-gray-900">{CONTACT.email}</span>
