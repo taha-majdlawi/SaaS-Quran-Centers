@@ -1,30 +1,59 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تأكيد تغيير البريد الإلكتروني</title></head>
-<body style="margin:0;padding:0;background:#FBF8F1;font-family:Tahoma,Arial,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF8F1;padding:32px 12px;">
-<tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border:1px solid #E7E2D6;border-radius:16px;overflow:hidden;">
-<tr><td align="center" style="background:#1E7A54;border-radius:16px 16px 0 0;padding:28px 28px 22px;">
-<img src="https://bustan-alquran.com/email/logo.png" width="72" height="72" alt="بستان القرآن" style="display:block;width:72px;height:72px;border:0;border-radius:36px;">
-<p style="margin:12px 0 0;color:#ffffff;font-size:17px;font-weight:bold;letter-spacing:0.3px;">بستان القرآن</p>
-<p style="margin:2px 0 0;color:#CFE7DA;font-size:12px;">منصة إدارة مراكز تحفيظ القرآن الكريم</p>
-</td></tr>
-<tr><td align="center" style="padding:28px 28px 0;">
-<h1 style="margin:0;color:#111827;font-size:20px;">تأكيد تغيير البريد الإلكتروني</h1>
-</td></tr>
-<tr><td style="padding:16px 28px 0;color:#374151;font-size:15px;line-height:1.8;text-align:right;">السلام عليكم ورحمة الله،<br>طُلب تغيير بريد حسابك في بستان القرآن من <span dir="ltr">{{ .Email }}</span> إلى <span dir="ltr">{{ .NewEmail }}</span>. اضغط الزر لتأكيد التغيير.</td></tr>
-<tr><td align="center" style="padding:24px 28px;">
-<a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email_change" style="display:inline-block;background:#1E7A54;color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:12px 28px;border-radius:10px;">تأكيد التغيير</a>
-</td></tr>
-<tr><td style="padding:0 28px 16px;color:#9CA3AF;font-size:12px;line-height:1.7;text-align:right;">إذا لم يعمل الزر، انسخ هذا الرابط في المتصفح:<br><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email_change" style="color:#1E7A54;word-break:break-all;" dir="ltr">{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email_change</a></td></tr>
-<tr><td style="padding:0 28px 8px;color:#6B7280;font-size:13px;line-height:1.7;text-align:right;">إذا لم تطلب ذلك فتجاهل هذه الرسالة، ولن يتغيّر بريدك.</td></tr>
-<tr><td style="padding:8px 28px 24px;color:#9CA3AF;font-size:12px;line-height:1.6;text-align:left;" dir="ltr">Assalamu alaikum. Tap the button to confirm the new email address of your Bustan Al-Quran account. If you did not ask for this, ignore this email.</td></tr>
-<tr><td style="border-top:1px solid #F0EBE0;background:#FBF8F1;border-radius:0 0 16px 16px;padding:16px 28px;color:#9CA3AF;font-size:12px;text-align:center;">
-بستان القرآن — منصة إدارة مراكز تحفيظ القرآن الكريم<br>
-<a href="https://bustan-alquran.com" style="color:#1E7A54;text-decoration:none;">bustan-alquran.com</a> · <a href="mailto:support@bustan-alquran.com" style="color:#1E7A54;text-decoration:none;">support@bustan-alquran.com</a>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>تأكيد تغيير البريد الإلكتروني</title>
+</head>
+<body dir="rtl" style="margin:0;padding:0;background:#F4EFE3;direction:rtl;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F4EFE3;">أكّد البريد الجديد لحسابك في بستان القرآن.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" bgcolor="#F4EFE3" style="background:#F4EFE3;">
+<tr><td align="center" style="padding:32px 12px;">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:520px;">
+<tr><td align="center" style="padding:0 0 18px;">
+<img src="https://bustan-alquran.com/email/logo.png" width="56" height="56" alt="بستان القرآن" style="display:block;width:56px;height:56px;border:0;border-radius:28px;">
+<p dir="rtl" style="margin:10px 0 0;color:#145C3F;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:18px;font-weight:bold;">بستان القرآن</p>
+<p dir="rtl" style="margin:2px 0 0;color:#6B7280;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12px;">منصة إدارة مراكز تحفيظ القرآن الكريم</p>
 </td></tr>
 </table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" bgcolor="#ffffff" style="max-width:520px;background:#ffffff;border-radius:20px;border:1px solid #E6DFCF;">
+<tr><td height="6" bgcolor="#1E7A54" style="height:6px;line-height:6px;font-size:0;background:#1E7A54;border-radius:20px 20px 0 0;">&nbsp;</td></tr>
+<tr><td align="center" style="padding:30px 32px 6px;">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" width="64" height="64" bgcolor="#EEF6F1" style="width:64px;height:64px;border-radius:32px;background:#EEF6F1;font-size:30px;line-height:64px;text-align:center;">&#9993;&#65039;</td></tr></table>
+</td></tr>
+<tr><td align="center" dir="rtl" style="padding:14px 32px 0;">
+<h1 dir="rtl" style="margin:0;color:#1F2937;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:22px;line-height:1.5;">تأكيد تغيير البريد الإلكتروني</h1>
+</td></tr>
+<tr><td dir="rtl" style="direction:rtl;text-align:right;padding:18px 32px 0;color:#374151;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:15px;line-height:1.9;">
+<p dir="rtl" style="margin:0 0 6px;font-weight:bold;color:#1F2937;">السلام عليكم ورحمة الله وبركاته،</p>
+<p dir="rtl" style="margin:0;">طُلب تغيير بريد حسابك في بستان القرآن من <span dir="ltr">{{ .Email }}</span> إلى <span dir="ltr">{{ .NewEmail }}</span>. اضغط الزر لتأكيد التغيير.</p>
+</td></tr>
+<tr><td align="center" style="padding:26px 32px 24px;">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#1E7A54" style="border-radius:12px;background:#1E7A54;">
+<a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email_change" target="_blank" style="display:inline-block;padding:14px 40px;color:#ffffff;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:16px;font-weight:bold;text-decoration:none;border-radius:12px;">تأكيد البريد الجديد</a>
+</td></tr></table>
+</td></tr>
+<tr><td dir="rtl" style="direction:rtl;text-align:right;padding:0 32px 22px;color:#6B7280;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:13px;line-height:1.8;">إذا لم تطلب ذلك فتجاهل هذه الرسالة، ولن يتغيّر بريدك.</td></tr>
+<tr><td style="padding:0 32px 26px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px dashed #E6DFCF;">
+<tr><td dir="rtl" style="direction:rtl;text-align:right;padding:14px 0 4px;color:#9CA3AF;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12px;">إذا لم يعمل الزر، انسخ هذا الرابط في المتصفح:</td></tr>
+<tr><td dir="ltr" style="direction:ltr;text-align:left;font-family:Consolas,Menlo,monospace;font-size:11px;line-height:1.6;word-break:break-all;"><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email_change" target="_blank" style="color:#1E7A54;text-decoration:none;">{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email_change</a></td></tr>
+</table>
+</td></tr>
+</table>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:520px;">
+<tr><td align="center" dir="rtl" style="padding:22px 24px 6px;color:#6B7280;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12px;line-height:1.8;">
+<span style="color:#D4A24C;">&#10047;</span>&nbsp; بستان القرآن — نرعى الحفظ كما يُرعى البستان &nbsp;<span style="color:#D4A24C;">&#10047;</span><br>
+<a href="https://bustan-alquran.com" style="color:#1E7A54;text-decoration:none;">bustan-alquran.com</a> &nbsp;·&nbsp; <a href="mailto:support@bustan-alquran.com" style="color:#1E7A54;text-decoration:none;">support@bustan-alquran.com</a>
+</td></tr>
+<tr><td align="center" dir="ltr" style="direction:ltr;padding:4px 24px 0;color:#A8A29E;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:11px;line-height:1.6;">Confirm the new email address of your Bustan Al-Quran account. If you did not ask for this, ignore this email.</td></tr>
+</table>
+
 </td></tr>
 </table>
 </body>
