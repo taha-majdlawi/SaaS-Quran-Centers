@@ -69,7 +69,7 @@ export async function signUpAndCreateOrganization(formData: FormData) {
     redirect(`/signup?sent=${encodeURIComponent(email)}`);
   }
 
-  // an existing account (or one made before 0103) gets the name and phone written here
+  // an existing account (or one made before 0104) gets the name and phone written here
   await supabase.rpc('set_my_profile', { p_full_name: fullName, p_phone: phone, p_whatsapp: phone });
 
   const { error: orgError } = await supabase.rpc('create_organization_with_owner', {
