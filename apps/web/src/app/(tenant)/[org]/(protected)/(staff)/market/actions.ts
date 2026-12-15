@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { runRpc, safeBack, withParam } from '@/lib/calendar/actions-shared';
 
@@ -22,8 +22,8 @@ export async function saveItem(formData: FormData) {
     p_stock: stock === '' ? null : Number(stock),
     p_is_active: formData.get('isActive') === 'on',
   });
-  if (error) redirect(withParam(back, 'error', error.message) as never);
-  redirect('/market?ok=item' as never);
+  if (error) return redirect(withParam(back, 'error', error.message) as never);
+  return redirect('/market?ok=item' as never);
 }
 
 export async function deleteItem(formData: FormData) {

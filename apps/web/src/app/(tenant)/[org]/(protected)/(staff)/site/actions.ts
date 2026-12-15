@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 
 export async function updateSiteSettings(formData: FormData) {
@@ -21,8 +21,8 @@ export async function updateSiteSettings(formData: FormData) {
   });
 
   if (error) {
-    redirect(`/site?error=${encodeURIComponent(error.message)}` as never);
+    return redirect(`/site?error=${encodeURIComponent(error.message)}` as never);
   }
 
-  redirect('/site?saved=1');
+  return redirect('/site?saved=1');
 }

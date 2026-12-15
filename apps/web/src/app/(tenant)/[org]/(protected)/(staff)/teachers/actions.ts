@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { onlyHere } from '@/lib/accounts/provision';
@@ -40,7 +40,7 @@ export async function updateTeacherAccount(formData: FormData) {
     .maybeSingle();
 
   if (callerMembership?.role !== 'admin') {
-    redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent((await staffStrings()).common.notAllowed)}` as never);
+    return redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent((await staffStrings()).common.notAllowed)}` as never);
   }
 
   const admin = createAdminClient();
@@ -55,10 +55,10 @@ export async function updateTeacherAccount(formData: FormData) {
     .eq('organization_id', orgId)
     .maybeSingle();
   if (!target || target.user_id !== userId) {
-    redirect(`/teachers?error=${encodeURIComponent((await staffStrings()).common.noMember)}` as never);
+    return redirect(`/teachers?error=${encodeURIComponent((await staffStrings()).common.noMember)}` as never);
   }
   if (!['admin', 'teacher', 'student', 'guardian'].includes(role) || !['active', 'suspended'].includes(status)) {
-    redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent((await staffStrings()).common.invalid)}` as never);
+    return redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent((await staffStrings()).common.invalid)}` as never);
   }
 
   const authUpdate: { email?: string; password?: string } = {};
@@ -68,11 +68,11 @@ export async function updateTeacherAccount(formData: FormData) {
   if (Object.keys(authUpdate).length > 0) {
     // never an account that is also elsewhere (another center, the owner) - 0093
     if (!(await onlyHere(admin, orgId, userId))) {
-      redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent((await staffStrings()).accounts.sharedAccount)}` as never);
+      return redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent((await staffStrings()).accounts.sharedAccount)}` as never);
     }
     const { error: authError } = await admin.auth.admin.updateUserById(userId, authUpdate);
     if (authError) {
-      redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent(authError.message)}` as never);
+      return redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent(authError.message)}` as never);
     }
   }
 
@@ -86,17 +86,17 @@ export async function updateTeacherAccount(formData: FormData) {
     p_whatsapp: ((formData.get('whatsapp') as string) ?? '').trim(),
   });
   if (contactError) {
-    redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent(contactError.message)}` as never);
+    return redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent(contactError.message)}` as never);
   }
 
   if (formData.has('nationalId')) {
     const nationalId = nationalIdField(formData.get('nationalId'));
     const S = await staffStrings();
-    if (nationalId === undefined) redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent(S.students.nationalIdInvalid)}` as never);
+    if (nationalId === undefined) return redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent(S.students.nationalIdInvalid)}` as never);
     const { error: idError } = await supabase.rpc('set_member_national_id', { p_org: orgId, p_member: memberId, p_national_id: nationalId ?? '' });
     if (idError) {
       const message = idError.code === '23505' ? S.students.nationalIdTaken : idError.message;
-      redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent(message)}` as never);
+      return redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent(message)}` as never);
     }
   }
 
@@ -107,7 +107,7 @@ export async function updateTeacherAccount(formData: FormData) {
     .eq('organization_id', orgId);
 
   if (memberError) {
-    redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent(memberError.message)}` as never);
+    return redirect(`/teachers/${memberId}/edit?error=${encodeURIComponent(memberError.message)}` as never);
   }
 
   if (caller) {
@@ -120,5 +120,5 @@ export async function updateTeacherAccount(formData: FormData) {
     });
   }
 
-  redirect(`/teachers/${memberId}` as never);
+  return redirect(`/teachers/${memberId}` as never);
 }

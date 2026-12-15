@@ -78,3 +78,17 @@ export async function changePassword(_prev: AccountState, formData: FormData): P
   }
   return { ok: A.passwordChanged };
 }
+
+/** The staff member's own name, phone and WhatsApp (set_my_profile, 0103). */
+export async function saveProfile(_prev: AccountState, formData: FormData): Promise<AccountState> {
+  const { t } = await getI18n();
+  const A = t.staff.myAccount;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('set_my_profile', {
+    p_full_name: String(formData.get('fullName') ?? '').trim().replace(/\s+/g, ' '),
+    p_phone: String(formData.get('phone') ?? '').trim(),
+    p_whatsapp: String(formData.get('whatsapp') ?? '').trim(),
+  });
+  if (error) return { error: fmt(A.failed, { error: error.message }) };
+  return { ok: A.profileSaved };
+}

@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { logAudit } from '@/lib/audit/log';
 import { inviteMember } from '@/lib/accounts/invite';
@@ -13,7 +13,7 @@ export async function createInvitation(formData: FormData) {
   // name and national ID are optional; accepting the invitation writes them to the account (0099)
   const nationalId = nationalIdField(formData.get('nationalId'));
   if (nationalId === undefined) {
-    redirect(`/members?error=${encodeURIComponent((await staffStrings()).students.nationalIdInvalid)}` as never);
+    return redirect(`/members?error=${encodeURIComponent((await staffStrings()).students.nationalIdInvalid)}` as never);
   }
   // the link is emailed when the platform can send email; else the admin copies it from the list
   const { sent, error } = await inviteMember(supabase, {
@@ -25,9 +25,9 @@ export async function createInvitation(formData: FormData) {
   });
   if (error) {
     const message = /رقم الهوية مستخدم/.test(error) ? (await staffStrings()).students.nationalIdTaken : error;
-    redirect(`/members?error=${encodeURIComponent(message)}` as never);
+    return redirect(`/members?error=${encodeURIComponent(message)}` as never);
   }
-  redirect(`/members?invited=${encodeURIComponent(email)}&sent=${sent ? 1 : 0}` as never);
+  return redirect(`/members?invited=${encodeURIComponent(email)}&sent=${sent ? 1 : 0}` as never);
 }
 
 /** Withdraws an invitation that was not accepted yet - its link stops working (0099). */
@@ -37,8 +37,8 @@ export async function cancelInvitation(formData: FormData) {
     p_org: formData.get('orgId') as string,
     p_invitation: formData.get('invitationId') as string,
   });
-  if (error) redirect(`/members?error=${encodeURIComponent(error.message)}` as never);
-  redirect('/members');
+  if (error) return redirect(`/members?error=${encodeURIComponent(error.message)}` as never);
+  return redirect('/members');
 }
 
 export async function updateMember(formData: FormData) {
@@ -57,23 +57,23 @@ export async function updateMember(formData: FormData) {
     const initial = ((formData.get('initialName') as string) ?? '').trim();
     if (fullName !== initial) {
       const { error: nameError } = await supabase.rpc('set_member_name', { p_org: orgId, p_member: id, p_name: fullName });
-      if (nameError) redirect(back(/مشترك/.test(nameError.message) ? S.members.nameShared : nameError.message));
+      if (nameError) return redirect(back(/مشترك/.test(nameError.message) ? S.members.nameShared : nameError.message));
     }
   }
   if (formData.has('nationalId')) {
     const nationalId = nationalIdField(formData.get('nationalId'));
-    if (nationalId === undefined) redirect(back(S.students.nationalIdInvalid));
+    if (nationalId === undefined) return redirect(back(S.students.nationalIdInvalid));
     const { error: idError } = await supabase.rpc('set_member_national_id', { p_org: orgId, p_member: id, p_national_id: nationalId ?? '' });
-    if (idError) redirect(back(idError.code === '23505' ? S.students.nationalIdTaken : idError.message));
+    if (idError) return redirect(back(idError.code === '23505' ? S.students.nationalIdTaken : idError.message));
   }
 
   const { error } = await supabase.from('organization_members').update({ role, status }).eq('id', id);
 
   if (error) {
-    redirect(back(error.message));
+    return redirect(back(error.message));
   }
 
-  redirect('/members');
+  return redirect('/members');
 }
 
 export async function removeMember(formData: FormData) {
@@ -92,7 +92,7 @@ export async function removeMember(formData: FormData) {
   const { error } = await supabase.from('organization_members').delete().eq('id', id);
 
   if (error) {
-    redirect(`/members/${id}?error=${encodeURIComponent(error.message)}` as never);
+    return redirect(`/members/${id}?error=${encodeURIComponent(error.message)}` as never);
   }
 
   if (member && user) {
@@ -105,5 +105,5 @@ export async function removeMember(formData: FormData) {
     });
   }
 
-  redirect('/members');
+  return redirect('/members');
 }

@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { deleteErrorMessage } from '@/lib/db-errors';
 
@@ -24,10 +24,10 @@ export async function createActivity(formData: FormData) {
   });
 
   if (error) {
-    redirect(`/activities/new?error=${encodeURIComponent(error.message)}` as never);
+    return redirect(`/activities/new?error=${encodeURIComponent(error.message)}` as never);
   }
 
-  redirect('/activities');
+  return redirect('/activities');
 }
 
 export async function updateActivity(formData: FormData) {
@@ -43,10 +43,10 @@ export async function updateActivity(formData: FormData) {
     .eq('id', id);
 
   if (error) {
-    redirect(`/activities/${id}?error=${encodeURIComponent(error.message)}` as never);
+    return redirect(`/activities/${id}?error=${encodeURIComponent(error.message)}` as never);
   }
 
-  redirect('/activities');
+  return redirect('/activities');
 }
 
 export async function deleteActivity(formData: FormData) {
@@ -54,7 +54,7 @@ export async function deleteActivity(formData: FormData) {
 
   const supabase = await createClient();
   const { data: removed, error } = await supabase.from('activities').delete().eq('id', id).select('id');
-  if (error || !removed?.length) redirect(`/activities/${id}?error=${encodeURIComponent(await deleteErrorMessage(error))}` as never);
+  if (error || !removed?.length) return redirect(`/activities/${id}?error=${encodeURIComponent(await deleteErrorMessage(error))}` as never);
 
-  redirect('/activities');
+  return redirect('/activities');
 }

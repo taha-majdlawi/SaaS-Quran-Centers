@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { deleteErrorMessage } from '@/lib/db-errors';
 import { logAudit } from '@/lib/audit/log';
@@ -38,10 +38,10 @@ export async function createStudent(formData: FormData) {
   };
 
   if (!fields.circle_id) {
-    redirect(`/students/new?error=${encodeURIComponent((await staffStrings()).students.needCircle)}` as never);
+    return redirect(`/students/new?error=${encodeURIComponent((await staffStrings()).students.needCircle)}` as never);
   }
   if (fields.national_id === undefined && 'national_id' in fields) {
-    redirect(`/students/new?error=${encodeURIComponent((await staffStrings()).students.nationalIdInvalid)}` as never);
+    return redirect(`/students/new?error=${encodeURIComponent((await staffStrings()).students.nationalIdInvalid)}` as never);
   }
 
   const supabase = await createClient();
@@ -52,7 +52,7 @@ export async function createStudent(formData: FormData) {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) redirect('/login' as never);
+    if (!user) return redirect('/login' as never);
     try {
       const created = await provisionStudent(createAdminClient(), user.id, {
         orgId,
@@ -65,20 +65,20 @@ export async function createStudent(formData: FormData) {
         nationalId: fields.national_id ?? null,
         ...contact,
       });
-      redirect(
+      return redirect(
         `/students?createdId=${encodeURIComponent(created.loginId)}&createdPassword=${encodeURIComponent(password)}` as never,
       );
     } catch (e) {
       if (!(e instanceof AccountError)) throw e;
-      redirect(`/students/new?error=${encodeURIComponent(e.message)}` as never);
+      return redirect(`/students/new?error=${encodeURIComponent(e.message)}` as never);
     }
   }
 
   const { error } = await supabase.from('students_profile').insert({ organization_id: orgId, ...fields, ...contact });
 
-  if (error) redirect(`/students/new?error=${encodeURIComponent(await clashMessage(error))}` as never);
+  if (error) return redirect(`/students/new?error=${encodeURIComponent(await clashMessage(error))}` as never);
 
-  redirect('/students');
+  return redirect('/students');
 }
 
 export async function updateStudent(formData: FormData) {
@@ -87,10 +87,10 @@ export async function updateStudent(formData: FormData) {
   const fields = readStudentFields(formData);
 
   if (!fields.circle_id) {
-    redirect(`/students/${id}/edit?error=${encodeURIComponent((await staffStrings()).students.needCircle)}` as never);
+    return redirect(`/students/${id}/edit?error=${encodeURIComponent((await staffStrings()).students.needCircle)}` as never);
   }
   if (fields.national_id === undefined && 'national_id' in fields) {
-    redirect(`/students/${id}/edit?error=${encodeURIComponent((await staffStrings()).students.nationalIdInvalid)}` as never);
+    return redirect(`/students/${id}/edit?error=${encodeURIComponent((await staffStrings()).students.nationalIdInvalid)}` as never);
   }
 
   // Contact fields are only touched when the form actually carries them.
@@ -105,9 +105,9 @@ export async function updateStudent(formData: FormData) {
     .update({ ...fields, ...contact, status })
     .eq('id', id);
 
-  if (error) redirect(`/students/${id}/edit?error=${encodeURIComponent(await clashMessage(error))}` as never);
+  if (error) return redirect(`/students/${id}/edit?error=${encodeURIComponent(await clashMessage(error))}` as never);
 
-  redirect(`/students/${id}` as never);
+  return redirect(`/students/${id}` as never);
 }
 
 export async function deleteStudent(formData: FormData) {
@@ -124,7 +124,7 @@ export async function deleteStudent(formData: FormData) {
     .maybeSingle();
 
   const { data: removed, error: delError } = await supabase.from('students_profile').delete().eq('id', id).select('id');
-  if (delError || !removed?.length) redirect(`/students/${id}/edit?error=${encodeURIComponent(await deleteErrorMessage(delError))}` as never);
+  if (delError || !removed?.length) return redirect(`/students/${id}/edit?error=${encodeURIComponent(await deleteErrorMessage(delError))}` as never);
 
   if (student && user) {
     await logAudit(supabase, {
@@ -136,5 +136,5 @@ export async function deleteStudent(formData: FormData) {
     });
   }
 
-  redirect('/students');
+  return redirect('/students');
 }

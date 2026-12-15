@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { staffStrings } from '@/lib/i18n/server';
 
@@ -26,8 +26,8 @@ export async function logRecitation(formData: FormData) {
     .map((s, i) => ({ surah: Number(s), from: Number(froms[i]), to: Number(tos[i]) }))
     .filter((p) => p.surah > 0);
 
-  if (!parts.length) redirect(`${back}?error=${encodeURIComponent((await staffStrings()).recitations.needSurah)}` as never);
-  if (!grade) redirect(`${back}?error=${encodeURIComponent((await staffStrings()).recitations.needGrade)}` as never);
+  if (!parts.length) return redirect(`${back}?error=${encodeURIComponent((await staffStrings()).recitations.needSurah)}` as never);
+  if (!grade) return redirect(`${back}?error=${encodeURIComponent((await staffStrings()).recitations.needGrade)}` as never);
 
   const supabase = await createClient();
   const group = parts.length > 1 ? crypto.randomUUID() : null;
@@ -49,11 +49,11 @@ export async function logRecitation(formData: FormData) {
       p_recorded_at: recordedAt,
       p_session_group_id: group,
     });
-    if (error) redirect(`${back}?error=${encodeURIComponent(error.message)}` as never);
+    if (error) return redirect(`${back}?error=${encodeURIComponent(error.message)}` as never);
     total += (data as { points_awarded?: number } | null)?.points_awarded ?? 0;
   }
 
-  redirect(`${back}?saved=${total}` as never);
+  return redirect(`${back}?saved=${total}` as never);
 }
 
 export async function setStudentPlan(formData: FormData) {
@@ -68,8 +68,8 @@ export async function setStudentPlan(formData: FormData) {
     p_student: studentId,
     p_next_plan: plan,
   });
-  if (error) redirect(`${back}?error=${encodeURIComponent(error.message)}` as never);
-  redirect(`${back}?planSaved=1` as never);
+  if (error) return redirect(`${back}?error=${encodeURIComponent(error.message)}` as never);
+  return redirect(`${back}?planSaved=1` as never);
 }
 
 export async function deleteRecitation(formData: FormData) {
@@ -79,8 +79,8 @@ export async function deleteRecitation(formData: FormData) {
 
   const supabase = await createClient();
   const { error } = await supabase.rpc('delete_recitation', { p_id: id });
-  if (error) redirect(`${back}?error=${encodeURIComponent(error.message)}` as never);
-  redirect(`${back}?deleted=1` as never);
+  if (error) return redirect(`${back}?error=${encodeURIComponent(error.message)}` as never);
+  return redirect(`${back}?deleted=1` as never);
 }
 
 export async function updateRecitation(formData: FormData) {
@@ -99,7 +99,7 @@ export async function updateRecitation(formData: FormData) {
     p_notes: ((formData.get('notes') as string) ?? '').trim() || null,
   });
   if (error) {
-    redirect(`${back}/${id}?error=${encodeURIComponent(error.message)}` as never);
+    return redirect(`${back}/${id}?error=${encodeURIComponent(error.message)}` as never);
   }
-  redirect(`${back}?updated=1` as never);
+  return redirect(`${back}?updated=1` as never);
 }

@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { staffStrings } from '@/lib/i18n/server';
 
@@ -42,7 +42,7 @@ export async function saveGrades(formData: FormData) {
   const newLabel = ((formData.get('newLabel') as string) ?? '').trim();
   if (newKey || newLabel) {
     if (!KEY_PATTERN.test(newKey) || !newLabel) {
-      redirect(
+      return redirect(
         `/points?error=${encodeURIComponent((await staffStrings()).points.badKey)}` as never,
       );
     }
@@ -58,8 +58,8 @@ export async function saveGrades(formData: FormData) {
 
   if (rows.length) {
     const { error } = await supabase.from('recitation_grades').upsert(rows, { onConflict: 'organization_id,key' });
-    if (error) redirect(`/points?error=${encodeURIComponent(error.message)}` as never);
+    if (error) return redirect(`/points?error=${encodeURIComponent(error.message)}` as never);
   }
 
-  redirect('/points?saved=1');
+  return redirect('/points?saved=1');
 }

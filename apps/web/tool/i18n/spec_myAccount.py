@@ -30,4 +30,11 @@ SPEC = {'myAccount': ('The staff member\'s own account page (/account): email an
   ('google', 'حساب Google', 'Google account'),
   ('googleLinked', 'مربوط بحساب Google: يمكنك الدخول بزر «الدخول بحساب Google»', 'Linked to Google: you can sign in with “Continue with Google”'),
   ('googleHint', 'إذا كان بريدك هو بريد Google نفسه، فزر «الدخول بحساب Google» في صفحة الدخول يعمل لحسابك مباشرة.', 'If your email is a Google account, “Continue with Google” on the sign-in page works for your account directly.'),
+  ('profileSection', 'معلوماتي', 'My details'),
+  ('profileHint', 'اسمك ورقمك كما يراهما فريق مركزك وإدارة المنصة.', 'Your name and number as your center’s team and the platform see them.'),
+  ('fullName', 'الاسم الكامل', 'Full name'),
+  ('phone', 'رقم الجوال', 'Mobile number'),
+  ('whatsapp', 'رقم واتساب (إن كان مختلفًا)', 'WhatsApp number (if different)'),
+  ('saveProfile', 'حفظ معلوماتي', 'Save my details'),
+  ('profileSaved', 'تم حفظ معلوماتك', 'Your details are saved'),
 ))}

@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { safeBack, withParam } from '@/lib/calendar/actions-shared';
 import { staffStrings } from '@/lib/i18n/server';
@@ -8,8 +8,8 @@ import { staffStrings } from '@/lib/i18n/server';
 const s = (formData: FormData, key: string) => ((formData.get(key) as string) ?? '').trim();
 
 async function finish(back: string, error: { message: string } | null, okMessage: string): Promise<never> {
-  if (error) redirect(withParam(back, 'error', error.message) as never);
-  redirect(withParam(back, 'ok', okMessage) as never);
+  if (error) return redirect(withParam(back, 'error', error.message) as never);
+  return redirect(withParam(back, 'ok', okMessage) as never);
 }
 
 export async function addStudentNote(formData: FormData) {

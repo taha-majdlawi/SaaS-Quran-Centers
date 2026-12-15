@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { AccountError, provisionTeacher } from '@/lib/accounts/provision';
@@ -22,23 +22,23 @@ export async function createTeacherDirectly(formData: FormData) {
   const password = formData.get('password') as string;
   const nationalId = nationalIdField(formData.get('nationalId'));
   if (nationalId === undefined) {
-    redirect(`/members/new-teacher?error=${encodeURIComponent((await staffStrings()).students.nationalIdInvalid)}` as never);
+    return redirect(`/members/new-teacher?error=${encodeURIComponent((await staffStrings()).students.nationalIdInvalid)}` as never);
   }
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect('/login' as never);
+  if (!user) return redirect('/login' as never);
 
   try {
     await provisionTeacher(createAdminClient(), user.id, { orgId, fullName, identifier, password, phone, whatsapp, nationalId });
   } catch (e) {
     const message = e instanceof AccountError ? e.message : (await staffStrings()).students.createFailed;
-    redirect(`/members/new-teacher?error=${encodeURIComponent(message)}` as never);
+    return redirect(`/members/new-teacher?error=${encodeURIComponent(message)}` as never);
   }
 
-  redirect(
+  return redirect(
     `/members?createdEmail=${encodeURIComponent(identifier)}&createdPassword=${encodeURIComponent(password)}` as never,
   );
 }

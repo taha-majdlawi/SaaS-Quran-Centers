@@ -878,6 +878,13 @@ export const staffAr = {
     google: 'حساب Google',
     googleLinked: 'مربوط بحساب Google: يمكنك الدخول بزر «الدخول بحساب Google»',
     googleHint: 'إذا كان بريدك هو بريد Google نفسه، فزر «الدخول بحساب Google» في صفحة الدخول يعمل لحسابك مباشرة.',
+    profileSection: 'معلوماتي',
+    profileHint: 'اسمك ورقمك كما يراهما فريق مركزك وإدارة المنصة.',
+    fullName: 'الاسم الكامل',
+    phone: 'رقم الجوال',
+    whatsapp: 'رقم واتساب (إن كان مختلفًا)',
+    saveProfile: 'حفظ معلوماتي',
+    profileSaved: 'تم حفظ معلوماتك',
   },
   /** The dashboard sidebar (by page slug). */
   nav: {

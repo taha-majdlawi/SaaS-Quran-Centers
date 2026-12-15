@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { AccountError, linkGuardian, provisionGuardian } from '@/lib/accounts/provision';
@@ -11,7 +11,7 @@ async function callerId() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect('/login' as never);
+  if (!user) return redirect('/login' as never);
   return user.id;
 }
 
@@ -34,9 +34,9 @@ export async function createGuardianForStudent(formData: FormData) {
     });
   } catch (e) {
     const message = e instanceof AccountError ? e.message : (await staffStrings()).students.createFailed;
-    redirect(`${back}?error=${encodeURIComponent(message)}` as never);
+    return redirect(`${back}?error=${encodeURIComponent(message)}` as never);
   }
-  redirect(
+  return redirect(
     `${back}?guardianCreated=${encodeURIComponent(identifier)}&guardianPassword=${encodeURIComponent(password)}` as never,
   );
 }
@@ -52,7 +52,7 @@ export async function setStudentGuardian(formData: FormData) {
     await linkGuardian(createAdminClient(), await callerId(), { orgId, studentId, guardianMemberId });
   } catch (e) {
     const message = e instanceof AccountError ? e.message : (await staffStrings()).students.linkFailed;
-    redirect(`${back}?error=${encodeURIComponent(message)}` as never);
+    return redirect(`${back}?error=${encodeURIComponent(message)}` as never);
   }
-  redirect(`${back}?guardianLinked=1` as never);
+  return redirect(`${back}?guardianLinked=1` as never);
 }

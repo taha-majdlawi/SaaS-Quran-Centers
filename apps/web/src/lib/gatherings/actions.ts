@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { safeBack, withParam } from '@/lib/calendar/actions-shared';
 import { staffStrings } from '@/lib/i18n/server';
@@ -11,8 +11,8 @@ const s = (formData: FormData, key: string) => ((formData.get(key) as string) ??
 async function run(back: string, fn: string, args: Record<string, unknown>, ok: string | ((data: unknown) => string)): Promise<never> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc(fn, args);
-  if (error) redirect(withParam(back, 'error', error.message) as never);
-  redirect(withParam(back, 'ok', typeof ok === 'function' ? ok(data) : ok) as never);
+  if (error) return redirect(withParam(back, 'error', error.message) as never);
+  return redirect(withParam(back, 'ok', typeof ok === 'function' ? ok(data) : ok) as never);
 }
 
 // ---- gatherings ----------------------------------------------------------

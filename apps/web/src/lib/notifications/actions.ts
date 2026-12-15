@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { staffStrings } from '@/lib/i18n/server';
 import { fmt } from '@/lib/i18n/config';
@@ -9,8 +9,8 @@ const N = async () => (await staffStrings()).notif;
 
 const s = (formData: FormData, key: string) => ((formData.get(key) as string) ?? '').trim();
 
-function to(tab: string, kind: 'ok' | 'error', message: string): never {
-  redirect(`/notifications?tab=${tab}&${kind}=${encodeURIComponent(message)}` as never);
+async function to(tab: string, kind: 'ok' | 'error', message: string): Promise<never> {
+  return redirect(`/notifications?tab=${tab}&${kind}=${encodeURIComponent(message)}` as never);
 }
 
 export async function saveTemplate(formData: FormData) {
@@ -25,15 +25,15 @@ export async function saveTemplate(formData: FormData) {
     p_audience: s(formData, 'audience') || 'source',
     p_enabled: formData.get('enabled') === 'on',
   });
-  if (error) to('templates', 'error', error.message);
-  to('templates', 'ok', (await N()).okTemplate);
+  if (error) return to('templates', 'error', error.message);
+  return to('templates', 'ok', (await N()).okTemplate);
 }
 
 export async function resetTemplate(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc('admin_reset_notification_template', { p_org: s(formData, 'orgId'), p_event: s(formData, 'event') });
-  if (error) to('templates', 'error', error.message);
-  to('templates', 'ok', (await N()).okReset);
+  if (error) return to('templates', 'error', error.message);
+  return to('templates', 'ok', (await N()).okReset);
 }
 
 export async function saveNotificationSettings(formData: FormData) {
@@ -51,8 +51,8 @@ export async function saveNotificationSettings(formData: FormData) {
     p_absence_window: Number(s(formData, 'absence_alert_window')) || null,
     p_checkin_time: s(formData, 'checkin_reminder_time') || null,
   });
-  if (error) to('settings', 'error', error.message);
-  to('settings', 'ok', (await N()).okSettings);
+  if (error) return to('settings', 'error', error.message);
+  return to('settings', 'ok', (await N()).okSettings);
 }
 
 export async function sendBroadcast(formData: FormData) {
@@ -65,7 +65,7 @@ export async function sendBroadcast(formData: FormData) {
     userIds = data.user ? [data.user.id] : null;
   } else if (audience === '__people__') {
     userIds = formData.getAll('user').map(String);
-    if (!userIds.length) to('send', 'error', (await N()).pickOne);
+    if (!userIds.length) return to('send', 'error', (await N()).pickOne);
   }
   const { data, error } = await supabase.rpc('admin_send_notification', {
     p_org: s(formData, 'orgId'),
@@ -76,9 +76,9 @@ export async function sendBroadcast(formData: FormData) {
     p_user_ids: userIds,
     p_deep_link: s(formData, 'deep_link') || null,
   });
-  if (error) to('send', 'error', error.message);
+  if (error) return to('send', 'error', error.message);
   const r = data as { sent: number; no_device: number };
-  to('send', 'ok', fmt((await N()).okSent, { n: r.sent }) + (r.no_device ? fmt((await N()).okNoDevice, { n: r.no_device }) : ''));
+  return to('send', 'ok', fmt((await N()).okSent, { n: r.sent }) + (r.no_device ? fmt((await N()).okNoDevice, { n: r.no_device }) : ''));
 }
 
 export async function sendTestPush(formData: FormData) {
@@ -87,8 +87,8 @@ export async function sendTestPush(formData: FormData) {
     p_org: s(formData, 'orgId'),
     p_user: s(formData, 'userId') || null,
   });
-  if (error) to('devices', 'error', error.message);
-  to('devices', 'ok', fmt((await N()).okTest, { n: Number(data) || 1 }));
+  if (error) return to('devices', 'error', error.message);
+  return to('devices', 'ok', fmt((await N()).okTest, { n: Number(data) || 1 }));
 }
 
 export async function saveAttendanceReminderSetting(formData: FormData) {
@@ -102,8 +102,8 @@ export async function saveAttendanceReminderSetting(formData: FormData) {
     ],
     { onConflict: 'organization_id,key' },
   );
-  if (error) to('settings', 'error', error.message);
-  to('settings', 'ok', (await N()).okAttendance);
+  if (error) return to('settings', 'error', error.message);
+  return to('settings', 'ok', (await N()).okAttendance);
 }
 
 export async function saveDigestSetting(formData: FormData) {
@@ -115,6 +115,6 @@ export async function saveDigestSetting(formData: FormData) {
     p_hour: Number(formData.get('hour')),
     p_smart: formData.get('smart') === 'on',
   });
-  if (error) to('settings', 'error', error.message);
-  to('settings', 'ok', (await N()).okDigest);
+  if (error) return to('settings', 'error', error.message);
+  return to('settings', 'ok', (await N()).okDigest);
 }
