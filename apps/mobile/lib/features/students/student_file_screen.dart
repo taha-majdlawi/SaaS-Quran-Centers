@@ -308,7 +308,7 @@ class _StudentFileScreenState extends State<StudentFileScreen> {
           body: snapshot.hasError
               ? ErrorState(onRetry: _reload)
               : data == null
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const PageLoader()
                   : _buildBody(context, data),
         );
       },

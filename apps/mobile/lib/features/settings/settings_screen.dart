@@ -270,7 +270,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         drawer: const AppDrawer(),
         body: org == null
-            ? const Center(child: CircularProgressIndicator())
+            ? const PageLoader()
             : TabBarView(children: [
                 // identity
                 _tab([

@@ -227,7 +227,7 @@ class _AppRouterHostState extends State<_AppRouterHost> {
                     ValueListenableBuilder(
                       valueListenable: _router.routeInformationProvider,
                       builder: (context, info, _) =>
-                          info.uri.path.startsWith('/quran/') || info.uri.path.startsWith('/my/recite') ? const SizedBox.shrink() : const GrowingTreeOverlay(),
+                          _treeHidden(info.uri.path) ? const SizedBox.shrink() : const GrowingTreeOverlay(),
                     ),
                   ]),
                 ),
@@ -239,3 +239,10 @@ class _AppRouterHostState extends State<_AppRouterHost> {
     );
   }
 }
+
+/// Where the growing tree stays away: the mushaf's text, the recite screen's buttons, and the
+/// sign-in / first-run screens (they have their own leaves, and the tree would sit on the form).
+bool _treeHidden(String path) =>
+    path.startsWith('/quran/') ||
+    path.startsWith('/my/recite') ||
+    const ['/login', '/onboarding', '/splash', '/join', '/select-organization'].any((p) => path == p || path.startsWith('$p/'));

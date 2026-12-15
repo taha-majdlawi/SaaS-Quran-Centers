@@ -154,7 +154,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
               ),
             ),
       body: _loadingCircles
-          ? const Center(child: CircularProgressIndicator())
+          ? const PageLoader()
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -194,7 +194,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                     ),
                   )
                 else if (_loadingStudents)
-                  const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+                  const Padding(padding: EdgeInsets.all(40), child: PageLoader())
                 else if (_students.isEmpty)
                   Padding(
                     padding: EdgeInsets.only(top: 40),

@@ -158,7 +158,7 @@ class _PointsScreenState extends State<PointsScreen> {
         leading: DrawerLeading(),title: Text(tr(context).org.gradesTitle)),
       drawer: const AppDrawer(),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const PageLoader()
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [

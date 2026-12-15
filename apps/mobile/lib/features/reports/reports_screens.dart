@@ -112,7 +112,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   Widget build(BuildContext context) {
     final org = context.watch<TenantController>().active?.organization;
-    if (org == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (org == null) return const Scaffold(body: PageLoader());
     if (_orgId != org.id) {
       _orgId = org.id;
       _future = _load();
@@ -141,7 +141,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               return ErrorState(message: e is PostgrestException ? e.message : tr(context).rep.loadFailed, onRetry: () => setState(() => _future = _load()));
             }
             final r = snap.data;
-            if (r == null) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
+            if (r == null) return const Padding(padding: EdgeInsets.all(32), child: PageLoader());
             final t = r['totals'] as Map<String, dynamic>;
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 8, runSpacing: 8, children: [
@@ -237,7 +237,7 @@ class _StudentReportScreenState extends State<StudentReportScreen> {
   @override
   Widget build(BuildContext context) {
     final org = context.watch<TenantController>().active?.organization;
-    if (org == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (org == null) return const Scaffold(body: PageLoader());
     if (_orgId != org.id) {
       _orgId = org.id;
       _future = _load();
@@ -272,7 +272,7 @@ class _StudentReportScreenState extends State<StudentReportScreen> {
               final e = snap.error;
               return ErrorState(message: e is PostgrestException ? e.message : tr(context).rep.loadFailed, onRetry: reload);
             }
-            if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
+            if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.all(32), child: PageLoader());
             final r = snap.data;
             if (r == null) return EmptyState(icon: Icons.person_off_rounded, title: tr(context).rep.noStudent);
             return _StudentBody(r: r, portal: widget.portal);

@@ -215,7 +215,7 @@ class GardenHeader extends StatelessWidget {
           ),
         ),
         child: Stack(children: [
-          const Positioned.fill(child: _DriftingLeaves()),
+          const Positioned.fill(child: DriftingLeaves()),
           Padding(
             padding: EdgeInsets.fromLTRB(18, top + 10, 18, 20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -284,14 +284,14 @@ class _GlassStat extends StatelessWidget {
 }
 
 /// The header's leaves, rocking slowly as if in a breeze (still for reduced motion).
-class _DriftingLeaves extends StatefulWidget {
-  const _DriftingLeaves();
+class DriftingLeaves extends StatefulWidget {
+  const DriftingLeaves({super.key});
 
   @override
-  State<_DriftingLeaves> createState() => _DriftingLeavesState();
+  State<DriftingLeaves> createState() => _DriftingLeavesState();
 }
 
-class _DriftingLeavesState extends State<_DriftingLeaves> with SingleTickerProviderStateMixin {
+class _DriftingLeavesState extends State<DriftingLeaves> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 7), value: 0.5);
 
   @override

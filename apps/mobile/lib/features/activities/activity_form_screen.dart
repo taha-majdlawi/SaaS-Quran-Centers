@@ -128,7 +128,7 @@ class _ActivityFormScreenState extends State<ActivityFormScreen> {
         actions: [if (widget.isEditing) IconButton(icon: const Icon(Icons.delete_outline), onPressed: _delete)],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const PageLoader()
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Form(

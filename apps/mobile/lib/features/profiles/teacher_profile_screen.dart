@@ -66,7 +66,7 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
           if (snap.hasError) {
             return Scaffold(appBar: AppBar(), body: ErrorState(message: P.notAllowed, onRetry: () => setState(() => _future = _load())));
           }
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snap.hasData) return const PageLoader();
           final (r, prev, grades) = snap.data!;
           final x = r['teacher'] as Map<String, dynamic>;
           final tt = r['totals'] as Map<String, dynamic>;

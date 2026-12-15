@@ -64,7 +64,7 @@ class _CircleProfileScreenState extends State<CircleProfileScreen> {
           if (snap.hasError) {
             return Scaffold(appBar: AppBar(), body: ErrorState(message: P.notAllowed, onRetry: () => setState(() => _future = _load())));
           }
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snap.hasData) return const PageLoader();
           final (r, prev, grades) = snap.data!;
           final c = r['circle'] as Map<String, dynamic>;
           final teacher = r['teacher'] as Map<String, dynamic>?;

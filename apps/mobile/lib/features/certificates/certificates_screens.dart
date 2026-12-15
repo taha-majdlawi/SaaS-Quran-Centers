@@ -178,7 +178,7 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
   @override
   Widget build(BuildContext context) {
     final org = context.watch<TenantController>().active?.organization;
-    if (org == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (org == null) return const Scaffold(body: PageLoader());
     if (_orgId != org.id) {
       _orgId = org.id;
       _future = _repository.list(org.id);
@@ -197,7 +197,7 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
         builder: (context, snap) {
           if (snap.hasError) return ErrorState(onRetry: _reload);
           final data = snap.data;
-          if (data == null) return const Center(child: CircularProgressIndicator());
+          if (data == null) return const PageLoader();
           if (data.rows.isEmpty) return EmptyState(icon: Icons.workspace_premium_rounded, title: tr(context).cert.none);
           return RefreshIndicator(
             onRefresh: () async {
@@ -246,7 +246,7 @@ class _CertificateScreenState extends State<CertificateScreen> {
   @override
   Widget build(BuildContext context) {
     final org = context.watch<TenantController>().active?.organization;
-    if (org == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (org == null) return const Scaffold(body: PageLoader());
     _future ??= _repository.get(org.id, widget.certificateId);
 
     return Scaffold(
@@ -255,7 +255,7 @@ class _CertificateScreenState extends State<CertificateScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.hasError) return ErrorState(onRetry: () => setState(() => _future = _repository.get(org.id, widget.certificateId)));
-          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snap.connectionState != ConnectionState.done) return const PageLoader();
           final c = snap.data;
           if (c == null) return EmptyState(icon: Icons.search_off_rounded, title: tr(context).cert.notFound);
           final center = c['center'] as Map<String, dynamic>;

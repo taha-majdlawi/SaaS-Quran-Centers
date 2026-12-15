@@ -102,7 +102,7 @@ class _ReviewPlanScreenState extends State<ReviewPlanScreen> {
           body: snap.hasError
               ? ErrorState(onRetry: _reload)
               : !snap.hasData
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const PageLoader()
                   : RefreshIndicator(
                       onRefresh: () async {
                         _reload();

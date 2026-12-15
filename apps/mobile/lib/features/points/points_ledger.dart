@@ -150,7 +150,7 @@ class _AwardSheetState extends State<_AwardSheet> {
       child: FutureBuilder<List<PointReason>>(
         future: _future,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const SizedBox(height: 160, child: Center(child: CircularProgressIndicator()));
+          if (snap.connectionState != ConnectionState.done) return const SizedBox(height: 160, child: PageLoader());
           final reasons = snap.data ?? const <PointReason>[];
           Widget section(String kind, String title, Color color) {
             final list = reasons.where((r) => r.kind == kind).toList();

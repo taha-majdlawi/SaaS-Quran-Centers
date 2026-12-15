@@ -198,7 +198,7 @@ class _MarketScreenState extends State<MarketScreen> {
           builder: (context, snap) {
             if (snap.hasError) return ErrorState(onRetry: () => setState(() => _wallets = _repository.marketWallets(_orgId!)));
             final rows = snap.data;
-            if (rows == null) return const Center(child: CircularProgressIndicator());
+            if (rows == null) return const PageLoader();
             return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 96), children: [
               for (final w in rows)
                 Card(
