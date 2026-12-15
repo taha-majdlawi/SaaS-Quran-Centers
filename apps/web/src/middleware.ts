@@ -174,13 +174,8 @@ export async function middleware(req: NextRequest) {
     response.cookies.set(LOCALE_COOKIE, forcedLang, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax', domain: authCookieDomain() });
   }
 
-  // Baseline security headers on every response - clickjacking, MIME
-  // sniffing, referrer leakage, and forcing HTTPS on repeat visits.
-  response.headers.set('X-Frame-Options', 'DENY');
-  response.headers.set('X-Content-Type-Options', 'nosniff');
-  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  response.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
-  response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+  // The baseline security headers come from next.config.mjs (every route, API too); only the
+  // CSP is set here, since it carries this request's nonce. Setting them in both places sent each twice.
   response.headers.set('Content-Security-Policy', csp);
 
   return response;

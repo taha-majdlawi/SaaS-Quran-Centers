@@ -242,6 +242,7 @@ export const fr: Dictionary = {
     forgotPassword: 'Mot de passe oublié ?',
     errorNoCenter: 'Centre introuvable',
     errorCredentials: 'E-mail ou mot de passe incorrect',
+    errorTooMany: 'Trop de tentatives incorrectes. Réessayez dans 15 minutes',
     errorNotMember: 'Votre compte n’est pas lié à ce centre',
   },
 

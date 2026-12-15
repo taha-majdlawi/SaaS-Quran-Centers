@@ -235,6 +235,7 @@ export const en: Dictionary = {
     forgotPassword: 'Forgot your password?',
     errorNoCenter: 'Center not found',
     errorCredentials: 'Incorrect email or password',
+    errorTooMany: 'Too many wrong attempts. Try again in 15 minutes',
     errorNotMember: 'Your account is not linked to this center',
   },
 

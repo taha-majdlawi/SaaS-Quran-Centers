@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { isEmail, legacyLoginEmail, toLoginEmail } from '@/lib/accounts/login-id';
 import { signInWithNationalId } from '@/lib/auth/national-id';
 import { getI18n } from '@/lib/i18n/server';
+import { accountKey, loginBlocked, loginFailed, loginSucceeded, requestIp } from '@/lib/auth/throttle';
 
 /** A failed attempt keeps the page to come back to. */
 function withNext(path: string, formData: FormData): string {
@@ -27,6 +28,13 @@ export async function signInToTenant(formData: FormData) {
     return redirect(`/login?error=${encodeURIComponent(t.login.errorNoCenter)}`);
   }
 
+  // too many wrong passwords for this account or from this visitor (0105)
+  const account = accountKey(orgSlug, identifier);
+  const ip = await requestIp();
+  if (await loginBlocked(account, ip)) {
+    return redirect(withNext(`/login?error=${encodeURIComponent(t.login.errorTooMany)}`, formData));
+  }
+
   let { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
     email: toLoginEmail(orgSlug, identifier),
     password,
@@ -43,8 +51,10 @@ export async function signInToTenant(formData: FormData) {
   }
 
   if (signInError || !signInData.user) {
+    await loginFailed(account, ip);
     return redirect(withNext(`/login?error=${encodeURIComponent(t.login.errorCredentials)}`, formData));
   }
+  await loginSucceeded(account);
 
   const { data: membership } = await supabase
     .from('organization_members')
