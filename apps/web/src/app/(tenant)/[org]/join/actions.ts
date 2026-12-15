@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { getI18n } from '@/lib/i18n/server';
 import { fmt } from '@/lib/i18n/config';
@@ -33,14 +33,14 @@ export async function signUpAndAcceptInvitation(formData: FormData) {
   const confirm = String(formData.get('confirm') ?? '');
   const { t } = await getI18n();
   const inv = await invitation(token);
-  if (!inv) redirect(back(token));
+  if (!inv) return redirect(back(token));
   const email = inv.email;
   // the official name the admin entered wins; otherwise the invitee's own
   const fullName = inv.fullName ?? String(formData.get('fullName') ?? '').trim().slice(0, 120);
-  if (!fullName) redirect(err(token, t.join.nameRequired));
+  if (!fullName) return redirect(err(token, t.join.nameRequired));
   // the form asks for 8, but only the browser checked it
-  if (password.length < 8) redirect(err(token, t.reset.errorShort));
-  if (password !== confirm) redirect(err(token, t.join.passwordsDiffer));
+  if (password.length < 8) return redirect(err(token, t.reset.errorShort));
+  if (password !== confirm) return redirect(err(token, t.join.passwordsDiffer));
 
   const supabase = await createClient();
   // with "Confirm email" on, /confirm accepts the invitation from what waits here; the name
@@ -51,20 +51,20 @@ export async function signUpAndAcceptInvitation(formData: FormData) {
     password,
     options: { data: pending, emailRedirectTo: confirmUrl() },
   });
-  if (signUpError) redirect(err(token, signUpError.message));
+  if (signUpError) return redirect(err(token, signUpError.message));
 
   // the email already has an account: its own password, on the sign-in form
-  if (isExistingAccount(signUpData.user)) redirect(err(token, t.join.errorEmailHasAccount, 'signin'));
+  if (isExistingAccount(signUpData.user)) return redirect(err(token, t.join.errorEmailHasAccount, 'signin'));
 
   if (!signUpData.session) {
     // "Confirm email" is on: the link in the email accepts the invitation (/confirm)
-    redirect(back(token, `&sent=${encodeURIComponent(email)}`));
+    return redirect(back(token, `&sent=${encodeURIComponent(email)}`));
   }
 
   const { error: acceptError } = await supabase.rpc('accept_invitation', { invite_token: token });
-  if (acceptError) redirect(err(token, acceptError.message));
+  if (acceptError) return redirect(err(token, acceptError.message));
   await supabase.auth.updateUser({ data: { pending_invite: null } satisfies PendingSignup });
-  redirect('/dashboard');
+  return redirect('/dashboard');
 }
 
 /** Invitee already has an account (e.g. a teacher at another center): its password, then accept. */
@@ -73,18 +73,18 @@ export async function signInAndAcceptInvitation(formData: FormData) {
   const password = String(formData.get('password') ?? '');
   const { t } = await getI18n();
   const email = await invitedEmail(token);
-  if (!email) redirect(back(token));
+  if (!email) return redirect(back(token));
 
   const supabase = await createClient();
   const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-  if (signInError) redirect(err(token, t.join.errorWrongPassword, 'signin'));
+  if (signInError) return redirect(err(token, t.join.errorWrongPassword, 'signin'));
 
   const { error } = await supabase.rpc('accept_invitation', { invite_token: token });
   if (error) {
     await supabase.auth.signOut();
-    redirect(err(token, error.message, 'signin'));
+    return redirect(err(token, error.message, 'signin'));
   }
-  redirect('/dashboard');
+  return redirect('/dashboard');
 }
 
 /** The invited account is the one signed in - just accept. */
@@ -95,9 +95,9 @@ export async function acceptInvitationForCurrentUser(formData: FormData) {
   if (error) {
     const { t } = await getI18n();
     const email = await invitedEmail(token);
-    redirect(err(token, error.code === '42501' && email ? fmt(t.join.errorOtherEmail, { invited: `\u2068${email}\u2069` }) : error.message));
+    return redirect(err(token, error.code === '42501' && email ? fmt(t.join.errorOtherEmail, { invited: `\u2068${email}\u2069` }) : error.message));
   }
-  redirect('/dashboard');
+  return redirect('/dashboard');
 }
 
 /** Another account is signed in (often the admin who made the link): sign out, back to the invitation. */
@@ -105,5 +105,5 @@ export async function signOutForInvitation(formData: FormData) {
   const token = String(formData.get('token') ?? '');
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: 'local' });
-  redirect(back(token));
+  return redirect(back(token));
 }

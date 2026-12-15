@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { runRpc, safeBack, withParam } from '@/lib/calendar/actions-shared';
 
@@ -26,8 +26,8 @@ export async function saveBadge(formData: FormData) {
     p_is_active: formData.get('isActive') === 'on',
     p_sort_order: Number(s(formData, 'sortOrder') || 0),
   });
-  if (error) redirect(withParam(back, 'error', error.message) as never);
-  redirect(`/badges/${data as string}?ok=saved` as never);
+  if (error) return redirect(withParam(back, 'error', error.message) as never);
+  return redirect(`/badges/${data as string}?ok=saved` as never);
 }
 
 export async function deleteBadge(formData: FormData) {

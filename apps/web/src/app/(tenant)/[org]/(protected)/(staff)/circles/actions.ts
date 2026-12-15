@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { deleteErrorMessage } from '@/lib/db-errors';
 import { logAudit } from '@/lib/audit/log';
@@ -24,10 +24,10 @@ export async function createCircle(formData: FormData) {
   const { error } = await supabase.from('circles').insert({ organization_id: orgId, ...fields });
 
   if (error) {
-    redirect(`/circles/new?error=${encodeURIComponent(error.message)}` as never);
+    return redirect(`/circles/new?error=${encodeURIComponent(error.message)}` as never);
   }
 
-  redirect('/circles');
+  return redirect('/circles');
 }
 
 export async function updateCircle(formData: FormData) {
@@ -42,10 +42,10 @@ export async function updateCircle(formData: FormData) {
     .eq('id', id);
 
   if (error) {
-    redirect(`/circles/${id}/edit?error=${encodeURIComponent(error.message)}` as never);
+    return redirect(`/circles/${id}/edit?error=${encodeURIComponent(error.message)}` as never);
   }
 
-  redirect(`/circles/${id}` as never);
+  return redirect(`/circles/${id}` as never);
 }
 
 export async function deleteCircle(formData: FormData) {
@@ -58,7 +58,7 @@ export async function deleteCircle(formData: FormData) {
   const { data: circle } = await supabase.from('circles').select('organization_id').eq('id', id).maybeSingle();
 
   const { data: removed, error: delError } = await supabase.from('circles').delete().eq('id', id).select('id');
-  if (delError || !removed?.length) redirect(`/circles/${id}/edit?error=${encodeURIComponent(await deleteErrorMessage(delError))}` as never);
+  if (delError || !removed?.length) return redirect(`/circles/${id}/edit?error=${encodeURIComponent(await deleteErrorMessage(delError))}` as never);
 
   if (circle && user) {
     await logAudit(supabase, {
@@ -70,7 +70,7 @@ export async function deleteCircle(formData: FormData) {
     });
   }
 
-  redirect('/circles');
+  return redirect('/circles');
 }
 
 /** Assistant teachers of one circle (ticked teachers replace the previous list). */
@@ -82,6 +82,6 @@ export async function setCircleAssistants(formData: FormData) {
     p_circle: id,
     p_users: formData.getAll('assistant').map(String),
   });
-  if (error) redirect(`/circles/${id}/edit?error=${encodeURIComponent(error.message)}` as never);
-  redirect(`/circles/${id}/edit?ok=${encodeURIComponent((await staffStrings()).circles.assistantsSaved)}` as never);
+  if (error) return redirect(`/circles/${id}/edit?error=${encodeURIComponent(error.message)}` as never);
+  return redirect(`/circles/${id}/edit?ok=${encodeURIComponent((await staffStrings()).circles.assistantsSaved)}` as never);
 }

@@ -1,11 +1,11 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { readParts } from '@/lib/serd/format';
 import { staffStrings } from '@/lib/i18n/server';
 
-const fail = (path: string, message: string): never =>
+const fail = (path: string, message: string): Promise<never> =>
   redirect(`${path}${path.includes('?') ? '&' : '?'}error=${encodeURIComponent(message)}` as never);
 
 function readErrors(formData: FormData) {
@@ -24,7 +24,7 @@ export async function submitSerd(formData: FormData) {
   const sessionId = ((formData.get('sessionId') as string) ?? '') || null;
   const back = sessionId ? `/serd/new?session=${sessionId}` : '/serd/new';
   const parts = readParts(formData);
-  if (!parts.length) fail(back, (await staffStrings()).serd.needPart);
+  if (!parts.length) return fail(back, (await staffStrings()).serd.needPart);
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('teacher_submit_serd', {
@@ -38,16 +38,16 @@ export async function submitSerd(formData: FormData) {
     p_client_ref: crypto.randomUUID(),
     p_session_id: sessionId,
   });
-  if (error) fail(back, error.message);
+  if (error) return fail(back, error.message);
 
   const score = (data as { score_percent?: number } | null)?.score_percent;
-  redirect(`/serd?saved=${score ?? ''}` as never);
+  return redirect(`/serd?saved=${score ?? ''}` as never);
 }
 
 export async function scheduleSerd(formData: FormData) {
   const orgId = formData.get('orgId') as string;
   const parts = readParts(formData);
-  if (!parts.length) fail('/serd/schedule', (await staffStrings()).serd.needPart);
+  if (!parts.length) return fail('/serd/schedule', (await staffStrings()).serd.needPart);
 
   const supabase = await createClient();
   const { error } = await supabase.rpc('admin_schedule_serd', {
@@ -58,8 +58,8 @@ export async function scheduleSerd(formData: FormData) {
     p_notes: ((formData.get('notes') as string) ?? '').trim() || null,
     p_teacher: ((formData.get('teacherId') as string) ?? '') || null,
   });
-  if (error) fail('/serd/schedule', error.message);
-  redirect('/serd?scheduled=1' as never);
+  if (error) return fail('/serd/schedule', error.message);
+  return redirect('/serd?scheduled=1' as never);
 }
 
 export async function reviewSerd(formData: FormData) {
@@ -71,15 +71,15 @@ export async function reviewSerd(formData: FormData) {
     p_student: ((formData.get('studentId') as string) ?? '') || null,
     p_reason: ((formData.get('reason') as string) ?? '').trim() || null,
   });
-  if (error) fail('/serd', error.message);
-  redirect(`/serd?reviewed=${decision}` as never);
+  if (error) return fail('/serd', error.message);
+  return redirect(`/serd?reviewed=${decision}` as never);
 }
 
 export async function deleteSerd(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc('admin_delete_serd', { p_session: formData.get('id') as string });
-  if (error) fail('/serd', error.message);
-  redirect('/serd?deleted=1' as never);
+  if (error) return fail('/serd', error.message);
+  return redirect('/serd?deleted=1' as never);
 }
 
 // ---- settings (admin) ------------------------------------------------------
@@ -95,8 +95,8 @@ export async function saveSerdSettings(formData: FormData) {
     p_points_per_juz: Number(formData.get('pointsPerJuz')),
     p_denominators: [1, ...denominators(formData, 'den')],
   });
-  if (error) fail('/serd/settings', error.message);
-  redirect('/serd/settings?saved=1' as never);
+  if (error) return fail('/serd/settings', error.message);
+  return redirect('/serd/settings?saved=1' as never);
 }
 
 export async function saveErrorType(formData: FormData) {
@@ -110,8 +110,8 @@ export async function saveErrorType(formData: FormData) {
     p_is_active: formData.get('isActive') === 'on',
     p_sort_order: Number(formData.get('sortOrder') ?? 0),
   });
-  if (error) fail('/serd/settings', error.message);
-  redirect('/serd/settings?saved=1' as never);
+  if (error) return fail('/serd/settings', error.message);
+  return redirect('/serd/settings?saved=1' as never);
 }
 
 export async function deleteErrorType(formData: FormData) {
@@ -120,8 +120,8 @@ export async function deleteErrorType(formData: FormData) {
     p_org: formData.get('orgId') as string,
     p_id: formData.get('id') as string,
   });
-  if (error) fail('/serd/settings', error.message);
-  redirect('/serd/settings?saved=1' as never);
+  if (error) return fail('/serd/settings', error.message);
+  return redirect('/serd/settings?saved=1' as never);
 }
 
 export async function saveStagePolicy(formData: FormData) {
@@ -133,6 +133,6 @@ export async function saveStagePolicy(formData: FormData) {
     p_denominators: denominators(formData, 'den'),
     p_pass_percent: pass === '' ? null : Number(pass),
   });
-  if (error) fail('/serd/settings', error.message);
-  redirect('/serd/settings?saved=1' as never);
+  if (error) return fail('/serd/settings', error.message);
+  return redirect('/serd/settings?saved=1' as never);
 }

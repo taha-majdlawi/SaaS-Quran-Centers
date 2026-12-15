@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { safeBack, withParam } from '@/lib/calendar/actions-shared';
 import { fmt } from '@/lib/i18n/config';
@@ -16,8 +16,8 @@ const int = (formData: FormData, key: string) => {
 };
 
 async function finish(back: string, error: { message: string } | null, okMessage: string): Promise<never> {
-  if (error) redirect(withParam(back, 'error', error.message) as never);
-  redirect(withParam(back, 'ok', okMessage) as never);
+  if (error) return redirect(withParam(back, 'error', error.message) as never);
+  return redirect(withParam(back, 'ok', okMessage) as never);
 }
 
 export async function savePointsMode(formData: FormData) {

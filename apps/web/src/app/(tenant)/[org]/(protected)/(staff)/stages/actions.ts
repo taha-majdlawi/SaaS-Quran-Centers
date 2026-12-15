@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { deleteErrorMessage } from '@/lib/db-errors';
 import { logAudit } from '@/lib/audit/log';
@@ -24,10 +24,10 @@ export async function createStage(formData: FormData) {
 
   if (error) {
     const message = error.code === '23505' ? (await staffStrings()).stages.taken : error.message;
-    redirect(`/stages/new?error=${encodeURIComponent(message)}` as never);
+    return redirect(`/stages/new?error=${encodeURIComponent(message)}` as never);
   }
 
-  redirect('/stages');
+  return redirect('/stages');
 }
 
 export async function updateStage(formData: FormData) {
@@ -39,10 +39,10 @@ export async function updateStage(formData: FormData) {
 
   if (error) {
     const message = error.code === '23505' ? (await staffStrings()).stages.taken : error.message;
-    redirect(`/stages/${id}?error=${encodeURIComponent(message)}` as never);
+    return redirect(`/stages/${id}?error=${encodeURIComponent(message)}` as never);
   }
 
-  redirect('/stages');
+  return redirect('/stages');
 }
 
 export async function deleteStage(formData: FormData) {
@@ -55,7 +55,7 @@ export async function deleteStage(formData: FormData) {
   const { data: stage } = await supabase.from('stages').select('organization_id').eq('id', id).maybeSingle();
 
   const { data: removed, error: delError } = await supabase.from('stages').delete().eq('id', id).select('id');
-  if (delError || !removed?.length) redirect(`/stages/${id}?error=${encodeURIComponent(await deleteErrorMessage(delError))}` as never);
+  if (delError || !removed?.length) return redirect(`/stages/${id}?error=${encodeURIComponent(await deleteErrorMessage(delError))}` as never);
 
   if (stage && user) {
     await logAudit(supabase, {
@@ -67,5 +67,5 @@ export async function deleteStage(formData: FormData) {
     });
   }
 
-  redirect('/stages');
+  return redirect('/stages');
 }

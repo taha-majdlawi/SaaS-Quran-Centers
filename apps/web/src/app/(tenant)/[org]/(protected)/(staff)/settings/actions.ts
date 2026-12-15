@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { safeLogoUrl } from '@/lib/tenant/public-site';
@@ -27,8 +27,8 @@ export async function saveAttendanceReminder(formData: FormData) {
     ],
     { onConflict: 'organization_id,key' },
   );
-  if (error) redirect(back(formData, { error: error.message }) as never);
-  redirect(back(formData) as never);
+  if (error) return redirect(back(formData, { error: error.message }) as never);
+  return redirect(back(formData) as never);
 }
 
 export async function saveDigestSettings(formData: FormData) {
@@ -39,8 +39,8 @@ export async function saveDigestSettings(formData: FormData) {
     p_dow: Number(formData.get('dow')),
     p_hour: Number(formData.get('hour')),
   });
-  if (error) redirect(back(formData, { error: error.message }) as never);
-  redirect(back(formData) as never);
+  if (error) return redirect(back(formData, { error: error.message }) as never);
+  return redirect(back(formData) as never);
 }
 
 export async function updateOrgSettings(formData: FormData) {
@@ -53,7 +53,7 @@ export async function updateOrgSettings(formData: FormData) {
   const timezone = (formData.get('timezone') as string)?.trim();
 
   if (rawLogo && !logoUrl) {
-    redirect(back(formData, { error: (await staffStrings()).settings.logoHttps }) as never);
+    return redirect(back(formData, { error: (await staffStrings()).settings.logoHttps }) as never);
   }
 
   const supabase = await createClient();
@@ -62,8 +62,8 @@ export async function updateOrgSettings(formData: FormData) {
     .update({ name, logo_url: logoUrl, primary_color: primaryColor, secondary_color: secondaryColor, timezone })
     .eq('id', orgId);
 
-  if (error) redirect(back(formData, { error: error.message }) as never);
-  redirect(back(formData) as never);
+  if (error) return redirect(back(formData, { error: error.message }) as never);
+  return redirect(back(formData) as never);
 }
 
 /** Working days: attendance % is measured against these, not against 7. */
@@ -84,8 +84,8 @@ export async function saveWeekdays(formData: FormData) {
   });
 
   const { error } = await supabase.from('center_weekdays').upsert(rows, { onConflict: 'organization_id,dow' });
-  if (error) redirect(back(formData, { error: error.message }) as never);
-  redirect(back(formData) as never);
+  if (error) return redirect(back(formData, { error: error.message }) as never);
+  return redirect(back(formData) as never);
 }
 
 const TEXT_SETTINGS = [
@@ -138,14 +138,14 @@ export async function saveCenterSettings(formData: FormData) {
   const backdateRow = rows.find((r) => r.key === 'backdate_days');
   const backdate = Number(backdateRow?.value);
   if (backdateRow && (!Number.isInteger(backdate) || backdate < 0 || backdate > 365)) {
-    redirect(back(formData, { error: (await staffStrings()).settings.backdateRange }) as never);
+    return redirect(back(formData, { error: (await staffStrings()).settings.backdateRange }) as never);
   }
 
   if (rows.length) {
     const { error } = await supabase.from('organization_settings').upsert(rows, { onConflict: 'organization_id,key' });
-    if (error) redirect(back(formData, { error: error.message }) as never);
+    if (error) return redirect(back(formData, { error: error.message }) as never);
   }
-  redirect(back(formData) as never);
+  return redirect(back(formData) as never);
 }
 
 /** The features the center uses: every available one left unticked is switched off (set_center_features, 0088). */
@@ -155,9 +155,9 @@ export async function saveCenterFeatures(formData: FormData) {
   const off = available.filter((k) => formData.get(`f_${k}`) !== 'on');
   const supabase = await createClient();
   const { error } = await supabase.rpc('set_center_features', { p_org: orgId, p_off: off });
-  if (error) redirect(`/settings?tab=modules&error=${encodeURIComponent(error.message)}` as never);
+  if (error) return redirect(`/settings?tab=modules&error=${encodeURIComponent(error.message)}` as never);
   revalidatePath('/', 'layout');
-  redirect('/settings?tab=modules&saved=features' as never);
+  return redirect('/settings?tab=modules&saved=features' as never);
 }
 
 export async function saveRecitationAudioDays(formData: FormData) {
@@ -172,6 +172,6 @@ export async function saveRecitationAudioDays(formData: FormData) {
     supabase.rpc('set_chat_image_days', { p_org: orgId, p_days: chatDays }),
   ]);
   const error = e1 ?? e2;
-  if (error) redirect(`/settings?tab=modules&error=${encodeURIComponent(error.message)}` as never);
-  redirect('/settings?tab=modules&saved=audio' as never);
+  if (error) return redirect(`/settings?tab=modules&error=${encodeURIComponent(error.message)}` as never);
+  return redirect('/settings?tab=modules&saved=audio' as never);
 }

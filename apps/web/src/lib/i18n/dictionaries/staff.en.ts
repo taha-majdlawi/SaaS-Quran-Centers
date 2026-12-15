@@ -880,6 +880,13 @@ export const staffEn: typeof staffAr = {
     google: 'Google account',
     googleLinked: 'Linked to Google: you can sign in with “Continue with Google”',
     googleHint: 'If your email is a Google account, “Continue with Google” on the sign-in page works for your account directly.',
+    profileSection: 'My details',
+    profileHint: 'Your name and number as your center’s team and the platform see them.',
+    fullName: 'Full name',
+    phone: 'Mobile number',
+    whatsapp: 'WhatsApp number (if different)',
+    saveProfile: 'Save my details',
+    profileSaved: 'Your details are saved',
   },
   /** The dashboard sidebar (by page slug). */
   nav: {

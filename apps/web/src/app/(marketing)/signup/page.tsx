@@ -50,6 +50,26 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
 
         <form action={signUpAndCreateOrganization} className="flex flex-col gap-3">
           <label className={authLabelClass}>
+            {t.signup.fullName}
+            <input name="fullName" required minLength={2} maxLength={120} autoComplete="name" placeholder={t.signup.fullNamePlaceholder} className={`mt-1 ${authInputClass}`} />
+          </label>
+
+          <label className={authLabelClass}>
+            {t.signup.phone}
+            <input
+              type="tel"
+              name="phone"
+              required
+              dir="ltr"
+              autoComplete="tel"
+              inputMode="tel"
+              placeholder="+970 59 000 0000"
+              className={`mt-1 ${authInputClass}`}
+            />
+            <span className="mt-1 block text-xs font-normal text-gray-500">{t.signup.phoneHint}</span>
+          </label>
+
+          <label className={authLabelClass}>
             {t.signup.orgName}
             <input name="orgName" required placeholder={t.signup.orgNamePlaceholder} className={`mt-1 ${authInputClass}`} />
           </label>

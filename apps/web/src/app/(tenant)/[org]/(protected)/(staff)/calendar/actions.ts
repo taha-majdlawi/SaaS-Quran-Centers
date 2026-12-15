@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { runRpc, safeBack, withParam } from '@/lib/calendar/actions-shared';
 
@@ -40,8 +40,8 @@ export async function saveEntry(formData: FormData) {
     p_registration_open: formData.get('registrationOpen') === 'on',
     p_deadline: orNull(formData, 'deadline'),
   });
-  if (error) redirect(withParam(back, 'error', error.message) as never);
-  redirect(`/calendar/${data as string}?ok=saved` as never);
+  if (error) return redirect(withParam(back, 'error', error.message) as never);
+  return redirect(`/calendar/${data as string}?ok=saved` as never);
 }
 
 export async function deleteEntry(formData: FormData) {

@@ -880,6 +880,13 @@ export const staffTr: typeof staffAr = {
     google: 'Google hesabı',
     googleLinked: 'Google’a bağlı: “Google ile devam et” ile giriş yapabilirsiniz',
     googleHint: 'E-postanız bir Google hesabıysa, giriş sayfasındaki “Google ile devam et” hesabınız için doğrudan çalışır.',
+    profileSection: 'Bilgilerim',
+    profileHint: 'Merkezinizin ekibinin ve platformun gördüğü adınız ve numaranız.',
+    fullName: 'Ad soyad',
+    phone: 'Cep telefonu',
+    whatsapp: 'WhatsApp numarası (farklıysa)',
+    saveProfile: 'Bilgilerimi kaydet',
+    profileSaved: 'Bilgileriniz kaydedildi',
   },
   /** The dashboard sidebar (by page slug). */
   nav: {

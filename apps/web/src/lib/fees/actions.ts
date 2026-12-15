@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { runRpc, safeBack, withParam } from '@/lib/calendar/actions-shared';
 import { staffStrings } from '@/lib/i18n/server';
@@ -33,8 +33,8 @@ export async function saveFeeSettings(formData: FormData) {
 export async function disableFees(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc('set_fee_settings', { p_org: s(formData, 'orgId'), p_enabled: false });
-  if (error) redirect(withParam('/fees?tab=settings', 'error', error.message) as never);
-  redirect('/settings' as never);
+  if (error) return redirect(withParam('/fees?tab=settings', 'error', error.message) as never);
+  return redirect('/settings' as never);
 }
 
 export async function saveFeePlan(formData: FormData) {
@@ -70,7 +70,7 @@ export async function issueFeeCharges(formData: FormData) {
 export async function assignFeePlan(formData: FormData) {
   const back = safeBack(formData.get('back'), '/fees');
   const students = (formData.getAll('students') as string[]).filter(Boolean);
-  if (!students.length) redirect(withParam(back, 'error', (await staffStrings()).fees.pickStudents) as never);
+  if (!students.length) return redirect(withParam(back, 'error', (await staffStrings()).fees.pickStudents) as never);
   return runRpc(
     'set_students_fee_plan',
     {
@@ -118,8 +118,8 @@ export async function recordFeePayment(formData: FormData) {
     // a double click sends the same form twice: one payment, one receipt
     p_client_ref: orNull(formData, 'clientRef'),
   });
-  if (error) redirect(withParam(`/fees/${id}`, 'error', error.message) as never);
-  redirect(`/fees/${id}?ok=payment&receipt=${(data as { id: string }).id}` as never);
+  if (error) return redirect(withParam(`/fees/${id}`, 'error', error.message) as never);
+  return redirect(`/fees/${id}?ok=payment&receipt=${(data as { id: string }).id}` as never);
 }
 
 export async function voidFeePayment(formData: FormData) {

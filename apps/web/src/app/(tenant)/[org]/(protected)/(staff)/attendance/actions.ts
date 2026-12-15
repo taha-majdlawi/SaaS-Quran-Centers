@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 
 const VALID_STATUSES = new Set(['present', 'absent', 'excused', 'late']);
@@ -34,11 +34,11 @@ export async function saveAttendance(formData: FormData) {
       .upsert(rows, { onConflict: 'student_id,session_date' });
 
     if (error) {
-      redirect(
+      return redirect(
         `/attendance?circleId=${circleId}&date=${sessionDate}&error=${encodeURIComponent(error.message)}` as never,
       );
     }
   }
 
-  redirect(`/attendance?circleId=${circleId}&date=${sessionDate}&saved=1` as never);
+  return redirect(`/attendance?circleId=${circleId}&date=${sessionDate}&saved=1` as never);
 }

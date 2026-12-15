@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { runRpc, withParam } from '@/lib/calendar/actions-shared';
 
@@ -19,8 +19,8 @@ export async function saveChallenge(formData: FormData) {
     p_starts: s(formData, 'startsOn') || null,
     p_ends: s(formData, 'endsOn') || null,
   });
-  if (error) redirect(withParam(back, 'error', error.message) as never);
-  redirect(`/circle-challenges/${data as string}?ok=saved` as never);
+  if (error) return redirect(withParam(back, 'error', error.message) as never);
+  return redirect(`/circle-challenges/${data as string}?ok=saved` as never);
 }
 
 export async function deleteChallenge(formData: FormData) {

@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import type { staffAr } from '@/lib/i18n/dictionaries/staff.ar';
-import { changeEmail, changePassword, type AccountState } from './actions';
+import { changeEmail, changePassword, saveProfile, type AccountState } from './actions';
 
 type MyAccount = (typeof staffAr)['myAccount'];
 
@@ -53,6 +53,34 @@ export function PasswordForm({ A }: { A: MyAccount }) {
       <div>
         <button type="submit" disabled={pending} className={button}>
           {pending ? A.saving : A.savePassword}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function ProfileForm({ A, initial }: { A: MyAccount; initial: { fullName: string; phone: string; whatsapp: string } }) {
+  const [state, action, pending] = useActionState(saveProfile, {});
+  return (
+    <form action={action} className="flex flex-col gap-3">
+      <Note state={state} />
+      <label className="text-sm font-medium text-gray-700">
+        {A.fullName}
+        <input name="fullName" required minLength={2} maxLength={120} autoComplete="name" defaultValue={initial.fullName} className={input} />
+      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="text-sm font-medium text-gray-700">
+          {A.phone}
+          <input type="tel" name="phone" dir="ltr" autoComplete="tel" inputMode="tel" maxLength={30} defaultValue={initial.phone} className={input} />
+        </label>
+        <label className="text-sm font-medium text-gray-700">
+          {A.whatsapp}
+          <input type="tel" name="whatsapp" dir="ltr" inputMode="tel" maxLength={30} defaultValue={initial.whatsapp} className={input} />
+        </label>
+      </div>
+      <div>
+        <button type="submit" disabled={pending} className={button}>
+          {pending ? A.saving : A.saveProfile}
         </button>
       </div>
     </form>

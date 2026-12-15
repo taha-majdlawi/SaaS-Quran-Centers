@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { safeBack, withParam } from '@/lib/calendar/actions-shared';
 
@@ -12,7 +12,7 @@ export async function muteChat(formData: FormData) {
   const back = safeBack(formData.get('back'), '/chat');
   const supabase = await createClient();
   await supabase.rpc('set_thread_muted', { p_thread: s(formData, 'threadId'), p_muted: formData.get('muted') === '1' });
-  redirect(back as never);
+  return redirect(back as never);
 }
 
 // ---- notifications ----------------------------------------------------------
@@ -21,7 +21,7 @@ export async function markAllRead(formData: FormData) {
   const back = safeBack(formData.get('back'), '/notifications');
   const supabase = await createClient();
   await supabase.rpc('mark_notifications_read', { p_org: s(formData, 'orgId'), p_ids: null });
-  redirect(back as never);
+  return redirect(back as never);
 }
 
 export async function setPref(formData: FormData) {
@@ -32,7 +32,7 @@ export async function setPref(formData: FormData) {
     p_event: s(formData, 'event'),
     p_enabled: formData.get('enabled') === '1',
   });
-  redirect(back as never);
+  return redirect(back as never);
 }
 
 // ---- announcements ----------------------------------------------------------
@@ -52,14 +52,14 @@ export async function saveAnnouncement(formData: FormData) {
     p_publish: formData.get('publish') === 'on',
     p_expires: s(formData, 'expiresOn') || null,
   });
-  if (error) redirect(withParam(id ? `/announcements/${id}` : '/announcements/new', 'error', error.message) as never);
-  redirect(withParam(back, 'ok', 'saved') as never);
+  if (error) return redirect(withParam(id ? `/announcements/${id}` : '/announcements/new', 'error', error.message) as never);
+  return redirect(withParam(back, 'ok', 'saved') as never);
 }
 
 export async function deleteAnnouncement(formData: FormData) {
   const supabase = await createClient();
   const id = s(formData, 'id');
   const { error } = await supabase.rpc('delete_announcement', { p_org: s(formData, 'orgId'), p_id: id });
-  if (error) redirect(withParam(`/announcements/${id}`, 'error', error.message) as never);
-  redirect('/announcements?ok=deleted' as never);
+  if (error) return redirect(withParam(`/announcements/${id}`, 'error', error.message) as never);
+  return redirect('/announcements?ok=deleted' as never);
 }

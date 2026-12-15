@@ -880,6 +880,13 @@ export const staffFr: typeof staffAr = {
     google: 'Compte Google',
     googleLinked: 'Lié à Google : vous pouvez vous connecter avec « Continuer avec Google »',
     googleHint: 'Si votre e-mail est un compte Google, « Continuer avec Google » sur la page de connexion fonctionne directement pour votre compte.',
+    profileSection: 'Mes informations',
+    profileHint: 'Votre nom et votre numéro tels que l’équipe de votre centre et la plateforme les voient.',
+    fullName: 'Nom complet',
+    phone: 'Numéro de mobile',
+    whatsapp: 'Numéro WhatsApp (s’il est différent)',
+    saveProfile: 'Enregistrer mes informations',
+    profileSaved: 'Vos informations sont enregistrées',
   },
   /** The dashboard sidebar (by page slug). */
   nav: {
