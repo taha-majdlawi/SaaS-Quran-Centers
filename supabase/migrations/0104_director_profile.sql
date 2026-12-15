@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0103 - a new center's director arrives with a name and a phone.
+-- 0104 - a new center's director arrives with a name and a phone.
 --
 -- The signup form now asks for the director's full name and mobile (WhatsApp)
 -- number and sends them with the account (user_metadata full_name / phone), so
