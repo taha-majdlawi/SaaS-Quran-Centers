@@ -224,6 +224,7 @@ export const ar = {
     forgotPassword: 'نسيت كلمة السر؟',
     errorNoCenter: 'المركز غير موجود',
     errorCredentials: 'البريد الإلكتروني أو كلمة السر غير صحيحة',
+    errorTooMany: 'محاولات دخول خاطئة كثيرة. حاول مرة أخرى بعد ١٥ دقيقة',
     errorNotMember: 'حسابك غير مرتبط بهذا المركز',
   },
 

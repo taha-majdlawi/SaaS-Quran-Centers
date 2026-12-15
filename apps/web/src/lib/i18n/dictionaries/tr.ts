@@ -231,6 +231,7 @@ export const tr: Dictionary = {
     forgotPassword: 'Şifrenizi mi unuttunuz?',
     errorNoCenter: 'Merkez bulunamadı',
     errorCredentials: 'E-posta veya şifre hatalı',
+    errorTooMany: 'Çok fazla hatalı deneme. 15 dakika sonra tekrar deneyin',
     errorNotMember: 'Hesabınız bu merkeze bağlı değil',
   },
 
