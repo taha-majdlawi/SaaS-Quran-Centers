@@ -60,9 +60,10 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.bustanalquran.bustanAlquranApp
-      # push notifications: create the "firebase_ios" group (docs/IOS.md), then uncomment
-      # groups:
-      #   - firebase_ios
+      # push notifications: the "firebase_ios" group (docs/IOS.md) - FIREBASE_IOS_API_KEY,
+      # FIREBASE_IOS_APP_ID, FIREBASE_MESSAGING_SENDER_ID, FIREBASE_PROJECT_ID
+      groups:
+        - firebase_ios
       vars:
         # App Store Connect -> the app -> App Information -> Apple ID (a number)
         APP_STORE_APPLE_ID: "6833879505"
