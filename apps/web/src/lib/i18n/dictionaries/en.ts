@@ -11,6 +11,7 @@ export const en: Dictionary = {
   },
 
   client: {
+    loading: 'Loading…',
     language: 'Language',
     working: 'Working...',
     errorTitle: 'Something went wrong',

@@ -11,6 +11,7 @@ export const fr: Dictionary = {
   },
 
   client: {
+    loading: 'Chargement…',
     language: 'Langue',
     working: 'En cours...',
     errorTitle: 'Une erreur s’est produite',

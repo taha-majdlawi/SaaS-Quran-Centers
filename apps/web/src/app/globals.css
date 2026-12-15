@@ -332,6 +332,38 @@ html:not([dir]) {
 }
 
 /* while a page loads: a seedling grows (loading.tsx) */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(251, 248, 241, 0.7);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  cursor: progress;
+  animation: page-loader-in 0.18s ease both;
+}
+.page-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 150px;
+  padding: 24px 32px 18px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 12px 36px rgba(20, 92, 63, 0.14);
+}
+.page-loader-label {
+  font-size: 14px;
+  color: #4b5563;
+}
+@keyframes page-loader-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 .seedling-stem {
   stroke-dasharray: 60;
   stroke-dashoffset: 60;

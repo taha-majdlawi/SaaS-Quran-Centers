@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { ErrorReporter } from '@/components/error-reporter';
+import { NavigationLoader } from '@/components/navigation-loader';
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { getI18n } from '@/lib/i18n/server';
@@ -31,6 +33,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <I18nProvider locale={locale} t={t.client}>
           <ErrorReporter />
+          <Suspense fallback={null}>
+            <NavigationLoader />
+          </Suspense>
           {children}
         </I18nProvider>
       </body>
