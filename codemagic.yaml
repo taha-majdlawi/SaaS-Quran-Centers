@@ -92,4 +92,5 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        # upload to App Store Connect only: the build is attached to the App Store version by hand
+        submit_to_testflight: false
