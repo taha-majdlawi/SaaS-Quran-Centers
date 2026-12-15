@@ -626,7 +626,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
       body: Column(children: [
         Expanded(
           child: _loading
-              ? const Center(child: CircularProgressIndicator())
+              ? const PageLoader()
               : _messages.isEmpty
                   ? Center(child: Text(tr(context).chat.start))
                   : ListView.builder(

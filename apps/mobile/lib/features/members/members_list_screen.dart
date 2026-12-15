@@ -140,7 +140,7 @@ class _MembersListScreenState extends State<MembersListScreen> {
               future: _dataFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const PageLoader();
                 }
                 final q = _query.trim().toLowerCase();
                 final shown = q.isEmpty

@@ -73,7 +73,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
   Widget build(BuildContext context) {
     final tenant = context.watch<TenantController>();
     final org = tenant.active?.organization;
-    if (org == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (org == null) return const Scaffold(body: PageLoader());
     if (_orgId != org.id) {
       _orgId = org.id;
       _future = _load();

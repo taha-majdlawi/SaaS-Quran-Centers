@@ -90,7 +90,7 @@ class _CenterFeaturesScreenState extends State<CenterFeaturesScreen> {
       body: _error != null
           ? ErrorState(onRetry: _load)
           : items == null
-              ? const Center(child: CircularProgressIndicator())
+              ? const PageLoader()
               : ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: [
                   Text(t.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                   const SizedBox(height: 4),

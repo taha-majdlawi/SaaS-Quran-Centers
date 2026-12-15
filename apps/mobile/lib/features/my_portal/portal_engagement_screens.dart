@@ -77,7 +77,7 @@ class _PortalMarketScreenState extends State<PortalMarketScreen> {
           if (students.isEmpty) return EmptyState(icon: Icons.link_off_rounded, title: t.portal.noStudent);
           if (_studentId == null) {
             WidgetsBinding.instance.addPostFrameCallback((_) => _select(students.first.id));
-            return const Center(child: CircularProgressIndicator());
+            return const PageLoader();
           }
           return Column(children: [
             _childChips(students, _studentId, _select),
@@ -223,7 +223,7 @@ class _PortalBadgesScreenState extends State<PortalBadgesScreen> {
           if (students.isEmpty) return EmptyState(icon: Icons.link_off_rounded, title: t.portal.noStudent);
           if (_studentId == null) {
             WidgetsBinding.instance.addPostFrameCallback((_) => _select(students.first.id));
-            return const Center(child: CircularProgressIndicator());
+            return const PageLoader();
           }
           return Column(children: [
             _childChips(students, _studentId, _select),

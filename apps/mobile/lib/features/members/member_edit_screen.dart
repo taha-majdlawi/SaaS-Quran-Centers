@@ -181,7 +181,7 @@ class _MemberEditScreenState extends State<MemberEditScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(tr(context).mem.editTitle)),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const PageLoader()
           : _isSelf
               ? Padding(
                   padding: EdgeInsets.all(24),

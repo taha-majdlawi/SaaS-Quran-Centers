@@ -146,7 +146,7 @@ class _MyPortalScreenState extends State<MyPortalScreen> {
         ],
       ),
       body: _loadingStudents
-          ? const Center(child: CircularProgressIndicator())
+          ? const PageLoader()
           : _error != null
               ? ErrorState(onRetry: () => _loadStudents(org!.id))
               : _students.isEmpty

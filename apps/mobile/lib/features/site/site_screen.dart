@@ -89,7 +89,7 @@ class _SiteScreenState extends State<SiteScreen> {
         leading: DrawerLeading(),title: Text(tr(context).nav.items['/site']!)),
       drawer: const AppDrawer(),
       body: _loading || org == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const PageLoader()
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(

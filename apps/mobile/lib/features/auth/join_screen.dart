@@ -137,7 +137,7 @@ class _JoinScreenState extends State<JoinScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.hasError) return ErrorState(onRetry: () => setState(() => _future = _load()));
-          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snap.connectionState != ConnectionState.done) return const PageLoader();
           final inv = snap.data;
           if (inv == null) {
             return EmptyState(

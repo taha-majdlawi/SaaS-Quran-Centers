@@ -140,10 +140,11 @@ class CountUp extends StatelessWidget {
   }
 }
 
-/// The garden's "please wait": three leaves on a stem that open one after another, again
-/// and again - in place of a spinner where a whole page is loading.
+/// The garden's "please wait", the same seedling as the website (seedling-loader.tsx,
+/// globals.css): a stem grows, a leaf opens on the left, one on the right and a gold one
+/// on top, then it all fades and grows again - in place of a spinner where a page loads.
 class SproutLoader extends StatefulWidget {
-  const SproutLoader({super.key, this.size = 44, this.color});
+  const SproutLoader({super.key, this.size = 56, this.color});
 
   final double size;
   final Color? color;
@@ -153,13 +154,14 @@ class SproutLoader extends StatefulWidget {
 }
 
 class _SproutLoaderState extends State<SproutLoader> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (motionOff(context)) {
-      _c.value = 0.62; // all three open, still
+      _c.stop();
+      _c.value = 0.6; // reduced motion: the grown seedling, still
     } else if (!_c.isAnimating) {
       _c.repeat();
     }
@@ -176,51 +178,95 @@ class _SproutLoaderState extends State<SproutLoader> with SingleTickerProviderSt
         label: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
         child: SizedBox.square(
           dimension: widget.size,
-          child: CustomPaint(painter: _SproutPainter(_c, widget.color ?? Theme.of(context).colorScheme.primary)),
+          child: CustomPaint(
+            painter: _SproutPainter(_c, widget.color ?? Theme.of(context).colorScheme.primary, still: motionOff(context)),
+          ),
         ),
       );
 }
 
+/// A whole page loading: the seedling in the middle (the website's loading.tsx).
+class PageLoader extends StatelessWidget {
+  const PageLoader({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Center(child: SproutLoader());
+}
+
 class _SproutPainter extends CustomPainter {
-  _SproutPainter(this.anim, this.color) : super(repaint: anim);
+  _SproutPainter(this.anim, this.color, {this.still = false}) : super(repaint: anim);
 
   final Animation<double> anim;
   final Color color;
+  final bool still;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final t = anim.value;
-    // the stem grows in the first part of the cycle, everything fades out at its end
-    final fade = t > 0.86 ? 1 - (t - 0.86) / 0.14 : 1.0;
-    final stem = Curves.easeOut.transform((t / 0.3).clamp(0.0, 1.0));
-    final base = Offset(w / 2, h * 0.94);
-    final top = Offset(w / 2, h * 0.94 - h * 0.78 * stem);
-    canvas.drawLine(base, top, Paint()
-      ..color = color.withValues(alpha: 0.85 * fade)
-      ..strokeWidth = w * 0.055
-      ..strokeCap = StrokeCap.round);
-    // three leaves: left low, right in the middle, one on top
-    const spots = [(0.72, -1.0, 0.18), (0.48, 1.0, 0.32), (0.16, 0.0, 0.46)];
-    for (final (y, side, start) in spots) {
-      final open = Curves.easeOutBack.transform(((t - start) / 0.22).clamp(0.0, 1.0));
-      if (open <= 0) continue;
-      final at = Offset(w / 2, h * 0.94 - h * 0.78 * (1 - y) / 0.84 * 0.84);
-      final len = w * 0.32 * open;
-      canvas.save();
-      canvas.translate(at.dx, at.dy);
-      canvas.rotate(side == 0 ? -math.pi / 2 : (side < 0 ? math.pi + 0.5 : -0.5));
-      final leaf = Path()
-        ..moveTo(0, 0)
-        ..quadraticBezierTo(len * 0.5, -len * 0.42, len, 0)
-        ..quadraticBezierTo(len * 0.5, len * 0.42, 0, 0);
-      canvas.drawPath(leaf, Paint()..color = (side == 0 ? const Color(0xFFD4A24C) : color).withValues(alpha: 0.9 * fade));
-      canvas.restore();
-    }
+  static const _gold = Color(0xFFD4A24C);
+  static const _back = Cubic(0.34, 1.56, 0.64, 1); // the leaves' little overshoot
+  static const _grow = Cubic(0.2, 0.7, 0.2, 1);
+
+  // the website's paths, on its 40 x 40 box
+  static final _left = Path()
+    ..moveTo(20, 28)
+    ..cubicTo(14, 28, 10, 25, 9, 20)
+    ..cubicTo(14, 20, 18, 23, 20, 28)
+    ..close();
+  static final _right = Path()
+    ..moveTo(20, 21)
+    ..cubicTo(26, 21, 30, 18, 31, 13)
+    ..cubicTo(26, 13, 22, 16, 20, 21)
+    ..close();
+  static final _top = Path()
+    ..moveTo(20, 13)
+    ..cubicTo(17, 10, 17, 5, 20, 2)
+    ..cubicTo(23, 5, 23, 10, 20, 13)
+    ..close();
+
+  /// One leaf's scale and opacity at time [t] of its own 2.4 s cycle (keyframes seedling-leaf).
+  static (double, double) _leaf(double t) {
+    if (t < 0.25) return (_back.transform(t / 0.25), 1);
+    if (t < 0.70) return (1, 1);
+    if (t < 0.80) return (1, 1 - (t - 0.70) / 0.10);
+    return (1, 0);
   }
 
   @override
-  bool shouldRepaint(covariant _SproutPainter old) => old.color != color;
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 40, size.height / 40);
+    final t = anim.value;
+
+    // the stem draws itself upward (keyframes seedling-stem)
+    final grown = still ? 1.0 : (t < 0.35 ? _grow.transform(t / 0.35) : 1.0);
+    final stemAlpha = still || t < 0.85 ? 1.0 : 1 - (t - 0.85) / 0.15;
+    canvas.drawLine(
+      const Offset(20, 37),
+      Offset(20, 37 - 25 * grown),
+      Paint()
+        ..color = color.withValues(alpha: stemAlpha)
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // each leaf opens from where it meets the stem, a little after the one below it
+    for (final (path, origin, paintColor, delay) in [
+      (_left, const Offset(20, 28), color, 0.35),
+      (_right, const Offset(20, 21), color.withValues(alpha: 0.85), 0.6),
+      (_top, const Offset(20, 13), _gold, 0.85),
+    ]) {
+      final (scale, alpha) = still ? (1.0, 1.0) : _leaf(((t * 2.4 - delay) / 2.4) % 1.0);
+      if (scale <= 0 || alpha <= 0) continue;
+      canvas.save();
+      canvas.translate(origin.dx, origin.dy);
+      canvas.scale(scale);
+      canvas.translate(-origin.dx, -origin.dy);
+      canvas.drawPath(path, Paint()..color = paintColor.withValues(alpha: paintColor.a * alpha));
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _SproutPainter old) => old.color != color || old.still != still;
 }
 
 /// A short burst of leaves rising from [origin] (or the middle of the screen) and

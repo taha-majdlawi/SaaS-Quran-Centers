@@ -31,7 +31,7 @@ class OrgPickerScreen extends StatelessWidget {
         ],
       ),
       body: tenant.loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const PageLoader()
           : tenant.loadFailed
               ? ErrorState(onRetry: tenant.loadMemberships)
               : tenant.memberships.isEmpty

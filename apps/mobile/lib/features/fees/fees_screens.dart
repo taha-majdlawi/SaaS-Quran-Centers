@@ -71,7 +71,7 @@ class _FeesScreenState extends State<FeesScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.hasError) return ErrorState(onRetry: _reload);
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snap.hasData) return const PageLoader();
           final o = snap.data!;
           final cur = '${o['currency'] ?? ''}';
           final all = ((o['students'] as List?) ?? const []).cast<Map<String, dynamic>>();
@@ -271,7 +271,7 @@ class _FeeStudentScreenState extends State<FeeStudentScreen> {
           body: snap.hasError
               ? ErrorState(onRetry: _reload)
               : a == null
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const PageLoader()
                   : a['enabled'] != true
                       ? Center(child: Text(F.noCharges, style: const TextStyle(color: kInkMuted)))
                       : RefreshIndicator(

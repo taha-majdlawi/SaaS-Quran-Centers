@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/i18n/i18n.dart';
+import '../../core/widgets/motion.dart';
+import 'auth_hero.dart';
 
 const _signupUrl = 'https://bustan-alquran.com/signup';
 const _seenPrefKey = 'onboarding_seen';
@@ -102,114 +104,183 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final brand = kDefaultBrandColor;
+    const brand = kDefaultBrandColor;
     final isLast = _page == _slides.length - 1;
+    final t = tr(context).auth;
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: () => _finish('/login'),
-                child: Text(tr(context).auth.skip, style: TextStyle(color: Colors.grey.shade500)),
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
+      backgroundColor: kPageBackground,
+      body: Column(
+        children: [
+          Expanded(
+            child: Stack(children: [
+              PageView.builder(
                 controller: _controller,
                 itemCount: _slides.length,
                 onPageChanged: (i) => setState(() => _page = i),
-                itemBuilder: (context, i) => _SlideView(slide: _slides[i], brand: brand),
+                itemBuilder: (context, i) => _SlideView(slide: _slides[i], index: i),
               ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < _slides.length; i++)
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: i == _page ? 22 : 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: i == _page ? brand : brand.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 28),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: _next,
-                    style: FilledButton.styleFrom(backgroundColor: brand, minimumSize: const Size.fromHeight(52)),
-                    child: Text(isLast ? tr(context).auth.signInBtn : tr(context).auth.next),
+              // "skip", white on the green, at the top
+              PositionedDirectional(
+                top: MediaQuery.of(context).padding.top + 6,
+                end: 8,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 200),
+                  opacity: isLast ? 0 : 1,
+                  child: TextButton(
+                    onPressed: isLast ? null : () => _finish('/login'),
+                    child: Text(t.skip, style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontWeight: FontWeight.w600)),
                   ),
                 ),
-                if (isLast) ...[
-                  const SizedBox(height: 10),
-                  TextButton(
-                    onPressed: _openSignup,
-                    child: Text(tr(context).auth.registerCenter, style: TextStyle(color: Colors.grey.shade600)),
+              ),
+            ]),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < _slides.length; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  width: i == _page ? 24 : 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: i == _page ? brand : brand.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(4),
                   ),
-                ],
-              ]),
-            ),
-            const SizedBox(height: 20),
-          ],
-        ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(children: [
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _next,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: brand,
+                    minimumSize: const Size.fromHeight(54),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text(isLast ? t.signInBtn : t.next),
+                    const SizedBox(width: 8),
+                    Icon(isLast ? Icons.login_rounded : Icons.arrow_forward_rounded, size: 20, textDirection: Directionality.of(context)),
+                  ]),
+                ),
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 250),
+                child: isLast
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: _openSignup,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(50),
+                              foregroundColor: brand,
+                              side: BorderSide(color: brand.withValues(alpha: 0.35)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            ),
+                            child: Text(t.registerCenter),
+                          ),
+                        ),
+                      )
+                    : const SizedBox(width: double.infinity),
+              ),
+            ]),
+          ),
+          SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
+        ],
       ),
     );
   }
 }
 
 class _SlideView extends StatelessWidget {
-  const _SlideView({required this.slide, required this.brand});
+  const _SlideView({required this.slide, required this.index});
 
   final _Slide slide;
-  final Color brand;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          TweenAnimationBuilder<double>(
-            key: ValueKey(slide.title),
-            tween: Tween(begin: 0.7, end: 1),
-            duration: const Duration(milliseconds: 550),
-            curve: Curves.elasticOut,
-            builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
-            child: Container(
-              width: 140,
-              height: 140,
-              decoration: BoxDecoration(color: brand.withValues(alpha: 0.12), shape: BoxShape.circle),
-              child: Icon(slide.icon, size: 64, color: brand),
+    return Column(
+      children: [
+        // the picture: the garden's green, rings of light, the icon in a white circle and
+        // a few leaves rocking around it
+        Expanded(
+          flex: 6,
+          child: AuthHero(
+            bottomPadding: 24,
+            child: Center(
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey(slide.title),
+                tween: Tween(begin: 0.75, end: 1),
+                duration: const Duration(milliseconds: 650),
+                curve: Curves.easeOutBack,
+                builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+                child: SizedBox.square(
+                  dimension: 230,
+                  child: Stack(alignment: Alignment.center, children: [
+                    for (final (d, a) in [(230.0, 0.06), (180.0, 0.09), (134.0, 0.14)])
+                      Container(width: d, height: d, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: a))),
+                    Container(
+                      width: 104,
+                      height: 104,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 10))],
+                      ),
+                      child: Icon(slide.icon, size: 50, color: kDefaultBrandColor),
+                    ),
+                    for (final (x, y, size, deg, gold) in _leaves[index % _leaves.length])
+                      Align(
+                        alignment: Alignment(x, y),
+                        child: Sway(
+                          degrees: deg,
+                          period: Duration(milliseconds: 3600 + (size * 40).round()),
+                          alignment: Alignment.center,
+                          child: Icon(Icons.eco_rounded, size: size, color: gold ? kGold : Colors.white.withValues(alpha: 0.75)),
+                        ),
+                      ),
+                  ]),
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 36),
-          TweenAnimationBuilder<double>(
-            key: ValueKey('${slide.title}-text'),
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 450),
-            builder: (context, t, child) => Opacity(opacity: t, child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: child)),
-            child: Column(children: [
-              Text(slide.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 12),
-              Text(slide.body, textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, color: Colors.grey.shade600, height: 1.6)),
-            ]),
+        ),
+        Expanded(
+          flex: 4,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(32, 28, 32, 8),
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey('${slide.title}-text'),
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 450),
+              builder: (context, t, child) => Opacity(opacity: t, child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: child)),
+              child: Column(children: [
+                Text(slide.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: kInk, height: 1.3)),
+                const SizedBox(height: 12),
+                Text(slide.body, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: kInkMuted, height: 1.65)),
+              ]),
+            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
+
+/// Where each slide's leaves sit around the circle: (x, y, size, sway degrees, gold?).
+const _leaves = [
+  [(-0.78, -0.62, 30.0, 8.0, true), (0.84, -0.2, 22.0, 10.0, false), (0.55, 0.86, 26.0, 7.0, false)],
+  [(0.8, -0.7, 28.0, 9.0, false), (-0.88, 0.1, 24.0, 8.0, true), (-0.4, 0.9, 20.0, 11.0, false)],
+  [(-0.7, -0.78, 24.0, 10.0, false), (0.86, 0.3, 30.0, 7.0, true), (-0.82, 0.72, 22.0, 9.0, false)],
+];

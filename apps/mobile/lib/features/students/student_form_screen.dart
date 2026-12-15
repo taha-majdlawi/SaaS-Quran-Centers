@@ -253,7 +253,7 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const PageLoader()
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Form(

@@ -144,7 +144,7 @@ class _SerdEntryScreenState extends State<SerdEntryScreen> {
             return ErrorState(onRetry: () => setState(() => _future = _load()));
           }
           final data = snapshot.data;
-          if (data == null) return const Center(child: CircularProgressIndicator());
+          if (data == null) return const PageLoader();
           final task = data.task;
           final setup = data.setup;
           final score = _previewScore(setup);

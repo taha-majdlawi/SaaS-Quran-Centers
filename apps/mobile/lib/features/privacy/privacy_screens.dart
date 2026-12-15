@@ -45,7 +45,7 @@ class _DeletionRequestsScreenState extends State<DeletionRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     final org = context.watch<TenantController>().active?.organization;
-    if (org == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (org == null) return const Scaffold(body: PageLoader());
     if (_orgId != org.id) {
       _orgId = org.id;
       _future = _load();
@@ -59,7 +59,7 @@ class _DeletionRequestsScreenState extends State<DeletionRequestsScreen> {
         builder: (context, snap) {
           if (snap.hasError) return ErrorState(onRetry: () => setState(() => _future = _load()));
           final rows = snap.data;
-          if (rows == null) return const Center(child: CircularProgressIndicator());
+          if (rows == null) return const PageLoader();
           if (rows.isEmpty) return EmptyState(icon: Icons.privacy_tip_rounded, title: tr(context).priv.noRequests);
           return ListView(padding: const EdgeInsets.all(16), children: [
             Text(tr(context).priv.reviewHint, style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
@@ -149,7 +149,7 @@ class _MyPrivacyScreenState extends State<MyPrivacyScreen> {
   @override
   Widget build(BuildContext context) {
     final org = context.watch<TenantController>().active?.organization;
-    if (org == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (org == null) return const Scaffold(body: PageLoader());
     if (_orgId != org.id) {
       _orgId = org.id;
       _future = _load();
@@ -160,7 +160,7 @@ class _MyPrivacyScreenState extends State<MyPrivacyScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.hasError) return ErrorState(onRetry: () => setState(() => _future = _load()));
-          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snap.connectionState != ConnectionState.done) return const PageLoader();
           final last = snap.data;
           final pending = last?['status'] == 'pending';
           return ListView(padding: const EdgeInsets.all(16), children: [

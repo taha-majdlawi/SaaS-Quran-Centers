@@ -645,7 +645,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const PageLoader()
           : _error != null || detail == null
               ? ErrorState(message: t.loadFailed, onRetry: () {
                   setState(() {

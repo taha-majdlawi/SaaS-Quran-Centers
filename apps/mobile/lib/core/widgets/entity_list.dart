@@ -115,7 +115,7 @@ class _EntityListScreenState<T> extends State<EntityListScreen<T>> {
             ),
           Expanded(
             child: _future == null
-                ? const Center(child: CircularProgressIndicator())
+                ? const PageLoader()
                 : AsyncBody<List<T>>(
                     future: _future!,
                     onRetry: () => setState(() => _reload(orgId!)),

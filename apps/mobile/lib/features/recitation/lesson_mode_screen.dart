@@ -125,7 +125,7 @@ class _LessonModeScreenState extends State<LessonModeScreen> {
         elevation: 0,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const PageLoader()
           : _error
               ? ErrorState(onRetry: _load)
               : current == null
