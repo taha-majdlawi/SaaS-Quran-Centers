@@ -79,7 +79,7 @@ export async function changePassword(_prev: AccountState, formData: FormData): P
   return { ok: A.passwordChanged };
 }
 
-/** The staff member's own name, phone and WhatsApp (set_my_profile, 0103). */
+/** The staff member's own name, phone and WhatsApp (set_my_profile, 0104). */
 export async function saveProfile(_prev: AccountState, formData: FormData): Promise<AccountState> {
   const { t } = await getI18n();
   const A = t.staff.myAccount;

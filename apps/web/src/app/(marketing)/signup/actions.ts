@@ -37,7 +37,7 @@ export async function signUpAndCreateOrganization(formData: FormData) {
   if (taken) redirect(`/signup?error=${encodeURIComponent(t.signup.errorSlugTaken)}`);
 
   // with "Confirm email" on, the center is created by /confirm from what waits here
-  // the director's name and phone go with the account: the profile gets them at once (0103)
+  // the director's name and phone go with the account: the profile gets them at once (0104)
   const pending: PendingSignup = { pending_org_name: orgName, pending_org_slug: slug };
   const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
     email,
