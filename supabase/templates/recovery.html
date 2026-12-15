@@ -3,62 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
-<meta name="supported-color-schemes" content="light">
 <title>إعادة تعيين كلمة السر</title>
 </head>
-<body dir="rtl" style="margin:0;padding:0;background:#F4EFE3;direction:rtl;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F4EFE3;">رابط لاختيار كلمة سر جديدة لحسابك.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" bgcolor="#F4EFE3" style="background:#F4EFE3;">
-<tr><td align="center" style="padding:32px 12px;">
-
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:520px;">
-<tr><td align="center" style="padding:0 0 18px;">
-<img src="https://bustan-alquran.com/email/logo.png" width="56" height="56" alt="بستان القرآن" style="display:block;width:56px;height:56px;border:0;border-radius:28px;">
-<p dir="rtl" style="margin:10px 0 0;color:#145C3F;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:18px;font-weight:bold;">بستان القرآن</p>
-<p dir="rtl" style="margin:2px 0 0;color:#6B7280;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12px;">منصة إدارة مراكز تحفيظ القرآن الكريم</p>
+<body dir="rtl" style="margin:0;padding:0;background:#f5f5f2;direction:rtl;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" bgcolor="#f5f5f2" style="background:#f5f5f2;">
+<tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" bgcolor="#ffffff" style="max-width:540px;background:#ffffff;border:1px solid #e4e4de;border-radius:8px;">
+<tr><td dir="rtl" style="direction:rtl;text-align:right;padding:24px 32px;border-bottom:1px solid #eeeeea;">
+<table role="presentation" cellpadding="0" cellspacing="0" dir="rtl"><tr>
+<td style="padding-left:10px;"><img src="https://bustan-alquran.com/email/logo.png" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border:0;border-radius:18px;"></td>
+<td dir="rtl" style="font-family:Tahoma,'Segoe UI',Arial,sans-serif;font-size:16px;font-weight:bold;color:#1E7A54;">بستان القرآن</td>
+</tr></table>
+</td></tr>
+<tr><td dir="rtl" style="direction:rtl;text-align:right;padding:28px 32px 8px;font-family:Tahoma,'Segoe UI',Arial,sans-serif;font-size:15px;line-height:1.9;color:#222222;">
+<p dir="rtl" style="margin:0 0 18px;font-size:18px;font-weight:bold;color:#111111;">إعادة تعيين كلمة السر</p>
+<p dir="rtl" style="margin:0 0 14px;">السلام عليكم ورحمة الله،</p>
+<p dir="rtl" style="margin:0 0 14px;">وصلنا طلب لإعادة تعيين كلمة السر لحسابك. لاختيار كلمة سر جديدة، اضغط الزر التالي. الرابط صالح لمدة ساعة ولمرة واحدة.</p>
+</td></tr>
+<tr><td dir="rtl" style="direction:rtl;text-align:right;padding:6px 32px 22px;">
+<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery" target="_blank" style="display:inline-block;background:#1E7A54;color:#ffffff;font-family:Tahoma,'Segoe UI',Arial,sans-serif;font-size:15px;font-weight:bold;text-decoration:none;padding:11px 26px;border-radius:6px;">تعيين كلمة سر جديدة</a>
+</td></tr>
+<tr><td dir="rtl" style="direction:rtl;text-align:right;padding:0 32px 8px;font-family:Tahoma,'Segoe UI',Arial,sans-serif;font-size:14px;line-height:1.9;color:#444444;">
+<p dir="rtl" style="margin:0 0 18px;">إذا لم تطلب ذلك، تجاهل هذه الرسالة وستبقى كلمة سرك كما هي.</p>
+<p dir="rtl" style="margin:0 0 4px;">مع التحية،</p>
+<p dir="rtl" style="margin:0 0 22px;">فريق بستان القرآن</p>
+</td></tr>
+<tr><td style="padding:16px 32px 24px;border-top:1px solid #eeeeea;">
+<p dir="rtl" style="direction:rtl;text-align:right;margin:0 0 4px;font-family:Tahoma,'Segoe UI',Arial,sans-serif;font-size:12px;color:#888888;">إذا لم يعمل الزر، انسخ هذا الرابط في المتصفح:</p>
+<p dir="ltr" style="direction:ltr;text-align:left;margin:0;font-family:Tahoma,'Segoe UI',Arial,sans-serif;font-size:12px;line-height:1.6;word-break:break-all;"><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery" target="_blank" style="color:#1E7A54;">{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery</a></p>
 </td></tr>
 </table>
-
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" bgcolor="#ffffff" style="max-width:520px;background:#ffffff;border-radius:20px;border:1px solid #E6DFCF;">
-<tr><td height="6" bgcolor="#1E7A54" style="height:6px;line-height:6px;font-size:0;background:#1E7A54;border-radius:20px 20px 0 0;">&nbsp;</td></tr>
-<tr><td align="center" style="padding:30px 32px 6px;">
-<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" width="64" height="64" bgcolor="#EEF6F1" style="width:64px;height:64px;border-radius:32px;background:#EEF6F1;font-size:30px;line-height:64px;text-align:center;">&#128273;</td></tr></table>
-</td></tr>
-<tr><td align="center" dir="rtl" style="padding:14px 32px 0;">
-<h1 dir="rtl" style="margin:0;color:#1F2937;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:22px;line-height:1.5;">إعادة تعيين كلمة السر</h1>
-</td></tr>
-<tr><td dir="rtl" style="direction:rtl;text-align:right;padding:18px 32px 0;color:#374151;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:15px;line-height:1.9;">
-<p dir="rtl" style="margin:0 0 6px;font-weight:bold;color:#1F2937;">السلام عليكم ورحمة الله وبركاته،</p>
-<p dir="rtl" style="margin:0;">وصلنا طلب لإعادة تعيين كلمة السر لحسابك في بستان القرآن. اضغط الزر لاختيار كلمة سر جديدة.</p>
-</td></tr>
-<tr><td align="center" style="padding:26px 32px 24px;">
-<table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#1E7A54" style="border-radius:12px;background:#1E7A54;">
-<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery" target="_blank" style="display:inline-block;padding:14px 40px;color:#ffffff;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:16px;font-weight:bold;text-decoration:none;border-radius:12px;">اختيار كلمة سر جديدة</a>
-</td></tr></table>
-</td></tr>
-<tr><td dir="rtl" style="padding:0 32px 20px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" style="background:#EEF6F1;border-radius:12px;">
-<tr><td dir="rtl" style="direction:rtl;text-align:right;padding:14px 16px;color:#145C3F;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:14px;line-height:1.8;">الرابط صالح لمدة ساعة واحدة، ويعمل مرة واحدة فقط.</td></tr>
-</table>
-</td></tr>
-<tr><td dir="rtl" style="direction:rtl;text-align:right;padding:0 32px 22px;color:#6B7280;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:13px;line-height:1.8;">إذا لم تطلب ذلك فتجاهل هذه الرسالة، وكلمة سرك الحالية تبقى كما هي.</td></tr>
-<tr><td style="padding:0 32px 26px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px dashed #E6DFCF;">
-<tr><td dir="rtl" style="direction:rtl;text-align:right;padding:14px 0 4px;color:#9CA3AF;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12px;">إذا لم يعمل الزر، انسخ هذا الرابط في المتصفح:</td></tr>
-<tr><td dir="ltr" style="direction:ltr;text-align:left;font-family:Consolas,Menlo,monospace;font-size:11px;line-height:1.6;word-break:break-all;"><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery" target="_blank" style="color:#1E7A54;text-decoration:none;">{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery</a></td></tr>
-</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;">
+<tr><td align="center" style="padding:16px 24px 0;font-family:Tahoma,'Segoe UI',Arial,sans-serif;font-size:12px;line-height:1.7;color:#999999;">
+<a href="https://bustan-alquran.com" style="color:#999999;">bustan-alquran.com</a> &middot; <a href="mailto:support@bustan-alquran.com" style="color:#999999;">support@bustan-alquran.com</a><br>
+<span dir="ltr">Choose a new password for your Bustan Al-Quran account. The link works once, for one hour.</span>
 </td></tr>
 </table>
-
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:520px;">
-<tr><td align="center" dir="rtl" style="padding:22px 24px 6px;color:#6B7280;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12px;line-height:1.8;">
-<span style="color:#D4A24C;">&#10047;</span>&nbsp; بستان القرآن — نرعى الحفظ كما يُرعى البستان &nbsp;<span style="color:#D4A24C;">&#10047;</span><br>
-<a href="https://bustan-alquran.com" style="color:#1E7A54;text-decoration:none;">bustan-alquran.com</a> &nbsp;·&nbsp; <a href="mailto:support@bustan-alquran.com" style="color:#1E7A54;text-decoration:none;">support@bustan-alquran.com</a>
-</td></tr>
-<tr><td align="center" dir="ltr" style="direction:ltr;padding:4px 24px 0;color:#A8A29E;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:11px;line-height:1.6;">Choose a new password for your Bustan Al-Quran account. The link works once, for one hour. If you did not ask for this, ignore this email.</td></tr>
-</table>
-
 </td></tr>
 </table>
 </body>
