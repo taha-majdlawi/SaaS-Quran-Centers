@@ -1,6 +1,6 @@
 # (key, arabic, english) - see gen.py
 SPEC = {'studentsImport': ('Importing students from CSV.', (
-  ('intro', 'السطر الأول عناوين الأعمدة: name (الاسم — مطلوب)، circle (اسم الحلقة كما هو — مطلوب)، ثم اختياريًا code, birth_date, phone, whatsapp, address. العناوين بالعربية مقبولة أيضًا (الاسم، الحلقة، الرقم، تاريخ الميلاد، الهاتف، واتساب، العنوان). إن تُرك رقم الطالب يُولَّد تلقائيًا. الحد 500 طالب في المرة. يُنشأ سجل الطالب فقط؛ حساب الدخول يُنشأ لاحقًا من صفحة الطالب.', 'The first line holds the column titles: name (required), circle (the circle’s exact name — required), then optionally code, birth_date, phone, whatsapp, address. Arabic titles are accepted too. A missing student number is generated. Up to 500 students at a time. Only the student record is created; the sign-in account is created later from the student’s page.'),
+  ('intro', 'السطر الأول عناوين الأعمدة: name (الاسم — مطلوب)، circle (اسم الحلقة كما هو — مطلوب)، ثم اختياريًا code, birth_date, phone, whatsapp, address. العناوين بالعربية مقبولة أيضًا (الاسم، الحلقة، الرقم، تاريخ الميلاد، الهاتف، واتساب، العنوان). إن تُرك رقم الطالب يُولَّد تلقائيًا. الحد 500 طالب في المرة. يُنشأ سجل الطالب فقط؛ حسابات الدخول تُنشأ بعدها من «الطلاب ← حسابات الدخول».', 'The first line holds the column titles: name (required), circle (the circle’s exact name — required), then optionally code, birth_date, phone, whatsapp, address. Arabic titles are accepted too. A missing student number is generated. Up to 500 students at a time. Only the student record is created; sign-in accounts are created afterwards from Students → Sign-in accounts.'),
   ('title', 'استيراد طلاب من ملف', 'Import students from a file'),
   ('back', '← الطلاب', '← Students'),
   ('importing', 'جاري الاستيراد...', 'Importing...'),
@@ -36,6 +36,6 @@ SPEC = {'studentsImport': ('Importing students from CSV.', (
   ('noteCircle', 'اسم الحلقة كما هو مكتوب في المنصة', 'the circle’s exact name on the platform'),
   ('noteBirth', 'سنة-شهر-يوم', 'year-month-day'),
   ('noteCode', 'يُولَّد تلقائيًا إن تُرك فارغًا', 'generated when left empty'),
-  ('notes', 'الحد 500 طالب في المرة. يُنشأ سجل الطالب فقط؛ حساب الدخول يُنشأ لاحقًا من صفحة الطالب.', 'Up to 500 students at a time. Only the student record is created; the sign-in account is created later from the student’s page.'),
+  ('notes', 'الحد 500 طالب في المرة. يُنشأ سجل الطالب فقط؛ حسابات الدخول تُنشأ بعدها من «الطلاب ← حسابات الدخول».', 'Up to 500 students at a time. Only the student record is created; sign-in accounts are created afterwards from Students → Sign-in accounts.'),
   ('template', 'تنزيل ملف نموذجي', 'Download a template'),
 ))}

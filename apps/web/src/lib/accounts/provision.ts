@@ -42,6 +42,34 @@ function requirePassword(password: string | undefined, A: AccountStrings): strin
   return password;
 }
 
+/** Admins may manage any student; a teacher only in their own circle (or one they assist), with the
+ *  students permission, while the center lets teachers manage students. */
+async function mayManageCircle(
+  admin: SupabaseClient,
+  caller: CallerMembership,
+  callerId: string,
+  orgId: string,
+  circle: { id: string; teacher_id: string | null },
+  A: AccountStrings,
+) {
+  if (caller.role === 'teacher') {
+    const { data: flag } = await admin
+      .from('organization_settings')
+      .select('value')
+      .eq('organization_id', orgId)
+      .eq('key', 'flag_teacher_manage_students')
+      .maybeSingle();
+    if (flag?.value === 'false') throw new AccountError(A.teacherAddOff);
+    if (!(caller.permissions ?? []).includes('students')) throw new AccountError(A.noStudentsPermission);
+    if (circle.teacher_id !== callerId) {
+      const { data: assist } = await admin.from('circle_assistants').select('user_id').eq('circle_id', circle.id).eq('user_id', callerId).maybeSingle();
+      if (!assist) throw new AccountError(A.ownCircleOnly);
+    }
+  } else if (caller.role !== 'admin') {
+    throw new AccountError(A.notAllowed);
+  }
+}
+
 export interface ProvisionStudentInput {
   orgId: string;
   fullName: string;
@@ -83,22 +111,7 @@ export async function provisionStudent(admin: SupabaseClient, callerId: string, 
     .maybeSingle();
   if (!circle) throw new AccountError(A.circleRequired);
 
-  if (caller.role === 'teacher') {
-    const { data: flag } = await admin
-      .from('organization_settings')
-      .select('value')
-      .eq('organization_id', input.orgId)
-      .eq('key', 'flag_teacher_manage_students')
-      .maybeSingle();
-    if (flag?.value === 'false') throw new AccountError(A.teacherAddOff);
-    if (!(caller.permissions ?? []).includes('students')) throw new AccountError(A.noStudentsPermission);
-    if (circle.teacher_id !== callerId) {
-      const { data: assist } = await admin.from('circle_assistants').select('user_id').eq('circle_id', circle.id).eq('user_id', callerId).maybeSingle();
-      if (!assist) throw new AccountError(A.ownCircleOnly);
-    }
-  } else if (caller.role !== 'admin') {
-    throw new AccountError(A.notAllowed);
-  }
+  await mayManageCircle(admin, caller, callerId, input.orgId, circle, A);
 
   const { data: org } = await admin.from('organizations').select('slug').eq('id', input.orgId).single();
   if (!org) throw new AccountError(A.noCenter);
@@ -337,4 +350,137 @@ export async function resetMemberPassword(
 
   const { error } = await admin.auth.admin.updateUserById(member.user_id, { password });
   if (error) throw new AccountError(A.passwordFailed);
+}
+
+/** Random digits for a student's first password: easy to type on a phone, and the login throttle
+ *  (0105) stops guessing. */
+export function studentPassword(): string {
+  const n = new Uint32Array(8);
+  crypto.getRandomValues(n);
+  return Array.from(n, (v) => String(v % 10)).join('');
+}
+
+interface LoginTarget {
+  id: string;
+  full_name: string;
+  student_code: string;
+  national_id: string | null;
+  member_id: string | null;
+}
+
+/** The sign-in account for a student record that has none (imported, or added without a password). */
+async function addLogin(admin: SupabaseClient, callerId: string, orgId: string, slug: string, s: LoginTarget, password: string, A: AccountStrings) {
+  if (s.member_id) throw new AccountError(A.hasLogin);
+  const email = toLoginEmail(slug, s.student_code);
+  const { data: created, error: createError } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { full_name: s.full_name },
+  });
+  if (createError || !created.user) throw new AccountError(friendlyAuthError(createError?.message ?? '', A));
+  const userId = created.user.id;
+
+  const { data: member, error: memberError } = await admin
+    .from('organization_members')
+    .insert({ organization_id: orgId, user_id: userId, role: 'student', status: 'active', invited_by: callerId })
+    .select('id')
+    .single();
+  if (memberError || !member) {
+    await admin.auth.admin.deleteUser(userId);
+    throw new AccountError(A.linkFailed);
+  }
+  // only while it still has none: two admins pressing at once must not leave two accounts
+  const { data: linked } = await admin
+    .from('students_profile')
+    .update({ member_id: member.id })
+    .eq('id', s.id)
+    .eq('organization_id', orgId)
+    .is('member_id', null)
+    .select('id');
+  if (!linked?.length) {
+    await admin.from('organization_members').delete().eq('id', member.id);
+    await admin.auth.admin.deleteUser(userId);
+    throw new AccountError(A.hasLogin);
+  }
+  return { loginId: s.student_code };
+}
+
+/** One student: from the student's page. */
+export async function createStudentLogin(
+  admin: SupabaseClient,
+  callerId: string,
+  input: { orgId: string; studentId: string; password?: string | null },
+) {
+  const A = (await staffStrings()).accounts;
+  const caller = await membershipOf(admin, callerId, input.orgId);
+  if (!caller) throw new AccountError(A.notAllowed);
+  const password = input.password?.trim() ? requirePassword(input.password.trim(), A) : studentPassword();
+
+  const { data: student } = await admin
+    .from('students_profile')
+    .select('id, full_name, student_code, national_id, member_id, circle_id')
+    .eq('id', input.studentId)
+    .eq('organization_id', input.orgId)
+    .maybeSingle();
+  if (!student) throw new AccountError(A.noStudent);
+  if (caller.role !== 'admin') {
+    const { data: circle } = await admin.from('circles').select('id, teacher_id').eq('id', student.circle_id).maybeSingle();
+    if (!circle) throw new AccountError(A.notAllowed);
+    await mayManageCircle(admin, caller, callerId, input.orgId, circle, A);
+  }
+  const { data: org } = await admin.from('organizations').select('slug').eq('id', input.orgId).single();
+  if (!org) throw new AccountError(A.noCenter);
+
+  const { loginId } = await addLogin(admin, callerId, input.orgId, org.slug, student as LoginTarget, password, A);
+  return { loginId, password };
+}
+
+export interface CreatedLogin {
+  id: string;
+  name: string;
+  circle: string | null;
+  loginId: string;
+  nationalId: string | null;
+  password: string;
+}
+
+/** Several students without an account, a few per call: each takes three requests, and a Worker
+ *  may make only 50 (the page calls again until none are left). Admins only. */
+export async function createMissingStudentLogins(
+  admin: SupabaseClient,
+  callerId: string,
+  input: { orgId: string; skip: string[]; batch?: number },
+) {
+  const A = (await staffStrings()).accounts;
+  const caller = await membershipOf(admin, callerId, input.orgId);
+  if (caller?.role !== 'admin') throw new AccountError(A.notAllowed);
+  const { data: org } = await admin.from('organizations').select('slug').eq('id', input.orgId).single();
+  if (!org) throw new AccountError(A.noCenter);
+
+  let q = admin
+    .from('students_profile')
+    .select('id, full_name, student_code, national_id, member_id, circles(name)')
+    .eq('organization_id', input.orgId)
+    .is('member_id', null)
+    .eq('status', 'active')
+    .order('student_code')
+    .limit(Math.min(input.batch ?? 10, 12));
+  const skip = input.skip.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+  if (skip.length) q = q.not('id', 'in', `(${skip.join(',')})`);
+  const { data: rows } = await q;
+
+  const created: CreatedLogin[] = [];
+  const failed: { id: string; name: string; error: string }[] = [];
+  for (const r of (rows ?? []) as unknown as (LoginTarget & { circles: { name: string } | null })[]) {
+    const password = studentPassword();
+    try {
+      const { loginId } = await addLogin(admin, callerId, input.orgId, org.slug, r, password, A);
+      created.push({ id: r.id, name: r.full_name, circle: r.circles?.name ?? null, loginId, nationalId: r.national_id, password });
+    } catch (e) {
+      if (!(e instanceof AccountError)) throw e;
+      failed.push({ id: r.id, name: r.full_name, error: e.message });
+    }
+  }
+  return { created, failed, more: (rows ?? []).length > 0 };
 }

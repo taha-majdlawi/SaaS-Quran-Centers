@@ -25,4 +25,5 @@ T = {'idTaken': 'Bu numara veya e-posta zaten kullanılıyor',
  'relinkFailed': 'Bağlantı güncellenemedi',
  'noMember': 'Bu üye bu merkezde değil',
  'passwordFailed': 'Şifre değiştirilemedi',
- 'sharedAccount': 'Bu hesap başka bir merkeze veya platform yönetimine de bağlı; şifresi ya da e-postası buradan değiştirilemez. Sahibi kendi hesabından değiştirebilir.'}
+ 'sharedAccount': 'Bu hesap başka bir merkeze veya platform yönetimine de bağlı; şifresi ya da e-postası buradan değiştirilemez. Sahibi kendi hesabından değiştirebilir.',
+ 'hasLogin': 'Bu öğrencinin zaten bir giriş hesabı var'}

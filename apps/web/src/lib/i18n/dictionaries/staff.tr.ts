@@ -34,6 +34,7 @@ export const staffTr: typeof staffAr = {
     noMember: 'Bu üye bu merkezde değil',
     passwordFailed: 'Şifre değiştirilemedi',
     sharedAccount: 'Bu hesap başka bir merkeze veya platform yönetimine de bağlı; şifresi ya da e-postası buradan değiştirilemez. Sahibi kendi hesabından değiştirebilir.',
+    hasLogin: 'Bu öğrencinin zaten bir giriş hesabı var',
   },
   /** Activities. */
   activities: {
@@ -1483,6 +1484,34 @@ export const staffTr: typeof staffAr = {
     stage: 'Aşama',
     circle: 'Halka',
   },
+  /** Creating sign-in accounts for students that have only a record. */
+  studentLogins: {
+    title: 'Öğrenci giriş hesapları',
+    link: 'Giriş hesapları',
+    back: '← Öğrenciler',
+    intro: 'İçe aktarılan ya da şifresiz eklenen öğrencinin giriş hesabı yoktur. Hepsini buradan tek seferde oluşturun: her öğrenciye 8 haneli bir şifre verilir; öğrenci numarası veya kimlik numarasıyla giriş yapar.',
+    withoutN: 'Giriş hesabı olmayan {n} öğrenci',
+    allHave: 'Tüm aktif öğrencilerin giriş hesabı var.',
+    createAll: 'Hesapları oluştur ({n})',
+    creating: 'Oluşturuluyor… {done} / {total}',
+    onceWarn: 'Şifreler yalnızca bir kez gösterilir ve saklanmaz. Sayfadan çıkmadan önce listeyi yazdırın veya indirin.',
+    doneN: '{n} hesap oluşturuldu.',
+    failedTitle: 'Şunlar için hesap oluşturulamadı:',
+    colName: 'Ad',
+    colCircle: 'Halka',
+    colLogin: 'Giriş numarası',
+    colNationalId: 'Kimlik numarası',
+    colPassword: 'Şifre',
+    howTo: '{url} adresinden veya Bustan Al-Quran uygulamasından (merkez kodu: {slug}) giriş numarası veya kimlik numarası ve şifreyle giriş yapılır.',
+    print: 'Yazdır',
+    download: 'CSV indir',
+    profileTitle: 'Giriş hesabı',
+    profileNone: 'Bu öğrencinin henüz giriş hesabı yok; siteyi ve uygulamayı kullanamaz.',
+    passwordLabel: 'Şifre (en az 8 karakter). Üretilmesi için boş bırakın.',
+    createOne: 'Giriş hesabını oluştur',
+    createdOne: 'Hesap oluşturuldu: giriş numarası {login} — şifre {password}',
+    createdOneHint: 'Şifreyi şimdi kopyalayın; tekrar gösterilmez.',
+  },
   /** Students list and form. */
   students: {
     status: { "active": 'Aktif', "paused": 'Durduruldu', "graduated": 'Mezun', "withdrawn": 'Ayrıldı' } as Record<string, string>,
@@ -1560,7 +1589,7 @@ export const staffTr: typeof staffAr = {
   },
   /** Importing students from CSV. */
   studentsImport: {
-    intro: 'İlk satır sütun başlıklarını içerir: name (zorunlu), circle (halkanın tam adı — zorunlu), ardından isteğe bağlı code, birth_date, phone, whatsapp, address. Arapça başlıklar da kabul edilir. Eksik öğrenci numarası otomatik üretilir. Bir seferde en fazla 500 öğrenci. Yalnızca öğrenci kaydı oluşturulur; giriş hesabı daha sonra öğrencinin sayfasından oluşturulur.',
+    intro: 'İlk satır sütun başlıklarını içerir: name (zorunlu), circle (halkanın tam adı — zorunlu), ardından isteğe bağlı code, birth_date, phone, whatsapp, address. Arapça başlıklar da kabul edilir. Eksik öğrenci numarası otomatik üretilir. Bir seferde en fazla 500 öğrenci. Yalnızca öğrenci kaydı oluşturulur; giriş hesapları sonra Öğrenciler → Giriş hesapları sayfasından oluşturulur.',
     title: 'Öğrencileri dosyadan içe aktar',
     back: '← Öğrenciler',
     importing: 'İçe aktarılıyor...',
@@ -1596,7 +1625,7 @@ export const staffTr: typeof staffAr = {
     noteCircle: 'halkanın platformdaki tam adı',
     noteBirth: 'yıl-ay-gün',
     noteCode: 'boş bırakılırsa üretilir',
-    notes: 'Bir seferde en fazla 500 öğrenci. Yalnızca öğrenci kaydı oluşturulur; giriş hesabı daha sonra öğrencinin sayfasından oluşturulur.',
+    notes: 'Bir seferde en fazla 500 öğrenci. Yalnızca öğrenci kaydı oluşturulur; giriş hesapları sonra Öğrenciler → Giriş hesapları sayfasından oluşturulur.',
     template: 'Örnek dosyayı indir',
   },
   /** Teachers and their accounts. */
