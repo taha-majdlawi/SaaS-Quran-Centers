@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { importStudents, type ImportState } from '@/app/(tenant)/[org]/(protected)/(staff)/students/import/actions';
 import { fmt } from '@/lib/i18n/config';
 import type { Dictionary } from '@/lib/i18n/dictionaries/ar';
@@ -18,8 +18,12 @@ export function StudentsImportForm({
 }) {
   const L = { studentsImport: labels };
   const [state, action, pending] = useActionState<ImportState | null, FormData>(importStudents, null);
+  const [sharedPw, setSharedPw] = useState('');
   return (
-    <form action={action} className="flex max-w-2xl flex-col gap-3 rounded-lg border bg-white p-6">
+    <form
+      action={action}
+      onSubmit={(e) => setSharedPw(String(new FormData(e.currentTarget).get('loginPassword') ?? ''))}
+      className="flex max-w-2xl flex-col gap-3 rounded-lg border bg-white p-6">
       <input type="hidden" name="orgId" value={orgId} />
       <label className="text-sm font-medium text-gray-700">
         {L.studentsImport.file}
@@ -33,6 +37,13 @@ export function StudentsImportForm({
         <label className="flex items-start gap-2 text-sm text-gray-700">
           <input type="checkbox" name="logins" defaultChecked className="mt-1" />
           <span>{L.studentsImport.withLogins}</span>
+        </label>
+      )}
+      {logins && (
+        <label className="text-sm text-gray-700">
+          {logins.labels.sharedLabel}
+          <input name="loginPassword" minLength={8} autoComplete="new-password" dir="ltr" className="mt-1 w-full rounded border px-3 py-2" />
+          <span className="mt-1 block text-xs text-amber-700">{logins.labels.sharedWarn}</span>
         </label>
       )}
       <button disabled={pending} className="self-start rounded bg-brand px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
@@ -49,6 +60,7 @@ export function StudentsImportForm({
                 total={state.ids.length}
                 only={state.ids}
                 autoStart
+                password={sharedPw}
                 labels={logins.labels}
                 howTo={logins.howTo}
                 dir={logins.dir}

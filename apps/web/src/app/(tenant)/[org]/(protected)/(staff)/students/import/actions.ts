@@ -36,6 +36,8 @@ export async function importStudents(_prev: ImportState | null, formData: FormDa
   if (!text) return { created: 0, errors: [I.eEmpty] };
 
   const rows = parseCsv(text);
+  const sharedPw = String(formData.get('loginPassword') ?? '').trim();
+  if (formData.get('logins') === 'on' && sharedPw && sharedPw.length < 8) return { created: 0, errors: [I.ePassword] };
   if (rows.length < 2) return { created: 0, errors: [I.eShort] };
   if (rows.length - 1 > MAX_ROWS) return { created: 0, errors: [fmt(I.eMax, { n: MAX_ROWS })] };
 

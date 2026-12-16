@@ -39,4 +39,5 @@ SPEC = {'studentsImport': ('Importing students from CSV.', (
   ('notes', 'الحد 500 طالب في المرة. حسابات الدخول تُنشأ مع الاستيراد إن اخترت ذلك، أو لاحقًا من «الطلاب ← حسابات الدخول».', 'Up to 500 students at a time. Sign-in accounts are created with the import if you choose, or later from Students → Sign-in accounts.'),
   ('template', 'تنزيل ملف نموذجي', 'Download a template'),
   ('withLogins', 'أنشئ حساب دخول لكل طالب مباشرة، وتظهر كلمات السر بعد الاستيراد للطباعة أو التنزيل.', 'Create a sign-in account for each student right away; the passwords show after the import, to print or download.'),
+  ('ePassword', 'كلمة السر الموحدة يجب أن تكون 8 أحرف على الأقل. لم يُستورد أي طالب.', 'The shared password must be at least 8 characters. No student was imported.'),
 ))}

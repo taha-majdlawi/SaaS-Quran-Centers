@@ -1511,6 +1511,8 @@ export const staffFr: typeof staffAr = {
     createOne: 'Créer le compte de connexion',
     createdOne: 'Compte créé : numéro {login} — mot de passe {password}',
     createdOneHint: 'Copiez le mot de passe maintenant ; il ne s’affichera plus.',
+    sharedLabel: 'Un même mot de passe pour tous les élèves (facultatif, 8 caractères minimum). Laissez vide pour un mot de passe différent par élève.',
+    sharedWarn: 'Plus simple, mais quiconque connaît le numéro d’un camarade et le mot de passe peut se connecter à sa place.',
   },
   /** Students list and form. */
   students: {
@@ -1628,6 +1630,7 @@ export const staffFr: typeof staffAr = {
     notes: 'Jusqu’à 500 élèves à la fois. Les comptes de connexion se créent avec l’import si vous le choisissez, ou plus tard depuis Élèves → Comptes de connexion.',
     template: 'Télécharger un modèle',
     withLogins: 'Créer tout de suite un compte de connexion par élève ; les mots de passe s’affichent après l’import, à imprimer ou télécharger.',
+    ePassword: 'Le mot de passe commun doit faire au moins 8 caractères. Aucun élève importé.',
   },
   /** Teachers and their accounts. */
   teachers: {

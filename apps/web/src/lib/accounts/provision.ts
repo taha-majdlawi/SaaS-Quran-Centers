@@ -450,11 +450,13 @@ export interface CreatedLogin {
 export async function createMissingStudentLogins(
   admin: SupabaseClient,
   callerId: string,
-  input: { orgId: string; skip: string[]; only?: string[]; batch?: number },
+  input: { orgId: string; skip: string[]; only?: string[]; batch?: number; password?: string | null },
 ) {
   const A = (await staffStrings()).accounts;
   const caller = await membershipOf(admin, callerId, input.orgId);
   if (caller?.role !== 'admin') throw new AccountError(A.notAllowed);
+  // one password for all of them when the admin gives one (easier for young students), else one each
+  const shared = input.password?.trim() ? requirePassword(input.password.trim(), A) : null;
   const { data: org } = await admin.from('organizations').select('slug').eq('id', input.orgId).single();
   if (!org) throw new AccountError(A.noCenter);
 
@@ -475,7 +477,7 @@ export async function createMissingStudentLogins(
   const created: CreatedLogin[] = [];
   const failed: { id: string; name: string; error: string }[] = [];
   for (const r of (rows ?? []) as unknown as (LoginTarget & { circles: { name: string } | null })[]) {
-    const password = studentPassword();
+    const password = shared ?? studentPassword();
     try {
       const { loginId } = await addLogin(admin, callerId, input.orgId, org.slug, r, password, A);
       created.push({ id: r.id, name: r.full_name, circle: r.circles?.name ?? null, loginId, nationalId: r.national_id, password });

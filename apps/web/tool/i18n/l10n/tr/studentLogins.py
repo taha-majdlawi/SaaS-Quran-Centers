@@ -23,4 +23,6 @@ T = {'title': 'Öğrenci giriş hesapları',
  'passwordLabel': 'Şifre (en az 8 karakter). Üretilmesi için boş bırakın.',
  'createOne': 'Giriş hesabını oluştur',
  'createdOne': 'Hesap oluşturuldu: giriş numarası {login} — şifre {password}',
- 'createdOneHint': 'Şifreyi şimdi kopyalayın; tekrar gösterilmez.'}
+ 'createdOneHint': 'Şifreyi şimdi kopyalayın; tekrar gösterilmez.',
+ 'sharedLabel': 'Tüm öğrenciler için tek şifre (isteğe bağlı, en az 8 karakter). Her birine ayrı şifre için boş bırakın.',
+ 'sharedWarn': 'Öğrenciler için kolay, ancak bir arkadaşının numarasını ve şifreyi bilen onun hesabıyla girebilir.'}

@@ -25,4 +25,6 @@ SPEC = {'studentLogins': ('Creating sign-in accounts for students that have only
   ('createOne', 'إنشاء حساب الدخول', 'Create the sign-in account'),
   ('createdOne', 'أُنشئ الحساب: رقم الدخول {login} — كلمة السر {password}', 'Account created: sign-in number {login} — password {password}'),
   ('createdOneHint', 'انسخ كلمة السر الآن، فلن تظهر مرة أخرى.', 'Copy the password now; it won’t show again.'),
+  ('sharedLabel', 'كلمة سر موحدة لكل الطلاب (اختياري، 8 أحرف على الأقل). اتركها فارغة لتُولَّد كلمة سر مختلفة لكل طالب.', 'One password for all the students (optional, at least 8 characters). Leave empty for a different password each.'),
+  ('sharedWarn', 'أسهل للطلاب، لكن من يعرف رقم زميله وكلمة السر يستطيع الدخول بحسابه.', 'Easier for students, but anyone who knows a classmate’s number and the password can sign in as them.'),
 ))}
