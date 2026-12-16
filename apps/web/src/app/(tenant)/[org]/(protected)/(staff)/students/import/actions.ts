@@ -45,15 +45,17 @@ export async function importStudents(_prev: ImportState | null, formData: FormDa
   const { data: circles } = await supabase.from('circles').select('id, name, stage_id').eq('organization_id', orgId);
   const byName = new Map((circles ?? []).map((c) => [(c.name as string).trim().toLowerCase(), c]));
 
-  let created = 0;
+  // checked here, then sent to the database in ONE call (0106): row by row, each student cost two
+  // requests and a Cloudflare Worker may only make 50, so the 25th student and after failed
   const errors: string[] = [];
+  const batch: Record<string, unknown>[] = [];
   for (let i = 1; i < rows.length; i++) {
     const r = rows[i];
     const get = (k: string) => (idx[k] >= 0 ? (r[idx[k]] ?? '').trim() : '');
     const line = i + 1;
     const name = get('name');
     if (!name) {
-      errors.push(fmt(I.eBlank, { line }));
+      if (r.some((cell) => cell.trim())) errors.push(fmt(I.eBlank, { line }));
       continue;
     }
     const circle = get('circle') ? byName.get(get('circle').toLowerCase()) : undefined;
@@ -65,15 +67,6 @@ export async function importStudents(_prev: ImportState | null, formData: FormDa
       errors.push(fmt(I.eNeedCircle, { line, name }));
       continue;
     }
-    let code = get('code');
-    if (!code) {
-      const { data: next, error: codeError } = await supabase.rpc('next_student_code', { org_id: orgId, target_stage_id: circle.stage_id });
-      if (codeError || !next) {
-        errors.push(fmt(I.eCode, { line, name }));
-        continue;
-      }
-      code = next as string;
-    }
     const birth = get('birth');
     if (birth && !/^\d{4}-\d{2}-\d{2}$/.test(birth)) {
       errors.push(fmt(I.eBirth, { line, name }));
@@ -84,24 +77,26 @@ export async function importStudents(_prev: ImportState | null, formData: FormDa
       errors.push(fmt(I.eRow, { line, name, error: get('national_id') }));
       continue;
     }
-    const { error } = await supabase.from('students_profile').insert({
-      organization_id: orgId,
-      full_name: name,
-      student_code: code,
+    batch.push({
+      line,
+      name,
       circle_id: circle.id,
-      birth_date: birth || null,
-      phone: get('phone') || null,
-      whatsapp: get('whatsapp') || null,
-      address: get('address') || null,
-      national_id: nationalId,
+      code: get('code'),
+      birth_date: birth,
+      phone: get('phone'),
+      whatsapp: get('whatsapp'),
+      address: get('address'),
+      national_id: nationalId ?? '',
     });
-    if (error) {
-      errors.push(fmt(I.eRow, { line, name, error: error.code === '23505' ? I.eTaken : error.message }));
-      // a plan limit / permission problem will repeat for every row: stop early
-      if (/الحد الأقصى|حساب عرض|row-level/.test(error.message)) break;
-      continue;
-    }
-    created++;
   }
-  return { created, errors: errors.slice(0, 50) };
+  if (!batch.length) return { created: 0, errors: errors.slice(0, 50) };
+
+  const { data, error } = await supabase.rpc('import_students', { p_org: orgId, p_rows: batch });
+  if (error) return { created: 0, errors: [...errors, error.message].slice(0, 50) };
+  const result = data as { created: number; errors: { line: number; name: string; state: string; message: string }[] };
+  for (const e of result.errors) {
+    errors.push(fmt(I.eRow, { line: e.line, name: e.name, error: e.state === '23505' ? I.eTaken : e.message }));
+  }
+  errors.sort((a, b) => (Number(a.match(/\d+/)?.[0]) || 0) - (Number(b.match(/\d+/)?.[0]) || 0));
+  return { created: result.created, errors: errors.slice(0, 50) };
 }
