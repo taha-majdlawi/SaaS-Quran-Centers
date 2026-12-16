@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { TimezoneInput } from '@/components/timezone-input';
 import { createClient } from '@/lib/supabase/server';
 import { SubmitButton } from '@/components/submit-button';
 import { ConfirmSubmitButton } from '@/components/confirm-submit-button';
@@ -83,7 +84,7 @@ export default async function OrgDetailPage({
         </label>
         <label className="text-sm">
           المنطقة الزمنية
-          <input name="timezone" defaultValue={o.timezone} dir="ltr" className={field} />
+          <TimezoneInput defaultValue={o.timezone} className={field} />
         </label>
         <label className="text-sm">
           اللون الأساسي
