@@ -1589,7 +1589,7 @@ export const staffFr: typeof staffAr = {
   },
   /** Importing students from CSV. */
   studentsImport: {
-    intro: 'La première ligne contient les titres des colonnes : name (obligatoire), circle (le nom exact du cercle — obligatoire), puis en option code, birth_date, phone, whatsapp, address. Les titres en arabe sont aussi acceptés. Un numéro d’élève manquant est généré. Jusqu’à 500 élèves à la fois. Seule la fiche élève est créée ; les comptes de connexion se créent ensuite depuis Élèves → Comptes de connexion.',
+    intro: 'La première ligne contient les titres des colonnes : name (obligatoire), circle (le nom exact du cercle — obligatoire), puis en option code, birth_date, phone, whatsapp, address. Les titres en arabe sont aussi acceptés. Un numéro d’élève manquant est généré. Jusqu’à 500 élèves à la fois. Les comptes de connexion se créent avec l’import si vous le choisissez, ou plus tard depuis Élèves → Comptes de connexion.',
     title: 'Importer des élèves depuis un fichier',
     back: '← Élèves',
     importing: 'Import...',
@@ -1625,8 +1625,9 @@ export const staffFr: typeof staffAr = {
     noteCircle: 'le nom exact du cercle sur la plateforme',
     noteBirth: 'année-mois-jour',
     noteCode: 'généré s’il est vide',
-    notes: 'Jusqu’à 500 élèves à la fois. Seule la fiche élève est créée ; les comptes de connexion se créent ensuite depuis Élèves → Comptes de connexion.',
+    notes: 'Jusqu’à 500 élèves à la fois. Les comptes de connexion se créent avec l’import si vous le choisissez, ou plus tard depuis Élèves → Comptes de connexion.',
     template: 'Télécharger un modèle',
+    withLogins: 'Créer tout de suite un compte de connexion par élève ; les mots de passe s’affichent après l’import, à imprimer ou télécharger.',
   },
   /** Teachers and their accounts. */
   teachers: {

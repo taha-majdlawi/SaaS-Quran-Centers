@@ -1,14 +1,20 @@
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getOrgContext } from '@/lib/tenant/get-org-context';
 import { StudentsImportForm, TemplateDownload } from '@/components/students-import-form';
 import { getI18n } from '@/lib/i18n/server';
+import { fmt } from '@/lib/i18n/config';
 
 export default async function ImportStudentsPage({ params }: { params: Promise<{ org: string }> }) {
   const { org: slug } = await params;
   const org = await getOrgContext(slug);
-  const { t: T } = await getI18n();
+  const { t: T, dir } = await getI18n();
   const L = T.staff.studentsImport;
   if (!org.myPermissions.includes('students')) notFound();
+  const host = (await headers()).get('host') ?? `${org.slug}.bustan-alquran.com`;
+  const SL = T.staff.studentLogins;
+  // only an admin may create accounts in bulk (provision.ts createMissingStudentLogins)
+  const logins = org.myRole === 'admin' ? { labels: SL, howTo: fmt(SL.howTo, { url: `${host}/login`, slug: org.slug }), dir } : undefined;
 
   // the columns the import reads (actions.ts ALIASES), titled exactly as the file should have them
   const cols: { title: string; required: boolean; example: string; note?: string; ltr?: boolean }[] = [
@@ -71,7 +77,7 @@ export default async function ImportStudentsPage({ params }: { params: Promise<{
         <p className="mt-3 text-xs text-gray-500">{L.notes}</p>
       </section>
 
-      <StudentsImportForm orgId={org.id} labels={L} />
+      <StudentsImportForm orgId={org.id} labels={L} logins={logins} />
     </div>
   );
 }

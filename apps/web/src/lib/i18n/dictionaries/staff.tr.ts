@@ -1625,8 +1625,9 @@ export const staffTr: typeof staffAr = {
     noteCircle: 'halkanın platformdaki tam adı',
     noteBirth: 'yıl-ay-gün',
     noteCode: 'boş bırakılırsa üretilir',
-    notes: 'Bir seferde en fazla 500 öğrenci. Yalnızca öğrenci kaydı oluşturulur; giriş hesapları sonra Öğrenciler → Giriş hesapları sayfasından oluşturulur.',
+    notes: 'Bir seferde en fazla 500 öğrenci. Giriş hesapları isterseniz içe aktarmayla, ya da sonra Öğrenciler → Giriş hesapları sayfasından oluşturulur.',
     template: 'Örnek dosyayı indir',
+    withLogins: 'Her öğrenci için hemen giriş hesabı oluştur; şifreler içe aktarmadan sonra yazdırmak veya indirmek için gösterilir.',
   },
   /** Teachers and their accounts. */
   teachers: {

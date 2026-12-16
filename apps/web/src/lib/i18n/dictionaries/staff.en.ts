@@ -1589,7 +1589,7 @@ export const staffEn: typeof staffAr = {
   },
   /** Importing students from CSV. */
   studentsImport: {
-    intro: 'The first line holds the column titles: name (required), circle (the circle’s exact name — required), then optionally code, birth_date, phone, whatsapp, address. Arabic titles are accepted too. A missing student number is generated. Up to 500 students at a time. Only the student record is created; sign-in accounts are created afterwards from Students → Sign-in accounts.',
+    intro: 'The first line holds the column titles: name (required), circle (the circle’s exact name — required), then optionally code, birth_date, phone, whatsapp, address. Arabic titles are accepted too. A missing student number is generated. Up to 500 students at a time. Sign-in accounts are created with the import if you choose, or later from Students → Sign-in accounts.',
     title: 'Import students from a file',
     back: '← Students',
     importing: 'Importing...',
@@ -1625,8 +1625,9 @@ export const staffEn: typeof staffAr = {
     noteCircle: 'the circle’s exact name on the platform',
     noteBirth: 'year-month-day',
     noteCode: 'generated when left empty',
-    notes: 'Up to 500 students at a time. Only the student record is created; sign-in accounts are created afterwards from Students → Sign-in accounts.',
+    notes: 'Up to 500 students at a time. Sign-in accounts are created with the import if you choose, or later from Students → Sign-in accounts.',
     template: 'Download a template',
+    withLogins: 'Create a sign-in account for each student right away; the passwords show after the import, to print or download.',
   },
   /** Teachers and their accounts. */
   teachers: {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { createLoginForStudent, createLoginsBatch, type OneLoginState } from '@/app/(tenant)/[org]/(protected)/(staff)/students/logins/actions';
 import type { CreatedLogin } from '@/lib/accounts/provision';
 import { fmt } from '@/lib/i18n/config';
@@ -11,7 +11,24 @@ type L = Dictionary['staff']['studentLogins'];
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 /** All students without an account, a batch per call, then the list to print or download (once). */
-export function BulkStudentLogins({ orgId, total, labels: T, howTo, dir }: { orgId: string; total: number; labels: L; howTo: string; dir: 'rtl' | 'ltr' }) {
+export function BulkStudentLogins({
+  orgId,
+  total,
+  labels: T,
+  howTo,
+  dir,
+  only,
+  autoStart,
+}: {
+  orgId: string;
+  total: number;
+  labels: L;
+  howTo: string;
+  dir: 'rtl' | 'ltr';
+  /** just these students (an import's new ones) */
+  only?: string[];
+  autoStart?: boolean;
+}) {
   const [running, setRunning] = useState(false);
   const [created, setCreated] = useState<CreatedLogin[]>([]);
   const [failed, setFailed] = useState<{ id: string; name: string; error: string }[]>([]);
@@ -24,7 +41,7 @@ export function BulkStudentLogins({ orgId, total, labels: T, howTo, dir }: { org
     let all: CreatedLogin[] = [...created];
     let bad = [...failed];
     for (let round = 0; round < 100; round++) {
-      const r = await createLoginsBatch(orgId, skip);
+      const r = await createLoginsBatch(orgId, skip, only);
       if ('error' in r) {
         setError(r.error);
         break;
@@ -38,6 +55,14 @@ export function BulkStudentLogins({ orgId, total, labels: T, howTo, dir }: { org
     }
     setRunning(false);
   };
+  const started = useRef(false);
+  useEffect(() => {
+    if (autoStart && !started.current && total > 0) {
+      started.current = true;
+      void run();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart]);
 
   const cols = [T.colName, T.colCircle, T.colLogin, T.colNationalId, T.colPassword];
   const rowsOf = (c: CreatedLogin) => [c.name, c.circle ?? '', c.loginId, c.nationalId ?? '', c.password];

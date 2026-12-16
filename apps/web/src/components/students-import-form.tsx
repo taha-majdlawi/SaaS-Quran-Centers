@@ -4,8 +4,18 @@ import { useActionState } from 'react';
 import { importStudents, type ImportState } from '@/app/(tenant)/[org]/(protected)/(staff)/students/import/actions';
 import { fmt } from '@/lib/i18n/config';
 import type { Dictionary } from '@/lib/i18n/dictionaries/ar';
+import { BulkStudentLogins } from '@/components/student-logins';
 
-export function StudentsImportForm({ orgId, labels }: { orgId: string; labels: Dictionary['staff']['studentsImport'] }) {
+export function StudentsImportForm({
+  orgId,
+  labels,
+  logins,
+}: {
+  orgId: string;
+  labels: Dictionary['staff']['studentsImport'];
+  /** admins only: create the new students' sign-in accounts right after the import */
+  logins?: { labels: Dictionary['staff']['studentLogins']; howTo: string; dir: 'rtl' | 'ltr' };
+}) {
   const L = { studentsImport: labels };
   const [state, action, pending] = useActionState<ImportState | null, FormData>(importStudents, null);
   return (
@@ -19,12 +29,32 @@ export function StudentsImportForm({ orgId, labels }: { orgId: string; labels: D
         {L.studentsImport.paste}
         <textarea name="csv" rows={6} dir="ltr" placeholder={'name,circle,birth_date,phone\nأحمد علي,حلقة النور,2014-03-05,0790000000'} className="mt-1 w-full rounded border px-3 py-2 font-mono text-xs" />
       </label>
+      {logins && (
+        <label className="flex items-start gap-2 text-sm text-gray-700">
+          <input type="checkbox" name="logins" defaultChecked className="mt-1" />
+          <span>{L.studentsImport.withLogins}</span>
+        </label>
+      )}
       <button disabled={pending} className="self-start rounded bg-brand px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">
         {pending ? L.studentsImport.importing : L.studentsImport.submit}
       </button>
       {state && (
         <div className="text-sm">
           <p className={state.created ? 'text-green-700' : 'text-gray-600'}>{fmt(L.studentsImport.added, { n: state.created })}</p>
+          {logins && state.logins && !!state.ids?.length && (
+            <div className="mt-3">
+              <BulkStudentLogins
+                key={state.ids.join()}
+                orgId={orgId}
+                total={state.ids.length}
+                only={state.ids}
+                autoStart
+                labels={logins.labels}
+                howTo={logins.howTo}
+                dir={logins.dir}
+              />
+            </div>
+          )}
           {state.errors.length > 0 && (
             <ul className="mt-2 list-disc ps-5 text-xs text-red-600">
               {state.errors.map((e, i) => (

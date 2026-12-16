@@ -450,7 +450,7 @@ export interface CreatedLogin {
 export async function createMissingStudentLogins(
   admin: SupabaseClient,
   callerId: string,
-  input: { orgId: string; skip: string[]; batch?: number },
+  input: { orgId: string; skip: string[]; only?: string[]; batch?: number },
 ) {
   const A = (await staffStrings()).accounts;
   const caller = await membershipOf(admin, callerId, input.orgId);
@@ -467,6 +467,8 @@ export async function createMissingStudentLogins(
     .order('student_code')
     .limit(Math.min(input.batch ?? 10, 12));
   const skip = input.skip.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+  // just these students (the ones an import has just added)
+  if (input.only) q = q.in('id', input.only.filter((id) => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 500));
   if (skip.length) q = q.not('id', 'in', `(${skip.join(',')})`);
   const { data: rows } = await q;
 

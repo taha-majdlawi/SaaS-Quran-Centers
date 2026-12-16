@@ -9,6 +9,9 @@ import { nationalIdField } from '@/lib/auth/national-id';
 export interface ImportState {
   created: number;
   errors: string[];
+  /** the new students, and whether to create their sign-in accounts now */
+  ids?: string[];
+  logins?: boolean;
 }
 
 const ALIASES: Record<string, string[]> = {
@@ -93,10 +96,10 @@ export async function importStudents(_prev: ImportState | null, formData: FormDa
 
   const { data, error } = await supabase.rpc('import_students', { p_org: orgId, p_rows: batch });
   if (error) return { created: 0, errors: [...errors, error.message].slice(0, 50) };
-  const result = data as { created: number; errors: { line: number; name: string; state: string; message: string }[] };
+  const result = data as { created: number; ids?: string[]; errors: { line: number; name: string; state: string; message: string }[] };
   for (const e of result.errors) {
     errors.push(fmt(I.eRow, { line: e.line, name: e.name, error: e.state === '23505' ? I.eTaken : e.message }));
   }
   errors.sort((a, b) => (Number(a.match(/\d+/)?.[0]) || 0) - (Number(b.match(/\d+/)?.[0]) || 0));
-  return { created: result.created, errors: errors.slice(0, 50) };
+  return { created: result.created, ids: result.ids ?? [], logins: formData.get('logins') === 'on', errors: errors.slice(0, 50) };
 }
