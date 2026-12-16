@@ -25,6 +25,13 @@ async function membershipOf(admin: SupabaseClient, userId: string, orgId: string
   return (data as CallerMembership | null) ?? null;
 }
 
+/** The caller's membership; the platform owner, browsing a center they are not a member of (support
+ *  mode), counts as its admin - `owner` only after the caller checked is_platform_owner() with the
+ *  user's own session (that check includes the second factor, 0094). */
+async function callerOrOwner(admin: SupabaseClient, userId: string, orgId: string, owner?: boolean): Promise<CallerMembership | null> {
+  return (await membershipOf(admin, userId, orgId)) ?? (owner ? { role: 'admin', permissions: null } : null);
+}
+
 /** The account belongs to this center alone and is not the owner's (0093 _account_only_here). */
 export async function onlyHere(admin: SupabaseClient, orgId: string, userId: string): Promise<boolean> {
   const { data, error } = await admin.rpc('_account_only_here', { p_org: orgId, p_user: userId });
@@ -410,10 +417,10 @@ async function addLogin(admin: SupabaseClient, callerId: string, orgId: string, 
 export async function createStudentLogin(
   admin: SupabaseClient,
   callerId: string,
-  input: { orgId: string; studentId: string; password?: string | null },
+  input: { orgId: string; studentId: string; password?: string | null; owner?: boolean },
 ) {
   const A = (await staffStrings()).accounts;
-  const caller = await membershipOf(admin, callerId, input.orgId);
+  const caller = await callerOrOwner(admin, callerId, input.orgId, input.owner);
   if (!caller) throw new AccountError(A.notAllowed);
   const password = input.password?.trim() ? requirePassword(input.password.trim(), A) : studentPassword();
 
@@ -450,10 +457,10 @@ export interface CreatedLogin {
 export async function createMissingStudentLogins(
   admin: SupabaseClient,
   callerId: string,
-  input: { orgId: string; skip: string[]; only?: string[]; batch?: number; password?: string | null },
+  input: { orgId: string; skip: string[]; only?: string[]; batch?: number; password?: string | null; owner?: boolean },
 ) {
   const A = (await staffStrings()).accounts;
-  const caller = await membershipOf(admin, callerId, input.orgId);
+  const caller = await callerOrOwner(admin, callerId, input.orgId, input.owner);
   if (caller?.role !== 'admin') throw new AccountError(A.notAllowed);
   // one password for all of them when the admin gives one (easier for young students), else one each
   const shared = input.password?.trim() ? requirePassword(input.password.trim(), A) : null;
