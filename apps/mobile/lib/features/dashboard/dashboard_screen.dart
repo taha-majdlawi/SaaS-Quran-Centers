@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show CountOption;
 
 import '../../core/supabase/supabase_client.dart';
 import '../../core/tenant/organization.dart';
@@ -64,7 +65,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         SyncService.instance.cached<int>('dash-count:$key:$orgId', fetch, (j) => (j as num).toInt());
     final results = await Future.wait([
       count('students', () => client.from('students_profile').count().eq('organization_id', orgId)),
-      count('teachers', () => client.from('organization_members').count().eq('organization_id', orgId).eq('role', 'teacher')),
+      // count() asks for every column (select=*), and organization_members allows only some (0095):
+      // 403 for everyone. Count the ids instead - active teachers, as the website does.
+      count('teachers', () async {
+        final r = await client.from('organization_members').select('id').eq('organization_id', orgId).eq('role', 'teacher').eq('status', 'active').count(CountOption.exact);
+        return r.count;
+      }),
       count('circles', () => client.from('circles').count().eq('organization_id', orgId)),
       count('present:$today', () => client.from('attendance').count().eq('organization_id', orgId).eq('session_date', today).eq('status', 'present')),
     ]);

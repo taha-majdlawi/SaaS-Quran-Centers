@@ -1,4 +1,5 @@
 import { getOrgContext } from '@/lib/tenant/get-org-context';
+import { TimezoneInput } from '@/components/timezone-input';
 import { createClient } from '@/lib/supabase/server';
 import { CenterFeaturesForm, RecitationAudioForm } from './center-features';
 import { SubmitButton } from '@/components/submit-button';
@@ -117,7 +118,7 @@ export default async function SettingsPage({
             </label>
             <label className={label}>
               {S.settings.timezone}
-              <input name="timezone" dir="ltr" defaultValue={(orgRow?.timezone as string | null) || 'Asia/Amman'} className={input} />
+              <TimezoneInput defaultValue={(orgRow?.timezone as string | null) || 'Asia/Amman'} className={input} />
             </label>
             {save(S.settings.saveIdentity)}
           </fieldset>

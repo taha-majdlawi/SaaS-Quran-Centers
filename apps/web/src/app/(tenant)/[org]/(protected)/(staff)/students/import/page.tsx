@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getOrgContext } from '@/lib/tenant/get-org-context';
 import { StudentsImportForm, TemplateDownload } from '@/components/students-import-form';
 import { getI18n } from '@/lib/i18n/server';
+import { createClient } from '@/lib/supabase/server';
 import { fmt } from '@/lib/i18n/config';
 
 export default async function ImportStudentsPage({ params }: { params: Promise<{ org: string }> }) {
@@ -11,6 +12,7 @@ export default async function ImportStudentsPage({ params }: { params: Promise<{
   const { t: T, dir } = await getI18n();
   const L = T.staff.studentsImport;
   if (!org.myPermissions.includes('students')) notFound();
+  const { data: circleRows } = await (await createClient()).from('circles').select('id, name').eq('organization_id', org.id).order('name');
   const host = (await headers()).get('host') ?? `${org.slug}.bustan-alquran.com`;
   const SL = T.staff.studentLogins;
   // only an admin may create accounts in bulk (provision.ts createMissingStudentLogins)
@@ -19,7 +21,7 @@ export default async function ImportStudentsPage({ params }: { params: Promise<{
   // the columns the import reads (actions.ts ALIASES), titled exactly as the file should have them
   const cols: { title: string; required: boolean; example: string; note?: string; ltr?: boolean }[] = [
     { title: L.hName, required: true, example: L.exName, note: L.noteName },
-    { title: L.hCircle, required: true, example: L.exCircle, note: L.noteCircle },
+    { title: L.hCircle, required: false, example: L.exCircle, note: L.noteCircle },
     { title: L.hNationalId, required: false, example: '400123456', ltr: true },
     { title: L.hBirth, required: false, example: '2014-03-05', note: L.noteBirth, ltr: true },
     { title: L.hPhone, required: false, example: '0599000000', ltr: true },
@@ -77,7 +79,7 @@ export default async function ImportStudentsPage({ params }: { params: Promise<{
         <p className="mt-3 text-xs text-gray-500">{L.notes}</p>
       </section>
 
-      <StudentsImportForm orgId={org.id} labels={L} logins={logins} />
+      <StudentsImportForm orgId={org.id} labels={L} logins={logins} circles={(circleRows ?? []) as { id: string; name: string }[]} />
     </div>
   );
 }
