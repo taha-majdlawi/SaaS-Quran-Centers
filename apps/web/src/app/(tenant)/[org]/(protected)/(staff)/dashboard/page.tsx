@@ -36,11 +36,14 @@ export default async function DashboardPage({ params, searchParams }: { params: 
       .from('students_profile')
       .select('*', { count: 'exact', head: true })
       .eq('organization_id', org.id),
+    // 'id', not '*': members are readable column by column since 0095 (national_id stays hidden),
+    // so '*' was refused and the count came back empty
     supabase
       .from('organization_members')
-      .select('*', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: true })
       .eq('organization_id', org.id)
-      .eq('role', 'teacher'),
+      .eq('role', 'teacher')
+      .eq('status', 'active'),
     supabase.from('circles').select('*', { count: 'exact', head: true }).eq('organization_id', org.id),
   ]);
 
