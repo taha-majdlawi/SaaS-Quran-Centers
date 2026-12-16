@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { parseCsv } from '@/lib/csv';
 import { staffStrings } from '@/lib/i18n/server';
 import { fmt } from '@/lib/i18n/config';
+import { nationalIdField } from '@/lib/auth/national-id';
 
 export interface ImportState {
   created: number;
@@ -18,6 +19,8 @@ const ALIASES: Record<string, string[]> = {
   phone: ['phone', 'الهاتف', 'الجوال', 'رقم الهاتف'],
   whatsapp: ['whatsapp', 'واتساب', 'الواتساب'],
   address: ['address', 'العنوان'],
+  // the national ID (0095): saved on the student, who can then sign in with it
+  national_id: ['national_id', 'id_number', 'national id', 'رقم الهوية', 'الهوية', 'رقم الهويه'],
 };
 const MAX_ROWS = 500;
 
@@ -76,6 +79,11 @@ export async function importStudents(_prev: ImportState | null, formData: FormDa
       errors.push(fmt(I.eBirth, { line, name }));
       continue;
     }
+    const nationalId = nationalIdField(get('national_id'));
+    if (nationalId === undefined) {
+      errors.push(fmt(I.eRow, { line, name, error: get('national_id') }));
+      continue;
+    }
     const { error } = await supabase.from('students_profile').insert({
       organization_id: orgId,
       full_name: name,
@@ -85,6 +93,7 @@ export async function importStudents(_prev: ImportState | null, formData: FormDa
       phone: get('phone') || null,
       whatsapp: get('whatsapp') || null,
       address: get('address') || null,
+      national_id: nationalId,
     });
     if (error) {
       errors.push(fmt(I.eRow, { line, name, error: error.code === '23505' ? I.eTaken : error.message }));
