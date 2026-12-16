@@ -12,6 +12,7 @@ import { MistakeStats, type MistakeStatsData } from '@/components/mistake-stats'
 import { defaultRange, fmtDay, pct, type StudentReport } from '@/lib/reports/format';
 import { getI18n } from '@/lib/i18n/server';
 import { fmt } from '@/lib/i18n/config';
+import { StudentLoginForm } from '@/components/student-logins';
 import { PointsBreakdownCard, type PointReason, type PointsBreakdown } from '@/components/points-breakdown';
 
 interface StudentProfile {
@@ -168,6 +169,13 @@ export default async function StudentProfilePage({
           <div className="mt-3">
             {!org.disabledModules.includes('wird') && <WirdCard wird={reviewData as Wird | null} base="/quran" canRecite={false} locale={locale} W={T.wird} />}
           </div>
+        </div>
+      )}
+
+      {!p.has_login && canEdit && (
+        <div className="mb-6 max-w-md rounded-lg border border-amber-200 bg-amber-50/60 p-4">
+          <h2 className="mb-2 font-semibold">{T.staff.studentLogins.profileTitle}</h2>
+          <StudentLoginForm orgId={org.id} studentId={p.id} labels={T.staff.studentLogins} />
         </div>
       )}
 

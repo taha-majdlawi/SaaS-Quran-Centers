@@ -65,6 +65,11 @@ export default async function StudentsPage({
               </a>
             </>
           )}
+          {org.myRole === 'admin' && (
+            <a href="/students/logins" className="rounded-lg border bg-white px-3 py-2 text-brand hover:bg-gray-50">
+              {T.staff.studentLogins.link}
+            </a>
+          )}
           <a href="/students/new" className="rounded-lg bg-brand px-4 py-2 font-semibold text-white">
             {S.students.add}
           </a>

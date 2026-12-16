@@ -34,6 +34,7 @@ export const staffEn: typeof staffAr = {
     noMember: 'This member isn’t in this center',
     passwordFailed: 'Could not change the password',
     sharedAccount: 'This account also belongs to another center or to the platform, so its password or email cannot be changed here. Its owner can change it from their account.',
+    hasLogin: 'This student already has a sign-in account',
   },
   /** Activities. */
   activities: {
@@ -1483,6 +1484,34 @@ export const staffEn: typeof staffAr = {
     stage: 'Stage',
     circle: 'Circle',
   },
+  /** Creating sign-in accounts for students that have only a record. */
+  studentLogins: {
+    title: 'Student sign-in accounts',
+    link: 'Sign-in accounts',
+    back: '← Students',
+    intro: 'A student added by import, or by hand without a password, has no sign-in account. Create them all here at once: each student gets an 8-digit password and signs in with the student number or the national ID.',
+    withoutN: '{n} students without a sign-in account',
+    allHave: 'Every active student has a sign-in account.',
+    createAll: 'Create the accounts ({n})',
+    creating: 'Creating… {done} of {total}',
+    onceWarn: 'The passwords show here once only and are not stored. Print or download the list before leaving the page.',
+    doneN: '{n} accounts created.',
+    failedTitle: 'No account was created for:',
+    colName: 'Name',
+    colCircle: 'Circle',
+    colLogin: 'Sign-in number',
+    colNationalId: 'National ID',
+    colPassword: 'Password',
+    howTo: 'Sign in at {url} or in the Bustan Al-Quran app (center code: {slug}) with the sign-in number or national ID and the password.',
+    print: 'Print',
+    download: 'Download CSV',
+    profileTitle: 'Sign-in account',
+    profileNone: 'This student has no sign-in account yet, so they cannot use the website or the app.',
+    passwordLabel: 'Password (at least 8 characters). Leave empty to generate one.',
+    createOne: 'Create the sign-in account',
+    createdOne: 'Account created: sign-in number {login} — password {password}',
+    createdOneHint: 'Copy the password now; it won’t show again.',
+  },
   /** Students list and form. */
   students: {
     status: { "active": 'Active', "paused": 'Paused', "graduated": 'Graduated', "withdrawn": 'Withdrawn' } as Record<string, string>,
@@ -1560,7 +1589,7 @@ export const staffEn: typeof staffAr = {
   },
   /** Importing students from CSV. */
   studentsImport: {
-    intro: 'The first line holds the column titles: name (required), circle (the circle’s exact name — required), then optionally code, birth_date, phone, whatsapp, address. Arabic titles are accepted too. A missing student number is generated. Up to 500 students at a time. Only the student record is created; the sign-in account is created later from the student’s page.',
+    intro: 'The first line holds the column titles: name (required), circle (the circle’s exact name — required), then optionally code, birth_date, phone, whatsapp, address. Arabic titles are accepted too. A missing student number is generated. Up to 500 students at a time. Only the student record is created; sign-in accounts are created afterwards from Students → Sign-in accounts.',
     title: 'Import students from a file',
     back: '← Students',
     importing: 'Importing...',
@@ -1596,7 +1625,7 @@ export const staffEn: typeof staffAr = {
     noteCircle: 'the circle’s exact name on the platform',
     noteBirth: 'year-month-day',
     noteCode: 'generated when left empty',
-    notes: 'Up to 500 students at a time. Only the student record is created; the sign-in account is created later from the student’s page.',
+    notes: 'Up to 500 students at a time. Only the student record is created; sign-in accounts are created afterwards from Students → Sign-in accounts.',
     template: 'Download a template',
   },
   /** Teachers and their accounts. */

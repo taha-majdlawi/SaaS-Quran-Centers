@@ -1,7 +1,7 @@
 # studentsImport - Français. Same keys as the spec's English column.
 T = {'intro': 'La première ligne contient les titres des colonnes : name (obligatoire), circle (le nom exact du cercle — obligatoire), puis en option code, '
           'birth_date, phone, whatsapp, address. Les titres en arabe sont aussi acceptés. Un numéro d’élève manquant est généré. Jusqu’à 500 élèves à la fois. '
-          'Seule la fiche élève est créée ; le compte de connexion se crée ensuite depuis la page de l’élève.',
+          'Seule la fiche élève est créée ; les comptes de connexion se créent ensuite depuis Élèves → Comptes de connexion.',
  'title': 'Importer des élèves depuis un fichier',
  'back': '← Élèves',
  'importing': 'Import...',
@@ -37,5 +37,5 @@ T = {'intro': 'La première ligne contient les titres des colonnes : name (oblig
  'noteCircle': 'le nom exact du cercle sur la plateforme',
  'noteBirth': 'année-mois-jour',
  'noteCode': 'généré s’il est vide',
- 'notes': 'Jusqu’à 500 élèves à la fois. Seule la fiche élève est créée ; le compte de connexion se crée ensuite depuis la page de l’élève.',
+ 'notes': 'Jusqu’à 500 élèves à la fois. Seule la fiche élève est créée ; les comptes de connexion se créent ensuite depuis Élèves → Comptes de connexion.',
  'template': 'Télécharger un modèle'}

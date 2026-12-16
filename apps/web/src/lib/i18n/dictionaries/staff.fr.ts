@@ -34,6 +34,7 @@ export const staffFr: typeof staffAr = {
     noMember: 'Ce membre n’appartient pas à ce centre',
     passwordFailed: 'Impossible de changer le mot de passe',
     sharedAccount: 'Ce compte appartient aussi à un autre centre ou à la plateforme : son mot de passe ou son e-mail ne peut pas être changé ici. Son titulaire peut le faire depuis son compte.',
+    hasLogin: 'Cet élève a déjà un compte de connexion',
   },
   /** Activities. */
   activities: {
@@ -1483,6 +1484,34 @@ export const staffFr: typeof staffAr = {
     stage: 'Niveau',
     circle: 'Cercle',
   },
+  /** Creating sign-in accounts for students that have only a record. */
+  studentLogins: {
+    title: 'Comptes de connexion des élèves',
+    link: 'Comptes de connexion',
+    back: '← Élèves',
+    intro: 'Un élève ajouté par import, ou à la main sans mot de passe, n’a pas de compte de connexion. Créez-les tous ici d’un coup : chaque élève reçoit un mot de passe de 8 chiffres et se connecte avec son numéro d’élève ou son numéro d’identité.',
+    withoutN: '{n} élèves sans compte de connexion',
+    allHave: 'Tous les élèves actifs ont un compte de connexion.',
+    createAll: 'Créer les comptes ({n})',
+    creating: 'Création… {done} sur {total}',
+    onceWarn: 'Les mots de passe ne s’affichent qu’une fois et ne sont pas conservés. Imprimez ou téléchargez la liste avant de quitter la page.',
+    doneN: '{n} comptes créés.',
+    failedTitle: 'Aucun compte créé pour :',
+    colName: 'Nom',
+    colCircle: 'Cercle',
+    colLogin: 'Numéro de connexion',
+    colNationalId: 'Numéro d’identité',
+    colPassword: 'Mot de passe',
+    howTo: 'Connexion sur {url} ou dans l’application Bustan Al-Quran (code du centre : {slug}) avec le numéro de connexion ou d’identité et le mot de passe.',
+    print: 'Imprimer',
+    download: 'Télécharger CSV',
+    profileTitle: 'Compte de connexion',
+    profileNone: 'Cet élève n’a pas encore de compte de connexion : il ne peut utiliser ni le site ni l’application.',
+    passwordLabel: 'Mot de passe (8 caractères minimum). Laissez vide pour en générer un.',
+    createOne: 'Créer le compte de connexion',
+    createdOne: 'Compte créé : numéro {login} — mot de passe {password}',
+    createdOneHint: 'Copiez le mot de passe maintenant ; il ne s’affichera plus.',
+  },
   /** Students list and form. */
   students: {
     status: { "active": 'Actif', "paused": 'En pause', "graduated": 'Diplômé', "withdrawn": 'Parti' } as Record<string, string>,
@@ -1560,7 +1589,7 @@ export const staffFr: typeof staffAr = {
   },
   /** Importing students from CSV. */
   studentsImport: {
-    intro: 'La première ligne contient les titres des colonnes : name (obligatoire), circle (le nom exact du cercle — obligatoire), puis en option code, birth_date, phone, whatsapp, address. Les titres en arabe sont aussi acceptés. Un numéro d’élève manquant est généré. Jusqu’à 500 élèves à la fois. Seule la fiche élève est créée ; le compte de connexion se crée ensuite depuis la page de l’élève.',
+    intro: 'La première ligne contient les titres des colonnes : name (obligatoire), circle (le nom exact du cercle — obligatoire), puis en option code, birth_date, phone, whatsapp, address. Les titres en arabe sont aussi acceptés. Un numéro d’élève manquant est généré. Jusqu’à 500 élèves à la fois. Seule la fiche élève est créée ; les comptes de connexion se créent ensuite depuis Élèves → Comptes de connexion.',
     title: 'Importer des élèves depuis un fichier',
     back: '← Élèves',
     importing: 'Import...',
@@ -1596,7 +1625,7 @@ export const staffFr: typeof staffAr = {
     noteCircle: 'le nom exact du cercle sur la plateforme',
     noteBirth: 'année-mois-jour',
     noteCode: 'généré s’il est vide',
-    notes: 'Jusqu’à 500 élèves à la fois. Seule la fiche élève est créée ; le compte de connexion se crée ensuite depuis la page de l’élève.',
+    notes: 'Jusqu’à 500 élèves à la fois. Seule la fiche élève est créée ; les comptes de connexion se créent ensuite depuis Élèves → Comptes de connexion.',
     template: 'Télécharger un modèle',
   },
   /** Teachers and their accounts. */
