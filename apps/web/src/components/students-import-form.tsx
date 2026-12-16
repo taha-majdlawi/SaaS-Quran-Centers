@@ -37,3 +37,20 @@ export function StudentsImportForm({ orgId, labels }: { orgId: string; labels: D
     </form>
   );
 }
+
+/** A ready CSV with the column titles and one example row; the BOM makes Excel read the Arabic right. */
+export function TemplateDownload({ headers, example, label }: { headers: string[]; example: string[]; label: string }) {
+  const download = () => {
+    const cell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+    const csv = '﻿' + [headers, example].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'students-template.csv' });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  return (
+    <button type="button" onClick={download} className="rounded border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand/5">
+      {label}
+    </button>
+  );
+}
