@@ -11,6 +11,7 @@ export const tr: Dictionary = {
   },
 
   client: {
+    loading: 'Yükleniyor…',
     language: 'Dil',
     working: 'İşleniyor...',
     errorTitle: 'Bir şeyler ters gitti',

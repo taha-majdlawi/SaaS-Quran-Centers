@@ -12,6 +12,7 @@ export const ar = {
 
   /** Strings used by client components (the only part sent to the browser). */
   client: {
+    loading: 'جاري التحميل…',
     language: 'اللغة',
     working: 'جاري التنفيذ...',
     errorTitle: 'حدث خطأ غير متوقع',
