@@ -1511,6 +1511,8 @@ export const staffEn: typeof staffAr = {
     createOne: 'Create the sign-in account',
     createdOne: 'Account created: sign-in number {login} — password {password}',
     createdOneHint: 'Copy the password now; it won’t show again.',
+    sharedLabel: 'One password for all the students (optional, at least 8 characters). Leave empty for a different password each.',
+    sharedWarn: 'Easier for students, but anyone who knows a classmate’s number and the password can sign in as them.',
   },
   /** Students list and form. */
   students: {
@@ -1628,6 +1630,7 @@ export const staffEn: typeof staffAr = {
     notes: 'Up to 500 students at a time. Sign-in accounts are created with the import if you choose, or later from Students → Sign-in accounts.',
     template: 'Download a template',
     withLogins: 'Create a sign-in account for each student right away; the passwords show after the import, to print or download.',
+    ePassword: 'The shared password must be at least 8 characters. No student was imported.',
   },
   /** Teachers and their accounts. */
   teachers: {

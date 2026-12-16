@@ -23,4 +23,6 @@ T = {'title': 'Comptes de connexion des élèves',
  'passwordLabel': 'Mot de passe (8 caractères minimum). Laissez vide pour en générer un.',
  'createOne': 'Créer le compte de connexion',
  'createdOne': 'Compte créé : numéro {login} — mot de passe {password}',
- 'createdOneHint': 'Copiez le mot de passe maintenant ; il ne s’affichera plus.'}
+ 'createdOneHint': 'Copiez le mot de passe maintenant ; il ne s’affichera plus.',
+ 'sharedLabel': 'Un même mot de passe pour tous les élèves (facultatif, 8 caractères minimum). Laissez vide pour un mot de passe différent par élève.',
+ 'sharedWarn': 'Plus simple, mais quiconque connaît le numéro d’un camarade et le mot de passe peut se connecter à sa place.'}

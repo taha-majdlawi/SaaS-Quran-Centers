@@ -19,6 +19,7 @@ export function BulkStudentLogins({
   dir,
   only,
   autoStart,
+  password,
 }: {
   orgId: string;
   total: number;
@@ -28,11 +29,14 @@ export function BulkStudentLogins({
   /** just these students (an import's new ones) */
   only?: string[];
   autoStart?: boolean;
+  /** the import's shared password; on the logins page the admin types it here */
+  password?: string;
 }) {
   const [running, setRunning] = useState(false);
   const [created, setCreated] = useState<CreatedLogin[]>([]);
   const [failed, setFailed] = useState<{ id: string; name: string; error: string }[]>([]);
   const [error, setError] = useState('');
+  const [shared, setShared] = useState('');
 
   const run = async () => {
     setRunning(true);
@@ -41,7 +45,7 @@ export function BulkStudentLogins({
     let all: CreatedLogin[] = [...created];
     let bad = [...failed];
     for (let round = 0; round < 100; round++) {
-      const r = await createLoginsBatch(orgId, skip, only);
+      const r = await createLoginsBatch(orgId, skip, only, (password ?? shared).trim() || undefined);
       if ('error' in r) {
         setError(r.error);
         break;
@@ -93,11 +97,25 @@ export function BulkStudentLogins({
   const remaining = Math.max(total - created.length - failed.length, 0);
   return (
     <div className="flex flex-col gap-4">
+      {remaining > 0 && !autoStart && !running && (
+        <label className="max-w-md text-sm text-gray-700">
+          {T.sharedLabel}
+          <input
+            value={shared}
+            onChange={(e) => setShared(e.target.value)}
+            minLength={8}
+            autoComplete="new-password"
+            dir="ltr"
+            className="mt-1 w-full rounded border px-3 py-2"
+          />
+          <span className="mt-1 block text-xs text-amber-700">{T.sharedWarn}</span>
+        </label>
+      )}
       {remaining > 0 && (
         <button
           type="button"
           onClick={run}
-          disabled={running}
+          disabled={running || (shared.trim().length > 0 && shared.trim().length < 8)}
           className="self-start rounded bg-brand px-5 py-2 text-sm font-semibold text-white disabled:opacity-60"
         >
           {running ? fmt(T.creating, { done: created.length + failed.length, total }) : fmt(T.createAll, { n: remaining })}

@@ -39,4 +39,5 @@ T = {'intro': 'La première ligne contient les titres des colonnes : name (oblig
  'noteCode': 'généré s’il est vide',
  'notes': 'Jusqu’à 500 élèves à la fois. Les comptes de connexion se créent avec l’import si vous le choisissez, ou plus tard depuis Élèves → Comptes de connexion.',
  'template': 'Télécharger un modèle',
- 'withLogins': 'Créer tout de suite un compte de connexion par élève ; les mots de passe s’affichent après l’import, à imprimer ou télécharger.'}
+ 'withLogins': 'Créer tout de suite un compte de connexion par élève ; les mots de passe s’affichent après l’import, à imprimer ou télécharger.',
+ 'ePassword': 'Le mot de passe commun doit faire au moins 8 caractères. Aucun élève importé.'}

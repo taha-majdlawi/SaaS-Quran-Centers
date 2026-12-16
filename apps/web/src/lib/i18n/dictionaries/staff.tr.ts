@@ -1511,6 +1511,8 @@ export const staffTr: typeof staffAr = {
     createOne: 'Giriş hesabını oluştur',
     createdOne: 'Hesap oluşturuldu: giriş numarası {login} — şifre {password}',
     createdOneHint: 'Şifreyi şimdi kopyalayın; tekrar gösterilmez.',
+    sharedLabel: 'Tüm öğrenciler için tek şifre (isteğe bağlı, en az 8 karakter). Her birine ayrı şifre için boş bırakın.',
+    sharedWarn: 'Öğrenciler için kolay, ancak bir arkadaşının numarasını ve şifreyi bilen onun hesabıyla girebilir.',
   },
   /** Students list and form. */
   students: {
@@ -1628,6 +1630,7 @@ export const staffTr: typeof staffAr = {
     notes: 'Bir seferde en fazla 500 öğrenci. Giriş hesapları isterseniz içe aktarmayla, ya da sonra Öğrenciler → Giriş hesapları sayfasından oluşturulur.',
     template: 'Örnek dosyayı indir',
     withLogins: 'Her öğrenci için hemen giriş hesabı oluştur; şifreler içe aktarmadan sonra yazdırmak veya indirmek için gösterilir.',
+    ePassword: 'Ortak şifre en az 8 karakter olmalı. Hiçbir öğrenci içe aktarılmadı.',
   },
   /** Teachers and their accounts. */
   teachers: {
