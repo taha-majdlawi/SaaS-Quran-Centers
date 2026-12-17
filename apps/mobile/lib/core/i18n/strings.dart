@@ -235,7 +235,7 @@ class SAttn {
 
 /// Sign in, join, onboarding and the center picker.
 class SAuth {
-  const SAuth({required this.thisCenter, required this.noCenter, required this.badLogin, required this.notMember, required this.serverDown, required this.codeFirst, required this.openFailed, required this.signInTitle, required this.step1, required this.centerCode, required this.enterCode, required this.noCenterShort, required this.codeHint, required this.step2, required this.loginId, required this.enterId, required this.password, required this.enterPassword, required this.forgot, required this.signInTo, required this.signIn, required this.whoHint, required this.confirmEmail, required this.emailHasAccount, required this.joinFailed, required this.joinTitle, required this.invalidInvite, required this.invalidBody, required this.inviteFrom, required this.asRole, required this.signedInAs, required this.confirmJoin, required this.wrongAccount, required this.signOutContinue, required this.inviteEmail, required this.yourPassword, required this.createPassword, required this.signInJoin, required this.createJoin, required this.noAccount, required this.haveAccount, required this.ob1, required this.ob1Body, required this.ob2, required this.ob2Body, required this.ob3, required this.ob3Body, required this.openSignup, required this.skip, required this.signInBtn, required this.next, required this.registerCenter, required this.pickCenter, required this.noCenters, required this.numberReset, required this.google, required this.googleHint, required this.googleNotStaff, required this.googleFailed, required this.noCentersHint, required this.confirmPassword, required this.passwordsDiffer, required this.nameRequired});
+  const SAuth({required this.thisCenter, required this.noCenter, required this.badLogin, required this.notMember, required this.serverDown, required this.codeFirst, required this.openFailed, required this.signInTitle, required this.step1, required this.centerCode, required this.enterCode, required this.noCenterShort, required this.codeHint, required this.step2, required this.loginId, required this.enterId, required this.password, required this.enterPassword, required this.forgot, required this.signInTo, required this.signIn, required this.whoHint, required this.confirmEmail, required this.emailHasAccount, required this.joinFailed, required this.joinTitle, required this.invalidInvite, required this.invalidBody, required this.inviteFrom, required this.asRole, required this.signedInAs, required this.confirmJoin, required this.wrongAccount, required this.signOutContinue, required this.inviteEmail, required this.yourPassword, required this.createPassword, required this.signInJoin, required this.createJoin, required this.noAccount, required this.haveAccount, required this.ob1, required this.ob1Body, required this.ob2, required this.ob2Body, required this.ob3, required this.ob3Body, required this.openSignup, required this.skip, required this.signInBtn, required this.next, required this.registerCenter, required this.pickCenter, required this.noCenters, required this.numberReset, required this.google, required this.googleHint, required this.googleNotStaff, required this.googleFailed, required this.apple, required this.appleNotStaff, required this.appleFailed, required this.noCentersHint, required this.confirmPassword, required this.passwordsDiffer, required this.nameRequired});
   final String thisCenter;
   final String noCenter;
   final String badLogin;
@@ -295,6 +295,9 @@ class SAuth {
   final String googleHint;
   final String googleNotStaff;
   final String googleFailed;
+  final String apple;
+  final String appleNotStaff;
+  final String appleFailed;
   final String noCentersHint;
   final String confirmPassword;
   final String passwordsDiffer;
@@ -2219,6 +2222,9 @@ class S {
       googleHint: 'للمعلمين والإدارة',
       googleNotStaff: 'حساب Google هذا ({email}) غير مسجّل كمعلم أو مدير في أي مركز. اطلب من مدير المركز إضافة بريدك، أو ادخل برقمك وكلمة السر.',
       googleFailed: 'تعذّر الدخول بحساب Google، حاول مرة أخرى.',
+      apple: 'الدخول بحساب Apple',
+      appleNotStaff: 'حساب Apple هذا ({email}) غير مسجّل كمعلم أو مدير في أي مركز. اختر «مشاركة بريدي» ليصل بريدك المسجّل في المركز، أو ادخل برقمك وكلمة السر.',
+      appleFailed: 'تعذّر الدخول بحساب Apple، حاول مرة أخرى.',
       noCentersHint: 'اطلب من مدير المركز دعوتك، أو سجّل الدخول بحساب آخر',
       confirmPassword: 'تأكيد كلمة السر',
       passwordsDiffer: 'كلمتا السر غير متطابقتين',
@@ -3987,6 +3993,9 @@ class S {
       googleHint: 'For teachers and staff',
       googleNotStaff: 'This Google account ({email}) is not a teacher or admin of any center. Ask the center admin to add your email, or sign in with your number and password.',
       googleFailed: 'Could not sign in with Google. Try again.',
+      apple: 'Sign in with Apple',
+      appleNotStaff: 'This Apple account ({email}) is not a teacher or admin of any center. Choose “Share My Email” so the email the center has reaches us, or sign in with your number and password.',
+      appleFailed: 'Could not sign in with Apple. Try again.',
       noCentersHint: 'Ask the center admin to invite you, or sign in with another account',
       confirmPassword: 'Confirm password',
       passwordsDiffer: 'The passwords don’t match',
@@ -5755,6 +5764,9 @@ class S {
       googleHint: 'Öğretmenler ve yöneticiler için',
       googleNotStaff: 'Bu Google hesabı ({email}) hiçbir merkezde öğretmen veya yönetici değil. Merkez yöneticisinden e-postanızı eklemesini isteyin veya numaranız ve şifrenizle giriş yapın.',
       googleFailed: 'Google ile giriş yapılamadı. Tekrar deneyin.',
+      apple: 'Apple ile giriş yap',
+      appleNotStaff: 'Bu Apple hesabı ({email}) hiçbir merkezde öğretmen veya yönetici değil. Merkezdeki e-postanızın bize ulaşması için “E-postamı Paylaş”ı seçin veya numaranız ve şifrenizle giriş yapın.',
+      appleFailed: 'Apple ile giriş yapılamadı. Tekrar deneyin.',
       noCentersHint: 'Merkez yöneticisinden sizi davet etmesini isteyin veya başka bir hesapla giriş yapın',
       confirmPassword: 'Şifreyi onayla',
       passwordsDiffer: 'Şifreler eşleşmiyor',
@@ -7523,6 +7535,9 @@ class S {
       googleHint: 'Pour les enseignants et l’équipe',
       googleNotStaff: 'Ce compte Google ({email}) n’est enseignant ni administrateur d’aucun centre. Demandez à l’administrateur d’ajouter votre e-mail, ou connectez-vous avec votre numéro et votre mot de passe.',
       googleFailed: 'Connexion avec Google impossible. Réessayez.',
+      apple: 'Se connecter avec Apple',
+      appleNotStaff: 'Ce compte Apple ({email}) n’est enseignant ni administrateur d’aucun centre. Choisissez « Partager mon e-mail » pour que l’e-mail connu du centre nous parvienne, ou connectez-vous avec votre numéro et votre mot de passe.',
+      appleFailed: 'Connexion avec Apple impossible. Réessayez.',
       noCentersHint: 'Demandez à l’administrateur du centre de vous inviter, ou connectez-vous avec un autre compte',
       confirmPassword: 'Confirmer le mot de passe',
       passwordsDiffer: 'Les mots de passe ne correspondent pas',

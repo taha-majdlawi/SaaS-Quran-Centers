@@ -17,16 +17,18 @@ definitions:
         cd apps/mobile
         flutter pub get
     - &firebase
-      # Push is optional: with the "firebase_ios" group the app gets the Firebase values and the
-      # push entitlement; without it the app builds and runs with in-app notifications only.
-      name: Push notifications (optional)
+      # Runner.entitlements always goes in (Sign in with Apple). Push is optional: with the
+      # "firebase_ios" group the app gets the Firebase values and keeps the push entitlement;
+      # without it the push key is dropped and the app runs with in-app notifications only.
+      name: Entitlements and push notifications (optional)
       script: |
         cd apps/mobile
+        echo 'CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements' >> ios/Flutter/Release.xcconfig
         if [ -n "$FIREBASE_IOS_API_KEY" ] && [ -n "$FIREBASE_IOS_APP_ID" ]; then
-          echo 'CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements' >> ios/Flutter/Release.xcconfig
           echo "--dart-define=FIREBASE_IOS_API_KEY=$FIREBASE_IOS_API_KEY --dart-define=FIREBASE_IOS_APP_ID=$FIREBASE_IOS_APP_ID --dart-define=FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_MESSAGING_SENDER_ID --dart-define=FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID" > /tmp/push_defines
           echo "push: on"
         else
+          /usr/libexec/PlistBuddy -c "Delete :aps-environment" ios/Runner/Runner.entitlements
           : > /tmp/push_defines
           echo "push: off (no firebase_ios group)"
         fi

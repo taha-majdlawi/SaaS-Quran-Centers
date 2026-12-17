@@ -40,13 +40,13 @@ export async function finishGoogleSignIn(supabase: SupabaseClient, user: User, s
   return { error: fmt(t.login.errorGoogleNotStaff, { email: user.email ?? '' }) };
 }
 
-/** A stranger's account Google just made (no center anywhere, Google its only sign-in): gone again. */
+/** A stranger's account Google (or Apple, from the iPhone app) just made - no center anywhere, those its only sign-ins: gone again. */
 export async function removeIfStranger(user: User): Promise<void> {
   const admin = createAdminClient();
   const { count } = await admin.from('organization_members').select('id', { count: 'exact', head: true }).eq('user_id', user.id);
   const fresh = Date.now() - new Date(user.created_at).getTime() < 10 * 60 * 1000;
-  const googleOnly = (user.identities ?? []).every((i) => i.provider === 'google');
-  if (!count && fresh && googleOnly) await admin.auth.admin.deleteUser(user.id);
+  const socialOnly = (user.identities ?? []).every((i) => i.provider === 'google' || i.provider === 'apple');
+  if (!count && fresh && socialOnly) await admin.auth.admin.deleteUser(user.id);
 }
 
 /** After Google, for a new center: its name and link waited in a cookie (lib/auth/google.ts). */

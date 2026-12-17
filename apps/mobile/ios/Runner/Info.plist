@@ -90,5 +90,17 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>CFBundleURLTypes</key>
+		<array>
+			<dict>
+				<!-- Google sign-in returns here: the reversed "Bustan iOS" client id (lib/features/auth/social_auth.dart) -->
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>com.googleusercontent.apps.1066589394283-qk1ia1guduca5jcps78ct04e3196qaue</string>
+				</array>
+			</dict>
+		</array>
+		<key>GIDClientID</key>
+		<string>1066589394283-qk1ia1guduca5jcps78ct04e3196qaue.apps.googleusercontent.com</string>
 	</dict>
 </plist>

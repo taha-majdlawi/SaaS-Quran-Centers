@@ -8,7 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/org_avatar.dart';
 import '../../core/widgets/ui.dart';
 import 'auth_hero.dart';
-import 'google_auth.dart';
+import 'social_auth.dart';
 import 'login_repository.dart';
 import '../../core/i18n/i18n.dart';
 
@@ -33,7 +33,10 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _showPassword = false;
   bool _submitting = false;
   bool _google = false;
+  bool _apple = false;
   String? _error;
+
+  bool get _busy => _google || _apple || _submitting;
 
   @override
   void initState() {
@@ -128,19 +131,26 @@ class _LoginScreenState extends State<LoginScreen> {
 
   // Password reset needs a real inbox and an email link - both are a web
   // job, same as center registration (see onboarding_screen.dart).
-  // teachers and admins: Google's own account picker, then the same "staff somewhere" rule as the website
-  Future<void> _signInWithGoogle() async {
+  // teachers and admins: Google's own account picker (or Apple's sheet on the iPhone), then the
+  // same "staff somewhere" rule as the website
+  Future<void> _signInWithGoogle() => _socialSignIn(() => GoogleAuth.signIn(AppSupabase.client), apple: false);
+
+  Future<void> _signInWithApple() => _socialSignIn(() => AppleAuth.signIn(AppSupabase.client), apple: true);
+
+  Future<void> _socialSignIn(Future<SocialOutcome> Function() signIn, {required bool apple}) async {
     setState(() {
-      _google = true;
+      apple ? _apple = true : _google = true;
       _error = null;
     });
-    final outcome = await GoogleAuth.signIn(AppSupabase.client);
+    final outcome = await signIn();
     if (!mounted) return;
+    final t = tr(context).auth;
     setState(() {
       _google = false;
+      _apple = false;
       _error = switch (outcome) {
-        GoogleNotStaff(:final email) => fmt(tr(context).auth.googleNotStaff, {'email': email}),
-        GoogleFailed() => tr(context).auth.googleFailed,
+        SocialNotStaff(:final email) => fmt(apple ? t.appleNotStaff : t.googleNotStaff, {'email': email}),
+        SocialFailed() => apple ? t.appleFailed : t.googleFailed,
         _ => null,
       };
     });
@@ -342,7 +352,7 @@ class _LoginScreenState extends State<LoginScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
-          onPressed: _submitting ? null : _submit,
+          onPressed: _busy ? null : _submit,
           child: _submitting
               ? const SproutLoader(size: 30, color: Colors.white)
               : Text(_center != null ? fmt(t.signInTo, {'name': _center!.name}) : t.signIn,
@@ -359,13 +369,27 @@ class _LoginScreenState extends State<LoginScreen> {
             const Expanded(child: Divider(color: kHairline)),
           ]),
           const SizedBox(height: 10),
+          if (appleSignInAvailable) ...[
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.black,
+                minimumSize: const Size.fromHeight(50),
+                side: BorderSide.none,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: _busy ? null : _signInWithApple,
+              icon: _apple ? const SproutLoader(size: 22, color: Colors.white) : const Icon(Icons.apple, color: Colors.white, size: 24),
+              label: Text(t.apple, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+            ),
+            const SizedBox(height: 10),
+          ],
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(50),
               side: const BorderSide(color: kHairline),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
-            onPressed: _google || _submitting ? null : _signInWithGoogle,
+            onPressed: _busy ? null : _signInWithGoogle,
             icon: _google
                 ? const SproutLoader(size: 22)
                 : const Text('G', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFF4285F4))),

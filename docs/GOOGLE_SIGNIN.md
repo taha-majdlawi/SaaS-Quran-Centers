@@ -52,11 +52,11 @@
 - بريد الدعم بشاشة Google لازم يكون حساب Google أو مجموعة Google انت بتديرها. عشان يصير `support@bustan-alquran.com`: اعمل حساب Google بنفس البريد (من «استخدام عنوان بريدك الإلكتروني الحالي»)، وأضفه للمشروع بـIAM كـOwner، فبيظهر بقائمة «User support email».
 - إذا المعلم بريده مش Gmail (مثلًا Outlook)، بيضل يدخل بالبريد وكلمة السر.
 
-## بالتطبيق (أندرويد)
+## بالتطبيق (أندرويد وآيفون)
 - **زر «الدخول بحساب Google» بشاشة الدخول:** بيفتح قائمة حسابات Google على الجوال نفسه (بدون متصفح).
   - الـtoken مع nonce بيروح لـSupabase (`signInWithIdToken`).
   - بعدها التطبيق بيسأل الموقع (`/api/auth/google-check`) إذا الحساب معلم أو مدير بأي مركز. إذا لا، بيطلع منه، والحساب الغريب بينحذف.
-- **الكود:** `apps/mobile/lib/features/auth/google_auth.dart`، والتطبيق بيستعمل الـClient ID تبع الويب كـ`serverClientId`.
+- **الكود:** `apps/mobile/lib/features/auth/social_auth.dart`، والتطبيق بيستعمل الـClient ID تبع الويب كـ`serverClientId`.
 - **الإعداد بـGoogle Cloud:** لازم تعمل Client من نوع **Android** لكل مفتاح توقيع.
   1. روح على **Clients ← Create client ← Android**.
   2. Package name: `com.bustanalquran.bustan_alquran_app`
@@ -75,4 +75,16 @@
   - **مفتاح الرفع** (`44:C2:81:7E:…:46:3B`) ما إله Client. يعني APK إصدار مبني على اللابتوب ومنزّل مباشرة على الجوال ما رح يقدر يدخل بجوجل. النسخ اللي من Google Play ما بتتأثر.
   - **التحديثات العادية ما بتغيّر البصمة.** جوجل بتوقّع كل نسخة بنفس المفتاح. بتتغيّر بس إذا طلبت «ترقية مفتاح توقيع التطبيق» من Play Console، ووقتها لازم Client جديد بالبصمة الجديدة.
   - **العَرَض لما البصمة غلط:** بتختار الإيميل وما بيصير إشي. ما بتطلع رسالة، لأنه جوجل بترجع الرفض كأنه إلغاء.
-- **الآيفون:** لسا مش مفعّل (بدها Client من نوع iOS، ورابط بـInfo.plist)، فالزر ما بيظهر هناك.
+
+## الآيفون: Google وApple
+- **Google:** Client من نوع **iOS** اسمه «Bustan iOS» (Bundle ID `com.bustanalquran.bustanAlquranApp`):
+  - الـClient ID: `1066589394283-qk1ia1guduca5jcps78ct04e3196qaue.apps.googleusercontent.com`. بالكود هو `kGoogleIosClientId`.
+  - `ios/Runner/Info.plist` فيه `GIDClientID`، وفيه الـURL scheme المقلوب `com.googleusercontent.apps.1066589394283-qk1ia1guduca5jcps78ct04e3196qaue`.
+  - بـSupabase (Google provider ← Client IDs): Client الويب وبعده Client الآيفون، بينهم فاصلة.
+  - ما في بصمة هون. التحديثات ما بتحتاج إشي جديد.
+- **Apple («الدخول بحساب Apple»):** على الآيفون بس. Apple بتطلبه بأي تطبيق فيه دخول بجوجل (قاعدة المراجعة 4.8).
+  - **Apple Developer ← Identifiers ← التطبيق:** خاصية **Sign in with Apple** مفعّلة.
+  - **`ios/Runner/Runner.entitlements`:** فيه `com.apple.developer.applesignin`. `codemagic.yaml` بيربط هالملف بنسخة المتجر دايمًا.
+  - **Supabase (Apple provider):** مفعّل، وClient IDs = الـBundle ID. الـSecret Key فاضي، لأنه الدخول من التطبيق نفسه (native) ما بيحتاجه. بيلزم بس لو بدنا Apple على الموقع.
+  - **نفس قاعدة Google:** الحساب لازم يكون معلم أو مدير بمركز (`/api/auth/google-check`). الحساب الغريب الجديد بينحذف (`removeIfStranger` بتشمل Apple).
+  - **«إخفاء بريدي» (Hide My Email):** Apple بتعطي بريد وهمي `…@privaterelay.appleid.com`، وهاد ما بيطابق بريد المعلم. لازم المعلم يختار «مشاركة بريدي». Apple بتسأل مرة وحدة بس. إذا اختار الإخفاء وبده يغيّر: إعدادات الآيفون ← اسمه ← Sign in with Apple ← بستان القرآن ← إيقاف الاستخدام، وبعدها يدخل من جديد.
