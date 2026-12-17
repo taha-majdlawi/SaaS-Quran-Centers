@@ -69,7 +69,7 @@
 
   | الـClient | البصمة (SHA-1) | لأي نسخة |
   |---|---|---|
-  | Bustan Android (Google Play) | `BE:B2:A2:73:46:AC:8F:15:41:B8:90:19:F8:F0:CC:64:54:4B:47:36` | النسخة اللي بتنزل من Google Play (مفتاح Google، **App signing key**) |
+  | Bustan Android (Google Play) | `F2:63:29:F2:BC:EE:D9:82:FF:56:A2:16:0F:B7:CB:FF:B7:D3:04:BA` | النسخة اللي بتنزل من Google Play (مفتاح Google، **App signing key**). مأخوذة من التطبيق المثبّت نفسه: `apksigner verify --print-certs` على الـAPK اللي بتسحبه بـ`adb pull` |
   | Bustan Android | `74:A2:AC:A7:35:79:4C:71:A5:92:90:75:2B:29:D6:93:59:94:C7:36` | نسخ التجربة (debug) على اللابتوب |
 
   - **مفتاح الرفع** (`44:C2:81:7E:…:46:3B`) ما إله Client. يعني APK إصدار مبني على اللابتوب ومنزّل مباشرة على الجوال ما رح يقدر يدخل بجوجل. النسخ اللي من Google Play ما بتتأثر.
