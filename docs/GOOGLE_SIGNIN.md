@@ -65,4 +65,14 @@
      - للتجربة (debug): `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android`
      - إذا التطبيق على Google Play مع «App signing»: كمان الـSHA-1 من **Play Console ← App integrity**.
   4. ما في شي تحطه بالتطبيق أو بـSupabase من هالـClient. Google بيتعرّف على التطبيق من اسمه وبصمته.
+- **الـClients الموجودة (حساب Google Cloud تبع مشروع `bustan-alquran`):**
+
+  | الـClient | البصمة (SHA-1) | لأي نسخة |
+  |---|---|---|
+  | Bustan Android (Google Play) | `BE:B2:A2:73:46:AC:8F:15:41:B8:90:19:F8:F0:CC:64:54:4B:47:36` | النسخة اللي بتنزل من Google Play (مفتاح Google، **App signing key**) |
+  | Bustan Android | `74:A2:AC:A7:35:79:4C:71:A5:92:90:75:2B:29:D6:93:59:94:C7:36` | نسخ التجربة (debug) على اللابتوب |
+
+  - **مفتاح الرفع** (`44:C2:81:7E:…:46:3B`) ما إله Client. يعني APK إصدار مبني على اللابتوب ومنزّل مباشرة على الجوال ما رح يقدر يدخل بجوجل. النسخ اللي من Google Play ما بتتأثر.
+  - **التحديثات العادية ما بتغيّر البصمة.** جوجل بتوقّع كل نسخة بنفس المفتاح. بتتغيّر بس إذا طلبت «ترقية مفتاح توقيع التطبيق» من Play Console، ووقتها لازم Client جديد بالبصمة الجديدة.
+  - **العَرَض لما البصمة غلط:** بتختار الإيميل وما بيصير إشي. ما بتطلع رسالة، لأنه جوجل بترجع الرفض كأنه إلغاء.
 - **الآيفون:** لسا مش مفعّل (بدها Client من نوع iOS، ورابط بـInfo.plist)، فالزر ما بيظهر هناك.
