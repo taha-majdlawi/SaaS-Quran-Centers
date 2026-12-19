@@ -3,7 +3,7 @@
 import { redirect } from '@/lib/platform/redirect';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { AccountError, provisionTeacher } from '@/lib/accounts/provision';
+import { AccountError, isPlatformOwner, provisionTeacher } from '@/lib/accounts/provision';
 import { staffStrings } from '@/lib/i18n/server';
 import { nationalIdField } from '@/lib/auth/national-id';
 
@@ -32,7 +32,7 @@ export async function createTeacherDirectly(formData: FormData) {
   if (!user) return redirect('/login' as never);
 
   try {
-    await provisionTeacher(createAdminClient(), user.id, { orgId, fullName, identifier, password, phone, whatsapp, nationalId });
+    await provisionTeacher(createAdminClient(), user.id, { orgId, fullName, identifier, password, phone, whatsapp, nationalId }, { owner: await isPlatformOwner(supabase) });
   } catch (e) {
     const message = e instanceof AccountError ? e.message : (await staffStrings()).students.createFailed;
     return redirect(`/members/new-teacher?error=${encodeURIComponent(message)}` as never);

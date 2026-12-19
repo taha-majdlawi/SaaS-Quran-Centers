@@ -28,6 +28,18 @@ async function membershipOf(admin: SupabaseClient, userId: string, orgId: string
 /** The caller's membership; the platform owner, browsing a center they are not a member of (support
  *  mode), counts as its admin - `owner` only after the caller checked is_platform_owner() with the
  *  user's own session (that check includes the second factor, 0094). */
+/** Options only a server action may set, after checking the caller's own session - never read from a
+ *  request body (the mobile API passes none). `owner`: is_platform_owner() returned true (support mode). */
+export interface CallerOpts {
+  owner?: boolean;
+}
+
+/** Asks the database, with the user's OWN session, whether they are the platform owner (2FA included, 0094). */
+export async function isPlatformOwner(userClient: Pick<SupabaseClient, 'rpc'>): Promise<boolean> {
+  const { data } = await userClient.rpc('is_platform_owner');
+  return data === true;
+}
+
 async function callerOrOwner(admin: SupabaseClient, userId: string, orgId: string, owner?: boolean): Promise<CallerMembership | null> {
   return (await membershipOf(admin, userId, orgId)) ?? (owner ? { role: 'admin', permissions: null } : null);
 }
@@ -99,9 +111,9 @@ export interface ProvisionStudentInput {
  * their own circle, and only while the center allows teachers to manage
  * students (organization_settings.flag_teacher_manage_students).
  */
-export async function provisionStudent(admin: SupabaseClient, callerId: string, input: ProvisionStudentInput) {
+export async function provisionStudent(admin: SupabaseClient, callerId: string, input: ProvisionStudentInput, opts: CallerOpts = {}) {
   const A = (await staffStrings()).accounts;
-  const caller = await membershipOf(admin, callerId, input.orgId);
+  const caller = await callerOrOwner(admin, callerId, input.orgId, opts.owner);
   if (!caller) throw new AccountError(A.notAllowed);
 
   const fullName = input.fullName?.trim();
@@ -185,9 +197,9 @@ export interface ProvisionTeacherInput {
   nationalId?: string | null;
 }
 
-export async function provisionTeacher(admin: SupabaseClient, callerId: string, input: ProvisionTeacherInput) {
+export async function provisionTeacher(admin: SupabaseClient, callerId: string, input: ProvisionTeacherInput, opts: CallerOpts = {}) {
   const A = (await staffStrings()).accounts;
-  const caller = await membershipOf(admin, callerId, input.orgId);
+  const caller = await callerOrOwner(admin, callerId, input.orgId, opts.owner);
   if (caller?.role !== 'admin') throw new AccountError(A.notAllowed);
 
   const fullName = input.fullName?.trim();
@@ -245,9 +257,9 @@ export interface ProvisionGuardianInput {
  * guardian_member_id). Admin only. RLS then limits the guardian to the
  * children linked to them.
  */
-export async function provisionGuardian(admin: SupabaseClient, callerId: string, input: ProvisionGuardianInput) {
+export async function provisionGuardian(admin: SupabaseClient, callerId: string, input: ProvisionGuardianInput, opts: CallerOpts = {}) {
   const A = (await staffStrings()).accounts;
-  const caller = await membershipOf(admin, callerId, input.orgId);
+  const caller = await callerOrOwner(admin, callerId, input.orgId, opts.owner);
   if (caller?.role !== 'admin') throw new AccountError(A.notAllowed);
 
   const fullName = input.fullName?.trim();
@@ -309,9 +321,10 @@ export async function linkGuardian(
   admin: SupabaseClient,
   callerId: string,
   input: { orgId: string; studentId: string; guardianMemberId: string | null },
+  opts: CallerOpts = {},
 ) {
   const A = (await staffStrings()).accounts;
-  const caller = await membershipOf(admin, callerId, input.orgId);
+  const caller = await callerOrOwner(admin, callerId, input.orgId, opts.owner);
   if (caller?.role !== 'admin') throw new AccountError(A.notAllowed);
 
   if (input.guardianMemberId) {
@@ -338,9 +351,10 @@ export async function resetMemberPassword(
   admin: SupabaseClient,
   callerId: string,
   input: { orgId: string; memberId: string; password: string },
+  opts: CallerOpts = {},
 ) {
   const A = (await staffStrings()).accounts;
-  const caller = await membershipOf(admin, callerId, input.orgId);
+  const caller = await callerOrOwner(admin, callerId, input.orgId, opts.owner);
   if (caller?.role !== 'admin') throw new AccountError(A.notAllowed);
   const password = requirePassword(input.password, A);
 
