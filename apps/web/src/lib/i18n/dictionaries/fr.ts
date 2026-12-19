@@ -33,6 +33,7 @@ export const fr: Dictionary = {
     privacy: 'Confidentialité',
     support: 'Assistance',
     deleteAccount: 'Supprimer le compte',
+    tooManyRequests: 'Trop de demandes en peu de temps. Patientez une minute puis réessayez',
   },
 
   marketing: {

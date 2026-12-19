@@ -27,11 +27,27 @@ export default async function DashboardPage({ params, searchParams }: { params: 
   const { org: slug } = await params;
   const { ok, error } = await searchParams;
   const org = await getOrgContext(slug);
-  const { t: T } = await getI18n();
-  const S = T.staff;
   const supabase = await createClient();
+  const isAdmin = org.myRole === 'admin';
+  const none = Promise.resolve({ data: null });
 
-  const [{ count: studentCount }, { count: teacherCount }, { count: circleCount }] = await Promise.all([
+  // Every lookup on this page is independent: one round of parallel requests instead of the
+  // five back-to-back rounds it used to make (each round held the Worker open a little longer).
+  const [
+    { t: T },
+    { count: studentCount },
+    { count: teacherCount },
+    { count: circleCount },
+    { data: todayData },
+    { data: attentionData },
+    { data: pendingData },
+    { data: recWaiting },
+    { data: riskData },
+    { data: perfData },
+    { data: trendData },
+    { data: checkData },
+  ] = await Promise.all([
+    getI18n(),
     supabase
       .from('students_profile')
       .select('*', { count: 'exact', head: true })
@@ -45,18 +61,24 @@ export default async function DashboardPage({ params, searchParams }: { params: 
       .eq('role', 'teacher')
       .eq('status', 'active'),
     supabase.from('circles').select('*', { count: 'exact', head: true }).eq('organization_id', org.id),
+    supabase.rpc('get_teacher_today', { p_org: org.id }),
+    // Admin only: what needs a decision or a call today
+    isAdmin ? supabase.rpc('admin_attention', { p_org: org.id }) : none,
+    isAdmin ? supabase.rpc('admin_pending_reviews', { p_org: org.id }) : none,
+    // recorded recitations waiting for this teacher (or any, for an admin)
+    supabase.rpc('recitation_inbox_count', { p_org: org.id }),
+    isAdmin ? supabase.rpc('admin_dropout_risk', { p_org: org.id, p_limit: 8 }) : none,
+    isAdmin ? supabase.rpc('admin_teacher_performance', { p_org: org.id, p_days: 7 }) : none,
+    isAdmin ? supabase.rpc('admin_daily_trend', { p_org: org.id, p_days: 14 }) : none,
+    org.myRole === 'teacher' ? supabase.rpc('teacher_today_attendance', { p_org: org.id }) : none,
   ]);
+  const S = T.staff;
 
-  const { data: todayData } = await supabase.rpc('get_teacher_today', { p_org: org.id });
   const today = todayData as {
     is_working_day: boolean;
     circles: { id: string; name: string; students: number; recited: number; present: number; absent: number }[];
   } | null;
-
-  // Admin only: what needs a decision or a call today (one RPC)
-  const { data: attentionData } = org.myRole === 'admin' ? await supabase.rpc('admin_attention', { p_org: org.id }) : { data: null };
   const att = attentionData as Attention | null;
-  const { data: pendingData } = org.myRole === 'admin' ? await supabase.rpc('admin_pending_reviews', { p_org: org.id }) : { data: null };
   const pendingReviews = (pendingData ?? { gatherings: 0, external: 0 }) as { gatherings: number; external: number };
   const waiting = att
     ? [
@@ -66,17 +88,7 @@ export default async function DashboardPage({ params, searchParams }: { params: 
         { label: S.dash.externalWaiting, value: pendingReviews.external, href: '/external-recitations' },
       ].filter((w) => w.value > 0)
     : [];
-
-  const isAdmin = org.myRole === 'admin';
-  // recorded recitations waiting for this teacher (or any, for an admin)
-  const { data: recWaiting } = await supabase.rpc('recitation_inbox_count', { p_org: org.id });
   const recitationsWaiting = (recWaiting as number | null) ?? 0;
-  const [{ data: riskData }, { data: perfData }, { data: trendData }, { data: checkData }] = await Promise.all([
-    isAdmin ? supabase.rpc('admin_dropout_risk', { p_org: org.id, p_limit: 8 }) : Promise.resolve({ data: null }),
-    isAdmin ? supabase.rpc('admin_teacher_performance', { p_org: org.id, p_days: 7 }) : Promise.resolve({ data: null }),
-    isAdmin ? supabase.rpc('admin_daily_trend', { p_org: org.id, p_days: 14 }) : Promise.resolve({ data: null }),
-    org.myRole === 'teacher' ? supabase.rpc('teacher_today_attendance', { p_org: org.id }) : Promise.resolve({ data: null }),
-  ]);
   const risk = (riskData ?? []) as Risk[];
   const perf = (perfData ?? []) as Perf[];
   const trend = (trendData ?? []) as Trend[];

@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getI18n } from '@/lib/i18n/server';
 import { confirmUrl, isExistingAccount, productUrl, validSlug, type PendingSignup } from '@/lib/auth/signup';
+import { tooManyAuthRequests } from '@/lib/auth/throttle';
+import { EMAIL_WEIGHT } from '@/lib/rate-limit';
 
 /** A mobile number as people type it: optional +, digits, spaces, dashes, brackets (same rule as _clean_phone, 0082). */
 const PHONE = /^\+?[0-9][0-9 ()-]{6,24}$/;
@@ -17,6 +19,9 @@ export async function signUpAndCreateOrganization(formData: FormData) {
   const fullName = ((formData.get('fullName') as string) ?? '').trim().replace(/\s+/g, ' ').slice(0, 120);
   const phone = ((formData.get('phone') as string) ?? '').trim().slice(0, 30);
   const { t } = await getI18n();
+
+  // a new center sends a confirmation email: a few a minute per visitor at most
+  if (await tooManyAuthRequests(EMAIL_WEIGHT)) redirect(`/signup?error=${encodeURIComponent(t.common.tooManyRequests)}`);
 
   if (!orgName || !slug || !email || !password || !fullName || !phone) {
     redirect(`/signup?error=${encodeURIComponent(t.signup.errorRequired)}`);
