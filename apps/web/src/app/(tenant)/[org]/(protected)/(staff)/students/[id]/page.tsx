@@ -61,32 +61,43 @@ export default async function StudentProfilePage({
   const t = to || range.to;
   const supabase = await createClient();
 
-  const grades = gradeLabelMap((await supabase.from('recitation_grades').select('key, label').eq('organization_id', org.id)).data);
-  const [{ data: pData, error: pError }, { data: rData, error: rError }, { data: notesData }, { data: goalData }, { data: reviewData }] = await Promise.all([
+  // one round of parallel lookups (was five back-to-back rounds, the grade list fetched twice)
+  const pointsOn = !org.disabledModules.includes('points');
+  const [
+    { data: allGrades },
+    { data: pData, error: pError },
+    { data: rData, error: rError },
+    { data: notesData },
+    { data: goalData },
+    { data: reviewData },
+    // recorded recitations and mushaf tests (only for whoever may review this student; others get none)
+    { data: recData },
+    { data: statsData },
+    // the points breakdown (0096), and the reasons a teacher may pick to add / deduct
+    { data: bdData },
+    { data: reasonRows },
+    { data: me },
+  ] = await Promise.all([
+    supabase.from('recitation_grades').select('key, label, is_active').eq('organization_id', org.id).order('sort_order'),
     supabase.rpc('student_profile', { p_org: org.id, p_student: id }),
     supabase.rpc('student_report', { p_org: org.id, p_student: id, p_from: f, p_to: t }),
     supabase.rpc('list_student_notes', { p_org: org.id, p_student: id }),
     supabase.rpc('student_goal_progress', { p_org: org.id, p_student: id }),
     supabase.rpc('student_wird', { p_org: org.id, p_student: id }),
-  ]);
-  const goal = goalData as GoalProgress | null;
-  // recorded recitations and mushaf tests (only for whoever may review this student; others get none)
-  const [{ data: recData }, { data: statsData }] = await Promise.all([
     supabase.rpc('student_recitations', { p_org: org.id, p_student: id, p_limit: 5 }),
     supabase.rpc('recitation_mistake_stats', { p_org: org.id, p_student: id, p_days: 90 }),
-  ]);
-  const recorded = (recData ?? []) as Recitation[];
-  const recordedAudio = await recitationAudio(recorded);
-  // the points breakdown (0096), and the reasons a teacher may pick to add / deduct
-  const pointsOn = !org.disabledModules.includes('points');
-  const [{ data: bdData }, { data: reasonRows }, { data: me }] = await Promise.all([
     pointsOn ? supabase.rpc('get_student_points_breakdown', { p_org: org.id, p_student: id }) : Promise.resolve({ data: null }),
     pointsOn
       ? supabase.from('point_reasons').select('id, name, points, kind').eq('organization_id', org.id).eq('is_active', true).order('kind').order('sort_order')
       : Promise.resolve({ data: [] }),
     supabase.auth.getUser(),
   ]);
-  const { data: gradeRows } = await supabase.from('recitation_grades').select('key, label').eq('organization_id', org.id).eq('is_active', true).order('sort_order');
+  // every grade names past recitations; only the active ones are offered for a new one
+  const grades = gradeLabelMap(allGrades);
+  const gradeRows = (allGrades ?? []).filter((g) => g.is_active).map(({ key, label }) => ({ key, label }));
+  const goal = goalData as GoalProgress | null;
+  const recorded = (recData ?? []) as Recitation[];
+  const recordedAudio = await recitationAudio(recorded);
   if (pError && /غير موجود|not found/i.test(pError.message)) notFound();
   const p = pData as StudentProfile | null;
   if (!p) return <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-600">{pError?.message ?? P.notAllowed}</p>;

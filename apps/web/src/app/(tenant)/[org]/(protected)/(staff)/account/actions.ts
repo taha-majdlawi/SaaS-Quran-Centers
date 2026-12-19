@@ -6,6 +6,8 @@ import { LOGIN_DOMAIN, hasRealEmail } from '@/lib/accounts/login-id';
 import { productUrl } from '@/lib/auth/signup';
 import { getI18n } from '@/lib/i18n/server';
 import { fmt } from '@/lib/i18n/config';
+import { tooManyAuthRequests } from '@/lib/auth/throttle';
+import { EMAIL_WEIGHT } from '@/lib/rate-limit';
 
 export interface AccountState {
   ok?: string;
@@ -22,6 +24,7 @@ const code = (e: unknown) => (e as { code?: string } | null)?.code;
 export async function changeEmail(_prev: AccountState, formData: FormData): Promise<AccountState> {
   const { t } = await getI18n();
   const A = t.staff.myAccount;
+  if (await tooManyAuthRequests(EMAIL_WEIGHT)) return { error: t.common.tooManyRequests };
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
   const supabase = await createClient();
   const {
@@ -50,6 +53,7 @@ export async function changeEmail(_prev: AccountState, formData: FormData): Prom
 export async function changePassword(_prev: AccountState, formData: FormData): Promise<AccountState> {
   const { t } = await getI18n();
   const A = t.staff.myAccount;
+  if (await tooManyAuthRequests()) return { error: t.common.tooManyRequests };
   const current = String(formData.get('current') ?? '');
   const next = String(formData.get('password') ?? '');
   if (next.length < 8) return { error: A.short };

@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { cleanVisitorText, isUuid, isVisitorKey, ownerIsTalking, readModelReply, toModelHistory, wantsPerson, type StoredMessage } from '@/lib/ai/chat-core';
 import { CONTACT, publicSystemPrompt, type KnowledgePlan } from '@/lib/ai/knowledge';
 import { AiUnavailable, CHAT_MODELS, generateReply } from '@/lib/ai/provider';
+import { overLimit, tooManyJson, visitorIp } from '@/lib/rate-limit';
 
 // The website's chat bubble (components/site-chat.tsx). Anyone may ask, so every
 // guard lives here: the visitor proves a conversation is theirs with the random key
@@ -35,6 +36,8 @@ function newVisitorKey(): string {
 const sinceMinutes = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 
 async function post(request: Request) {
+  // a burst from one address, before any database call or model reply (lib/rate-limit.ts)
+  if (await overLimit('ai', visitorIp(request.headers))) return tooManyJson(request.headers);
   let body: { conversationId?: unknown; visitorKey?: unknown; message?: unknown; locale?: unknown; page?: unknown; model?: unknown };
   try {
     body = await request.json();

@@ -43,14 +43,14 @@ export default async function MembersPage({
   const S = T.staff;
   const supabase = await createClient();
 
-  const { data: members, error: membersError } = await supabase.rpc('list_org_members', { org_id: org.id });
   const isAdmin = org.myRole === 'admin';
-  const { data: flags } = isAdmin ? await supabase.rpc('list_account_flags', { p_org: org.id }) : { data: [] };
+  // side by side, not one after another
+  const [{ data: members, error: membersError }, { data: flags }, { data: invitations }] = await Promise.all([
+    supabase.rpc('list_org_members', { org_id: org.id }),
+    isAdmin ? supabase.rpc('list_account_flags', { p_org: org.id }) : Promise.resolve({ data: [] }),
+    isAdmin ? supabase.rpc('list_org_invitations', { org_id: org.id }) : Promise.resolve({ data: [] as InvitationRow[] }),
+  ]);
   const viewers = new Set(((flags ?? []) as { user_id: string }[]).map((f) => f.user_id));
-
-  const { data: invitations } = isAdmin
-    ? await supabase.rpc('list_org_invitations', { org_id: org.id })
-    : { data: [] as InvitationRow[] };
 
   const pendingInvitations = ((invitations ?? []) as InvitationRow[]).filter((i) => !i.accepted_at);
 

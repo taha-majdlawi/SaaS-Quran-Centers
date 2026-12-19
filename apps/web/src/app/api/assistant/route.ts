@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { readModelReply } from '@/lib/ai/chat-core';
 import { centerSnapshot, directorSystemPrompt, ownerSnapshot, ownerSystemPrompt, platformFacts, sanitizeHistory } from '@/lib/ai/assistants';
 import { AiUnavailable, generateReply } from '@/lib/ai/provider';
+import { overLimit, tooManyJson, visitorIp } from '@/lib/rate-limit';
 
 // The private assistants (lib/ai/assistants.ts): { kind: 'center', org: slug } from a
 // center's dashboard, { kind: 'owner' } from the admin console. Who may ask is decided
@@ -13,6 +14,8 @@ import { AiUnavailable, generateReply } from '@/lib/ai/provider';
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 async function post(request: Request): Promise<Response> {
+  // a burst from one address, before the database or the model is asked (lib/rate-limit.ts)
+  if (await overLimit('ai', visitorIp(request.headers))) return tooManyJson(request.headers);
   let body: { kind?: unknown; org?: unknown; messages?: unknown };
   try {
     body = await request.json();

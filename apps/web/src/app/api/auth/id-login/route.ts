@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { signInWithNationalId } from '@/lib/auth/national-id';
 import { validSlug } from '@/lib/auth/signup';
 import { accountKey, ipFrom, loginBlocked, loginFailed, loginSucceeded } from '@/lib/auth/throttle';
+import { overLimit, tooManyJson } from '@/lib/rate-limit';
 
 /**
  * The app signs in with a national ID (0095): only the server may look up which account an ID
@@ -10,6 +11,8 @@ import { accountKey, ipFrom, loginBlocked, loginFailed, loginSucceeded } from '@
  * Body: { center, identifier, password }.
  */
 export async function POST(req: Request) {
+  // a flood from one address, before any database call (lib/rate-limit.ts); the app says "try later"
+  if (await overLimit('auth', ipFrom(req.headers))) return tooManyJson(req.headers, { error: 'too_many' });
   let body: { center?: unknown; identifier?: unknown; password?: unknown };
   try {
     body = await req.json();

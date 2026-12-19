@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import { authCookieDomain } from './lib/supabase/cookie-options';
 import { loginWithNext } from './lib/auth/next';
 import { contentSecurityPolicy, newNonce } from './lib/csp';
+import { overLimit, tooManyPage, visitorIp } from './lib/rate-limit';
 import { I18N_READY_HEADER, LANG_OVERRIDE_HEADER, LOCALE_COOKIE, ORG_SLUG_HEADER, isI18nReady, isLocale } from './lib/i18n/config';
 
 const ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? 'bustan-alquran.com').toLowerCase();
@@ -57,6 +58,9 @@ function isSubdomainOfRoot(bareHost: string, bareRoot: string): boolean {
 }
 
 export async function middleware(req: NextRequest) {
+  // a flood from one visitor is turned away here, before any page renders (lib/rate-limit.ts)
+  if (await overLimit('pages', visitorIp(req.headers))) return tooManyPage(req.headers);
+
   const bareRoot = ROOT_DOMAIN.split(':')[0];
   const requestHost = (req.headers.get('host') ?? '').toLowerCase();
   const carriedHost = (req.headers.get(FORWARDED_HOST_HEADER) ?? '').toLowerCase();
