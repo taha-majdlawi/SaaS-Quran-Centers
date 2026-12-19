@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { deleteErrorMessage } from '@/lib/db-errors';
 import { logAudit } from '@/lib/audit/log';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { AccountError, provisionStudent } from '@/lib/accounts/provision';
+import { AccountError, isPlatformOwner, provisionStudent } from '@/lib/accounts/provision';
 import { staffStrings } from '@/lib/i18n/server';
 import { nationalIdField } from '@/lib/auth/national-id';
 
@@ -64,7 +64,7 @@ export async function createStudent(formData: FormData) {
         birthDate: fields.birth_date,
         nationalId: fields.national_id ?? null,
         ...contact,
-      });
+      }, { owner: await isPlatformOwner(supabase) });
       return redirect(
         `/students?createdId=${encodeURIComponent(created.loginId)}&createdPassword=${encodeURIComponent(password)}` as never,
       );
