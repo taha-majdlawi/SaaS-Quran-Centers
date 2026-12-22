@@ -39,6 +39,10 @@ String? legacyLoginEmail(String centerSlug, String identifier) {
   return '$id@${centerSlug.trim().toLowerCase()}.$_loginDomain';
 }
 
+/// An email belongs to one account whatever the center, so it needs no center code; a number does
+/// (the same number can exist in two centers).
+bool needsCenterCode(String identifier) => !identifier.contains('@');
+
 class CenterInfo {
   const CenterInfo({required this.id, required this.name, required this.slug, this.primaryColor, this.logoUrl});
 
@@ -138,6 +142,26 @@ class LoginRepository {
     }
 
     await prefs.setString(lastCenterPrefKey, center.slug);
+  }
+
+  /// An email and a password, no center code: opens the account's own center (the last one used, or
+  /// its first - TenantController picks). The account must still belong to a center.
+  Future<void> signInWithEmail({required String email, required String password}) async {
+    try {
+      await _client.auth.signInWithPassword(email: email.trim().toLowerCase(), password: password);
+    } on AuthException {
+      throw const WrongCredentialsException();
+    }
+    final rows = await _client
+        .from('organization_members')
+        .select('id')
+        .eq('user_id', _client.auth.currentUser?.id ?? '')
+        .eq('status', 'active')
+        .limit(1);
+    if (rows.isEmpty) {
+      await _client.auth.signOut();
+      throw const NotCenterMemberException();
+    }
   }
 
   static const _baseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'https://bustan-alquran.com');

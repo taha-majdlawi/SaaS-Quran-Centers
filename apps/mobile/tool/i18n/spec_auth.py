@@ -12,7 +12,7 @@ SPEC = {'auth': ('Sign in, join, onboarding and the center picker.', (
   ('centerCode', 'رمز المركز', 'Center code'),
   ('enterCode', 'أدخل رمز المركز', 'Enter the center code'),
   ('noCenterShort', 'لا يوجد مركز بهذا الرمز', 'No center with this code'),
-  ('codeHint', 'رمز المركز هو أول جزء من رابط مركزك، مثال: eqraa من eqraa.bustan-alquran.com', 'The center code is the first part of your center’s link, e.g. eqraa from eqraa.bustan-alquran.com'),
+  ('codeHint', 'رمز المركز هو أول جزء من رابط مركزك، مثال: alnoor من alnoor.bustan-alquran.com. إن كنت تدخل بالبريد الإلكتروني فاتركه فارغًا', 'The center code is the first part of your center’s link, e.g. alnoor from alnoor.bustan-alquran.com. Signing in with an email? Leave it empty'),
   ('step2', '٢. حسابك', '2. Your account'),
   ('loginId', 'رقم الهوية / الطالب أو البريد', 'ID / student number or email'),
   ('enterId', 'أدخل رقمك أو بريدك', 'Enter your number or email'),

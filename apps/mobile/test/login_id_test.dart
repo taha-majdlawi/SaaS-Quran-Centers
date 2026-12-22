@@ -13,6 +13,12 @@ void main() {
     expect(toLoginEmail('noor', ' Teacher@Mail.COM '), 'teacher@mail.com');
   });
 
+  test('only a number needs the center code', () {
+    expect(needsCenterCode('2601001'), isTrue);
+    expect(needsCenterCode(''), isTrue);
+    expect(needsCenterCode('teacher@mail.com'), isFalse);
+  });
+
   test('the old address only when Arabic digits were typed', () {
     expect(legacyLoginEmail('noor', '123'), isNull);
     expect(legacyLoginEmail('noor', 'a@b.co'), isNull);

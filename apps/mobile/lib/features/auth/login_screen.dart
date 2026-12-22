@@ -108,6 +108,10 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
+      if (_centerController.text.trim().isEmpty) {
+        await _repository.signInWithEmail(email: _emailController.text, password: _passwordController.text);
+        return;
+      }
       final center = _center ?? await _lookupCenter(_centerController.text);
       if (center == null) {
         setState(() => _error = tr(context).auth.noCenter);
@@ -274,7 +278,7 @@ class _LoginScreenState extends State<LoginScreen> {
           textDirection: TextDirection.ltr,
           decoration: InputDecoration(
             labelText: t.centerCode,
-            hintText: 'eqraa',
+            hintText: 'alnoor',
             prefixIcon: const Icon(Icons.location_city_outlined),
             suffixIcon: _lookingUp
                 ? const Padding(padding: EdgeInsets.all(10), child: SproutLoader(size: 28))
@@ -282,7 +286,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     ? Icon(Icons.check_circle, color: brand)
                     : null,
           ),
-          validator: (v) => (v == null || v.trim().isEmpty) ? t.enterCode : null,
+          // an email signs in without it
+          validator: (v) => (v == null || v.trim().isEmpty) && needsCenterCode(_emailController.text) ? t.enterCode : null,
         ),
         const SizedBox(height: 8),
         AnimatedSwitcher(
