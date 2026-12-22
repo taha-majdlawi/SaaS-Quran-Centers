@@ -1,5 +1,6 @@
 import { getOrgContext } from '@/lib/tenant/get-org-context';
 import { SubmitButton } from '@/components/submit-button';
+import { NewAccountForm } from '@/components/new-account-form';
 import { createTeacherDirectly } from './actions';
 import { PlanCapacityNote, planIsFull } from '@/components/plan-capacity-note';
 import { getI18n } from '@/lib/i18n/server';
@@ -9,15 +10,8 @@ function generatePassword() {
   return crypto.randomUUID().replace(/-/g, '').slice(0, 10);
 }
 
-export default async function NewTeacherPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ org: string }>;
-  searchParams: Promise<{ error?: string }>;
-}) {
+export default async function NewTeacherPage({ params }: { params: Promise<{ org: string }> }) {
   const { org: slug } = await params;
-  const { error } = await searchParams;
   const org = await getOrgContext(slug);
   const atCapacity = await planIsFull(org.id, 'teachers');
   const { t: T } = await getI18n();
@@ -31,9 +25,21 @@ export default async function NewTeacherPage({
       </p>
 
       <PlanCapacityNote orgId={org.id} kind="teachers" isAdmin={org.myRole === 'admin'} />
-      {error && <p className="mb-4 rounded bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
 
-      <form action={createTeacherDirectly} className="flex flex-col gap-3 rounded-lg border bg-white p-6">
+      <NewAccountForm
+        action={createTeacherDirectly}
+        className="flex flex-col gap-3 rounded-lg border bg-white p-6"
+        created={{
+          title: S.members.teacherCreated,
+          line: '{login} / {password}',
+          codes: true,
+          hint: S.members.passwordOnce,
+          links: [
+            { href: '/members', label: S.members.title },
+            { href: '/members/new-teacher', label: S.members.addTeacher },
+          ],
+        }}
+      >
         <input type="hidden" name="orgId" value={org.id} />
 
         <label className="text-sm font-medium text-gray-700">
@@ -84,7 +90,7 @@ export default async function NewTeacherPage({
         >
           {S.members.createTeacher}
         </SubmitButton>
-      </form>
+      </NewAccountForm>
     </div>
   );
 }

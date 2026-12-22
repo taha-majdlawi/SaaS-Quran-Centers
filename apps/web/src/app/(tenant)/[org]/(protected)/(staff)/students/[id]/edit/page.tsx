@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getOrgContext } from '@/lib/tenant/get-org-context';
 import { createClient } from '@/lib/supabase/server';
 import { SubmitButton } from '@/components/submit-button';
+import { NewAccountForm } from '@/components/new-account-form';
 import { ConfirmSubmitButton } from '@/components/confirm-submit-button';
 import { updateStudent, deleteStudent } from '../../actions';
 import { createGuardianForStudent, setStudentGuardian } from '../guardian-actions';
@@ -17,14 +18,12 @@ export default async function EditStudentPage({
   params: Promise<{ org: string; id: string }>;
   searchParams: Promise<{
     error?: string;
-    guardianCreated?: string;
-    guardianPassword?: string;
     guardianLinked?: string;
     ok?: string;
   }>;
 }) {
   const { org: slug, id } = await params;
-  const { error, guardianCreated, guardianPassword, guardianLinked, ok } = await searchParams;
+  const { error, guardianLinked, ok } = await searchParams;
   const org = await getOrgContext(slug);
   const { t: T } = await getI18n();
   const S = T.staff;
@@ -170,16 +169,10 @@ export default async function EditStudentPage({
               : S.students.noGuardian}
           </p>
 
-          {guardianCreated && (
-            <p className="mb-3 rounded bg-green-50 px-3 py-2 text-sm text-green-700">
-              {fmt(S.students.guardianCreated, { code: slug, login: guardianCreated, password: guardianPassword ?? '' })}
-              <br />
-              <span className="text-xs">{S.students.passwordOnce}</span>
-            </p>
-          )}
           {guardianLinked && <p className="mb-3 rounded bg-green-50 px-3 py-2 text-sm text-green-700">{S.students.linkUpdated}</p>}
 
-          <form action={setStudentGuardian} className="mb-4 flex items-end gap-2">
+          {/* the key: a new guardian must show in this list too, or saving it would unlink them */}
+          <form key={student.guardian_member_id ?? 'none'} action={setStudentGuardian} className="mb-4 flex items-end gap-2">
             <input type="hidden" name="orgId" value={org.id} />
             <input type="hidden" name="studentId" value={student.id} />
             <label className="flex-1 text-sm font-medium text-gray-700">
@@ -198,23 +191,27 @@ export default async function EditStudentPage({
             </SubmitButton>
           </form>
 
-          {!student.guardian_member_id && (
-            <form action={createGuardianForStudent} className="flex flex-col gap-2 border-t pt-4">
-              <input type="hidden" name="orgId" value={org.id} />
-              <input type="hidden" name="studentId" value={student.id} />
-              <p className="text-sm font-medium text-gray-700">{S.students.createGuardian}</p>
-              <input name="fullName" required placeholder={S.students.guardianName} className={field} />
-              <input name="identifier" required placeholder={S.students.loginOrEmail} dir="ltr" className={field} />
-              <input name="phone" placeholder={S.students.mobileOptional} dir="ltr" className={field} />
-              <input name="password" required minLength={8} placeholder={S.students.passwordPh} className={field} />
-              <SubmitButton
-                className="self-start rounded bg-brand px-4 py-2 text-sm font-semibold text-white"
-                pendingText={S.students.creating}
-              >
-                {S.students.createGuardianBtn}
-              </SubmitButton>
-            </form>
-          )}
+          {/* always here: once the guardian exists the form goes, and the sign-in just created stays */}
+          <NewAccountForm
+            action={createGuardianForStudent}
+            open={!student.guardian_member_id}
+            className="flex flex-col gap-2 border-t pt-4"
+            created={{ line: fmt(S.students.guardianCreated, { code: slug }), hint: S.students.passwordOnce }}
+          >
+            <input type="hidden" name="orgId" value={org.id} />
+            <input type="hidden" name="studentId" value={student.id} />
+            <p className="text-sm font-medium text-gray-700">{S.students.createGuardian}</p>
+            <input name="fullName" required placeholder={S.students.guardianName} className={field} />
+            <input name="identifier" required placeholder={S.students.loginOrEmail} dir="ltr" className={field} />
+            <input name="phone" placeholder={S.students.mobileOptional} dir="ltr" className={field} />
+            <input name="password" required minLength={8} placeholder={S.students.passwordPh} className={field} />
+            <SubmitButton
+              className="self-start rounded bg-brand px-4 py-2 text-sm font-semibold text-white"
+              pendingText={S.students.creating}
+            >
+              {S.students.createGuardianBtn}
+            </SubmitButton>
+          </NewAccountForm>
         </section>
       )}
 
