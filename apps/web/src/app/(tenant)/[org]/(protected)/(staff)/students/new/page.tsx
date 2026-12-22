@@ -1,6 +1,7 @@
 import { getOrgContext } from '@/lib/tenant/get-org-context';
 import { createClient } from '@/lib/supabase/server';
 import { SubmitButton } from '@/components/submit-button';
+import { NewAccountForm } from '@/components/new-account-form';
 import { StudentFormFields } from './student-form-fields';
 import { createStudent } from '../actions';
 import { PlanCapacityNote, planIsFull } from '@/components/plan-capacity-note';
@@ -11,15 +12,8 @@ function generatePassword() {
   return crypto.randomUUID().replace(/-/g, '').slice(0, 8);
 }
 
-export default async function NewStudentPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ org: string }>;
-  searchParams: Promise<{ error?: string }>;
-}) {
+export default async function NewStudentPage({ params }: { params: Promise<{ org: string }> }) {
   const { org: slug } = await params;
-  const { error } = await searchParams;
   const org = await getOrgContext(slug);
   const atCapacity = await planIsFull(org.id, 'students');
   const { t: T } = await getI18n();
@@ -44,9 +38,20 @@ export default async function NewStudentPage({
       <h1 className="mb-6 text-2xl font-bold">{S.students.addTitle}</h1>
       <PlanCapacityNote orgId={org.id} kind="students" isAdmin={org.myRole === 'admin'} />
 
-      {error && <p className="mb-4 rounded bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
-
-      <form action={createStudent} className="flex flex-col gap-3 rounded-lg border bg-white p-6">
+      <NewAccountForm
+        action={createStudent}
+        className="flex flex-col gap-3 rounded-lg border bg-white p-6"
+        created={{
+          title: S.students.created,
+          line: `${org.slug} / {login} / {password}`,
+          codes: true,
+          hint: S.students.createdHint,
+          links: [
+            { href: '/students', label: S.students.title },
+            { href: '/students/new', label: S.students.add },
+          ],
+        }}
+      >
         <input type="hidden" name="orgId" value={org.id} />
 
         <label className="text-sm font-medium text-gray-700">
@@ -116,7 +121,7 @@ export default async function NewStudentPage({
         >
           {S.students.submit}
         </SubmitButton>
-      </form>
+      </NewAccountForm>
     </div>
   );
 }
