@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { isEmail, legacyLoginEmail, toLoginEmail } from '@/lib/accounts/login-id';
 import { signInWithNationalId } from '@/lib/auth/national-id';
 import { getI18n } from '@/lib/i18n/server';
-import { accountKey, loginBlocked, loginFailed, loginSucceeded, requestIp } from '@/lib/auth/throttle';
+import { accountKey, loginBlocked, loginFailed, loginSucceeded, requestIp, tooManyAuthRequests } from '@/lib/auth/throttle';
 
 /** A failed attempt keeps the page to come back to. */
 function withNext(path: string, formData: FormData): string {
@@ -19,6 +19,11 @@ export async function signInToTenant(formData: FormData) {
   const identifier = (formData.get('identifier') as string) ?? '';
   const password = formData.get('password') as string;
   const { t } = await getI18n();
+
+  // a flood of attempts from one visitor, before any database call (lib/rate-limit.ts)
+  if (await tooManyAuthRequests()) {
+    return redirect(withNext(`/login?error=${encodeURIComponent(t.common.tooManyRequests)}`, formData));
+  }
 
   const supabase = await createClient();
 

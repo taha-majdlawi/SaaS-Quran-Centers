@@ -1,5 +1,6 @@
 import { headers } from 'next/headers';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { overLimit } from '@/lib/rate-limit';
 
 /**
  * Failed-sign-in limits for the sign-ins the server makes itself (0105): Supabase counts attempts
@@ -20,6 +21,14 @@ export async function requestIp(): Promise<string> {
 /** The account an attempt is for: the center and what was typed, normalised. */
 export function accountKey(scope: string, identifier: string): string {
   return `${scope.toLowerCase()}:${identifier.trim().toLowerCase()}`.slice(0, 300);
+}
+
+/**
+ * Sign-in, sign-up and password steps: too many from this visitor IP in the last minute
+ * (lib/rate-limit.ts, before any database call). 'email' for a step that sends an email.
+ */
+export async function tooManyAuthRequests(name: 'auth' | 'email' = 'auth'): Promise<boolean> {
+  return overLimit(name, await requestIp());
 }
 
 export async function loginBlocked(account: string, ip: string): Promise<boolean> {

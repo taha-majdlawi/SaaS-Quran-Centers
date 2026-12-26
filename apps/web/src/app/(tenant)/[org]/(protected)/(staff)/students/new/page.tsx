@@ -25,13 +25,12 @@ export default async function NewStudentPage({ params }: { params: Promise<{ org
     supabase.from('circles').select('id, name, stage_id').eq('organization_id', org.id).order('name'),
   ]);
 
+  // every stage's next number in one round trip (was one RPC per stage)
   const suggestedCodes: Record<string, string> = {};
-  await Promise.all(
-    (stages ?? []).map(async (s) => {
-      const { data: code } = await supabase.rpc('next_student_code', { org_id: org.id, target_stage_id: s.id });
-      if (code) suggestedCodes[s.id] = code;
-    }),
-  );
+  const { data: codes } = await supabase.rpc('next_student_codes', { org_id: org.id });
+  for (const row of (codes ?? []) as { stage_id: string; code: string | null }[]) {
+    if (row.code) suggestedCodes[row.stage_id] = row.code;
+  }
 
   return (
     <div className="max-w-lg">

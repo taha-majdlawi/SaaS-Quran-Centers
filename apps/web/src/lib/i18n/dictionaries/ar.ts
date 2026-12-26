@@ -34,6 +34,7 @@ export const ar = {
     privacy: 'الخصوصية',
     support: 'الدعم',
     deleteAccount: 'حذف الحساب',
+    tooManyRequests: 'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم حاول مرة أخرى',
   },
 
   marketing: {

@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getI18n } from '@/lib/i18n/server';
 import { confirmUrl, firstPage, isExistingAccount, productUrl, validOffer, validSlug, type PendingSignup } from '@/lib/auth/signup';
 import { signUpWithGoogle } from '@/lib/auth/google';
+import { tooManyAuthRequests } from '@/lib/auth/throttle';
 import type { SignupState } from './state';
 
 /** A mobile number as people type it: optional +, digits, spaces, dashes, brackets (same rule as _clean_phone, 0082). */
@@ -39,6 +40,9 @@ export async function signUpAndCreateOrganization(prev: SignupState, formData: F
   if (fullName.length < 2) return fail(t.signup.errorName);
   if (!PHONE.test(phone)) return fail(t.signup.errorPhone);
   if (!validSlug(slug)) return fail(t.signup.errorSlug);
+
+  // a new center sends a confirmation email: so many a minute from one address (a typo does not count)
+  if (await tooManyAuthRequests('email')) return fail(t.common.tooManyRequests);
 
   const supabase = await createClient();
 

@@ -3,11 +3,17 @@
 import { redirect } from '@/lib/platform/redirect';
 import { safeNext } from '@/lib/auth/next';
 import { createClient } from '@/lib/supabase/server';
-import { accountKey, loginBlocked, loginFailed, loginSucceeded, requestIp } from '@/lib/auth/throttle';
+import { accountKey, loginBlocked, loginFailed, loginSucceeded, requestIp, tooManyAuthRequests } from '@/lib/auth/throttle';
+import { TOO_MANY_REQUESTS } from '@/lib/rate-limit';
 
 export async function signInToPlatform(formData: FormData) {
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
+
+  // the console is Arabic-only
+  if (await tooManyAuthRequests()) {
+    return redirect(`/login?error=${encodeURIComponent(TOO_MANY_REQUESTS.ar)}`);
+  }
 
   const supabase = await createClient();
 

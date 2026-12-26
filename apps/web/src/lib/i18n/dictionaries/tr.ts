@@ -33,6 +33,7 @@ export const tr: Dictionary = {
     privacy: 'Gizlilik',
     support: 'Destek',
     deleteAccount: 'Hesabı sil',
+    tooManyRequests: 'Kısa sürede çok fazla istek. Bir dakika bekleyip tekrar deneyin',
   },
 
   marketing: {

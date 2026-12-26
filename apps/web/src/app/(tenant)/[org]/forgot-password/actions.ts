@@ -5,6 +5,7 @@ import { isEmail } from '@/lib/accounts/login-id';
 import { resetEmailsForNationalId } from '@/lib/auth/national-id';
 import { productUrl } from '@/lib/auth/signup';
 import { getI18n } from '@/lib/i18n/server';
+import { tooManyAuthRequests } from '@/lib/auth/throttle';
 
 export interface ForgotPasswordState {
   error?: string;
@@ -34,6 +35,11 @@ export async function requestPasswordReset(
   // the reset link - and its token - elsewhere. Only a center slug is accepted.
   if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(orgSlug)) {
     return { error: t.forgot.errorEmpty };
+  }
+
+  // each request may send reset emails: a few a minute per visitor at most
+  if (await tooManyAuthRequests('email')) {
+    return { error: t.common.tooManyRequests };
   }
 
   const supabase = await createClient();
