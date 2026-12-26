@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
+import { readOrThrow } from './read';
 
 export interface PublicSite {
   name: string;
@@ -22,8 +23,8 @@ export interface PublicSite {
  */
 export const getPublicSite = cache(async (slug: string): Promise<PublicSite | null> => {
   const supabase = await createClient();
-  const { data } = await supabase.rpc('get_public_site', { p_slug: slug });
-  return (data as PublicSite | null) ?? null;
+  // null means there is no such center (the layout then shows a 404), so a failed read must not look like it
+  return (await readOrThrow('get_public_site', () => supabase.rpc('get_public_site', { p_slug: slug }))) as PublicSite | null;
 });
 
 /** Only https image links may become a logo. */

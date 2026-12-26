@@ -2,12 +2,14 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { runRpc } from '@/lib/calendar/actions-shared';
+import { redirect } from 'next/navigation';
+import { runRpc, withParam } from '@/lib/calendar/actions-shared';
+import { fmtDay } from '@/lib/billing/format';
 import { sendEmail } from '@/lib/email/send';
 import { productUrl } from '@/lib/auth/signup';
 import { staffAr } from '@/lib/i18n/dictionaries/staff.ar';
-import { applicationEmail } from './email';
-import { visitorCountry } from './offer';
+import { applicationEmail, approvedEmail } from './email';
+import { feeText, visitorCountry, type SteadfastOffer } from './offer';
 import type { ApplyState, ApplyValues } from './types';
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
@@ -84,17 +86,56 @@ export async function steadfastCancel(formData: FormData) {
 
 export async function reviewSteadfast(formData: FormData) {
   const approve = s(formData, 'decision') === 'approve';
-  await runRpc(
-    'platform_steadfast_review',
-    {
-      p_id: s(formData, 'id'),
-      p_decision: approve ? 'approve' : 'reject',
-      p_note: s(formData, 'note') || null,
-      p_months: approve ? Number(s(formData, 'months')) || null : null,
-    },
-    '/steadfast',
-    approve ? 'approved' : 'rejected',
-  );
+  const id = s(formData, 'id');
+  const supabase = await createClient();
+  // it refuses a request already answered, so an approval is emailed once
+  const { error } = await supabase.rpc('platform_steadfast_review', {
+    p_id: id,
+    p_decision: approve ? 'approve' : 'reject',
+    p_note: s(formData, 'note') || null,
+    p_months: approve ? Number(s(formData, 'months')) || null : null,
+  });
+  if (error) redirect(withParam('/steadfast', 'error', error.message) as never);
+  if (approve) await tellCenter(id);
+  redirect(withParam('/steadfast', 'ok', approve ? 'approved' : 'rejected') as never);
+}
+
+/**
+ * An email to every active admin of the approved center, beside the notification the database
+ * already sent them. The plan is already on: a failure here changes nothing.
+ */
+async function tellCenter(applicationId: string): Promise<void> {
+  try {
+    const admin = createAdminClient();
+    const { data: a } = await admin.from('steadfast_applications').select('organization_id, free_until').eq('id', applicationId).eq('status', 'approved').maybeSingle();
+    if (!a) return;
+    const [{ data: org }, { data: members }, { data: offer }] = await Promise.all([
+      admin.from('organizations').select('name, slug').eq('id', a.organization_id).maybeSingle(),
+      admin.from('organization_members').select('user_id').eq('organization_id', a.organization_id).eq('role', 'admin').eq('status', 'active').limit(10),
+      admin.rpc('steadfast_offer'),
+    ]);
+    const o = offer as SteadfastOffer | null;
+    if (!org || !o) return;
+    await Promise.all(
+      (members ?? []).map(async (m) => {
+        const { data } = await admin.auth.admin.getUserById(m.user_id);
+        if (!data.user?.email) return;
+        await sendEmail(
+          approvedEmail({
+            to: data.user.email,
+            orgName: org.name,
+            until: fmtDay(a.free_until),
+            fee: feeText(o),
+            students: o.max_students,
+            teachers: o.max_teachers,
+            link: productUrl('/billing', org.slug),
+          }),
+        );
+      }),
+    );
+  } catch {
+    // the center has its notification and sees the plan on its billing page either way
+  }
 }
 
 export async function extendSteadfast(formData: FormData) {

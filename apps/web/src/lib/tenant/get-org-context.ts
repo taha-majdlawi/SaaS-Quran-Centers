@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { readOrThrow } from './read';
 import { ALL_MODULE_KEYS, type ModuleKey } from '@/lib/permissions/modules';
 
 export interface OrgContext {
@@ -37,8 +38,8 @@ export const getOrgContext = cache(async (slug: string): Promise<OrgContext> => 
   const supabase = await createClient();
 
   // the org row and the session do not depend on each other - fetch them together
-  const [{ data: org }, { data: { user } }] = await Promise.all([
-    supabase.from('organizations').select('id, name, slug, primary_color, secondary_color, logo_url').eq('slug', slug).single(),
+  const [org, { data: { user } }] = await Promise.all([
+    readOrThrow('organizations', () => supabase.from('organizations').select('id, name, slug, primary_color, secondary_color, logo_url').eq('slug', slug).single()),
     supabase.auth.getUser(),
   ]);
 
@@ -52,14 +53,16 @@ export const getOrgContext = cache(async (slug: string): Promise<OrgContext> => 
   if (user) {
     // one round trip instead of three: the two RPCs are only read when the
     // caller turns out to belong here (they check access themselves)
-    const [{ data: membership }, { data: off }, { data: fees }] = await Promise.all([
-      supabase
-        .from('organization_members')
-        .select('role, permissions')
-        .eq('organization_id', org.id)
-        .eq('user_id', user.id)
-        .eq('status', 'active')
-        .maybeSingle(),
+    const [membership, { data: off }, { data: fees }] = await Promise.all([
+      readOrThrow('organization_members', () =>
+        supabase
+          .from('organization_members')
+          .select('role, permissions')
+          .eq('organization_id', org.id)
+          .eq('user_id', user.id)
+          .eq('status', 'active')
+          .maybeSingle(),
+      ),
       supabase.rpc('disabled_modules', { p_org: org.id }),
       supabase.rpc('get_fee_settings', { p_org: org.id }),
     ]);
@@ -75,7 +78,7 @@ export const getOrgContext = cache(async (slug: string): Promise<OrgContext> => 
     if (!myRole) {
       // not a member: the platform owner may still open any center as its admin
       // (past the second factor, 0094)
-      const { data: owner } = await supabase.rpc('is_platform_owner');
+      const owner = await readOrThrow('is_platform_owner', () => supabase.rpc('is_platform_owner'));
       if (owner === true) {
         isPlatformOwner = true;
         myRole = 'admin';

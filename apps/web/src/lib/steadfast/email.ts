@@ -1,6 +1,5 @@
 import type { Email } from '@/lib/email/send';
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+import { emailPage, esc } from '@/lib/email/layout';
 
 /** To the platform's owner: a center applied for «خطة تعزيز الصمود». Every value was typed by the applicant. */
 export function applicationEmail(i: {
@@ -38,5 +37,32 @@ ${rows.map(([k, v]) => `<tr><td style="padding:2px 0 2px 16px;color:#777777;vert
 </div>
 </body>
 </html>`;
+  return { to: i.to, subject, html, text };
+}
+
+/** To each admin of a center: its application was approved. In Arabic, like the platform's other emails. */
+export function approvedEmail(i: { to: string; orgName: string; until: string; fee: string; students: number | null; teachers: number | null; link: string }): Email {
+  const org = i.orgName.replace(/\s+/g, ' ').trim();
+  const subject = 'تمت الموافقة على طلبكم: خطة تعزيز الصمود';
+  const size = i.students && i.teachers ? `تتسع الخطة حتى ${i.students} طالب و${i.teachers} معلمًا. ` : '';
+  const after = `${size}وبعد هذا التاريخ تصبح الرسوم التشغيلية ${i.fee} شهريًا، وسنذكّركم قبل انتهاء المدة.`;
+  const html = emailPage({
+    subject,
+    title: 'تمت الموافقة على طلبكم',
+    paragraphs: [
+      'السلام عليكم ورحمة الله،',
+      `يسرّنا إبلاغكم بالموافقة على طلب <b>${esc(org)}</b> للانضمام إلى <b>خطة تعزيز الصمود</b>. مركزكم الآن على الخطة <b>مجانًا حتى ${esc(i.until)}</b>.`,
+      esc(after),
+    ],
+    button: 'صفحة الاشتراك',
+    link: i.link,
+    note: 'لا يلزمكم أي إجراء الآن. بارك الله في جهودكم.',
+    footer: `The Steadfastness plan was approved for ${esc(org)} on Bustan Al-Quran.`,
+  });
+  const text = `السلام عليكم ورحمة الله،
+تمت الموافقة على طلب ${org} للانضمام إلى خطة تعزيز الصمود. مركزكم الآن على الخطة مجانًا حتى ${i.until}.
+${after}
+
+صفحة الاشتراك: ${i.link}`;
   return { to: i.to, subject, html, text };
 }
