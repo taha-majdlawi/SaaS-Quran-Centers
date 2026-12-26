@@ -9,10 +9,11 @@ import { PlatformLogo } from '@/components/org-logo';
 // branded screen instead of Next.js's generic "Application error" message.
 export default function ErrorBoundary({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  /** Asks the server for the page again (reset() would only show the same failed answer). */
+  retry: () => void;
 }) {
   const t = useClientI18n()?.t;
   useEffect(() => reportError(error, { kind: 'error-boundary' }), [error]);
@@ -25,7 +26,7 @@ export default function ErrorBoundary({
         <h1 className="mb-2 text-xl font-bold text-gray-900">{t?.errorTitle ?? 'حدث خطأ غير متوقع'}</h1>
         <p className="mb-6 text-sm text-gray-500">{t?.errorBody ?? 'نعتذر، صار في مشكلة مؤقتة. جرّب مرة ثانية.'}</p>
         <button
-          onClick={() => reset()}
+          onClick={() => retry()}
           className="w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
         >
           {t?.retry ?? 'أعد المحاولة'}
