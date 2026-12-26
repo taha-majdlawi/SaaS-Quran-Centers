@@ -94,6 +94,15 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
       <div className="flex flex-col gap-4">
         {plans.map((p) => (
           <div key={p.id}>
+            {p.code === 'steadfast' && (
+              <p className="mb-1 text-xs text-gray-500">
+                خطة مراكز قطاع غزة: لا تظهر بين الأسعار، ولا يأخذها مركز إلا بموافقتك من صفحة{' '}
+                <a href="/steadfast" className="text-brand underline">
+                  خطة تعزيز الصمود
+                </a>
+                .
+              </p>
+            )}
             <PlanForm plan={p} />
             <form action={deletePlan} className="mt-1 text-left">
               <input type="hidden" name="id" value={p.id} />

@@ -19,6 +19,8 @@ export function SubmitButton({
   formAction,
   formNoValidate,
   title,
+  name,
+  value,
 }: {
   children: React.ReactNode;
   pendingText?: string;
@@ -29,12 +31,15 @@ export function SubmitButton({
   formNoValidate?: boolean;
   /** a tooltip / accessible name when the button shows only an icon */
   title?: string;
+  /** sent with the form when THIS button submits it */
+  name?: string;
+  value?: string;
 }) {
   const { pending } = useFormStatus();
   const i18n = useClientI18n();
 
   return (
-    <button type="submit" disabled={pending || disabled} className={className} formAction={formAction} formNoValidate={formNoValidate} title={title} aria-label={title}>
+    <button type="submit" disabled={pending || disabled} className={className} formAction={formAction} formNoValidate={formNoValidate} title={title} aria-label={title} name={name} value={value}>
       {pending ? (
         <span className="flex items-center justify-center gap-2">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />

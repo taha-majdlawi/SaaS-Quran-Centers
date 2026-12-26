@@ -164,7 +164,7 @@ export const staffTr: typeof staffAr = {
     bannerLink: 'Abonelik ve ödeme',
     capFull: '🌳 Bahçeniz doldu: “{plan}” planının sınırına ulaştınız ({max}) — daha fazla eklenemez',
     capLeft: '“{plan}” planında {n} kişi daha ekleyebilirsiniz',
-    ok: { "submitted": 'Ödeme bildirimi alındı ✓ — platform ekibi ödemeyi onaylar onaylamaz bahçeniz sulanacak ve abonelik etkinleşecek 💧', "cancelled": 'Ödeme bildirimi iptal edildi' } as Record<string, string>,
+    ok: { "submitted": 'Ödeme bildirimi alındı ✓ — platform ekibi ödemeyi onaylar onaylamaz bahçeniz sulanacak ve abonelik etkinleşecek 💧', "cancelled": 'Ödeme bildirimi iptal edildi', "steadfastCancelled": 'Başvuru geri çekildi' } as Record<string, string>,
     loadFailed: 'Abonelik yüklenemedi',
     heading: 'Abonelik ve ödeme',
     currentPlan: 'Mevcut plan',
@@ -211,6 +211,9 @@ export const staffTr: typeof staffAr = {
     activeTill: '{date} tarihine kadar etkin',
     unlimited: 'Planınızda sınır yok',
     gardenFull: 'Bahçe doldu — {cta}',
+    steadfast: { "title": 'Direnci Güçlendirme planı', "ask": 'Merkeziniz Gazze Şeridi’nde mi? Size özel bir plan var', "about": '{months} boyunca tüm özelliklerle ücretsiz, ardından sunucu giderlerine ve hizmetin sürmesine katkı sağlayan aylık {price} tutarında küçük bir işletme ücreti. En fazla {students} öğrenci ve {teachers} öğretmen. Başvuruyu platform ekibi inceler, yanıt bildirimlerinize gelir.', "area": 'Bölge', "choose": 'Bölgeyi seçin', "address": 'Merkezin adresi', "addressHint": 'Mahalle ve sokak, caminin adı ya da en yakın bilinen yer', "phone": 'İletişim için cep telefonu (WhatsApp)', "studentsCount": 'Öğrenci sayısı', "teachersCount": 'Öğretmen sayısı', "note": 'Not (isteğe bağlı)', "submit": 'Başvuruyu gönder', "sending": 'Gönderiliyor...', "sent": 'Başvurunuz ulaştı ✓ İnceleyeceğiz, yanıt bildirimlerinize gelecek.', "pendingTitle": 'Direnci Güçlendirme planı başvurunuz inceleniyor', "pendingInfo": '{date} tarihinde gönderildi. Yanıt bildirimlerinize gelecek.', "cancel": 'Başvuruyu geri çek', "rejected": 'Önceki başvurunuz kabul edilmedi', "again": 'Bilgileri düzeltip yeni bir başvuru gönderebilirsiniz.', "free": 'Merkeziniz {date} tarihine kadar Direnci Güçlendirme planını ücretsiz kullanıyor', "freeAfter": 'Sonrasında aylık {price} işletme ücreti. Ödeyemiyorsanız bize yazın, muafiyet ya da ek süre için değerlendirelim.', "tagline": 'Gazze Şeridi’ndeki merkezler için' } as Record<string, string>,
+    steadfastAreas: { "north": 'Kuzey Gazze', "gaza": 'Gazze şehri', "middle": 'Orta bölge (Deyr el-Belah)', "khan_younis": 'Han Yunus', "rafah": 'Refah', "other": 'Başka bir bölge' } as Record<string, string>,
+    steadfastMonths: { "one": 'bir ay', "two": 'iki ay', "many": '{n} ay' } as Record<string, string>,
   },
   /** Calendar (admin). */
   cal: {

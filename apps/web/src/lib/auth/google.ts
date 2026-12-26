@@ -40,16 +40,18 @@ export async function signInWithGoogle(formData: FormData): Promise<never> {
   return toGoogle(productUrl(`/auth/callback${validInvite ? `?invite=${validInvite}` : ''}`, slug));
 }
 
-/** A new center with a Google account: its name and link wait in a cookie for the callback. */
-export async function signUpWithGoogle(formData: FormData): Promise<never> {
+/**
+ * A new center with a Google account: its name and link wait in a cookie for the callback.
+ * An error comes back to the form (which keeps what was typed) instead of a redirect.
+ */
+export async function signUpWithGoogle(input: { orgName: string; slug: string; offer: 'gaza' | null }): Promise<{ error: string }> {
   const { t } = await getI18n();
-  const orgName = String(formData.get('orgName') ?? '').trim();
-  const slug = String(formData.get('slug') ?? '').trim().toLowerCase();
-  if (!orgName || !slug) redirect(`/signup?error=${encodeURIComponent(t.signup.googleNeedsCenter)}`);
-  if (!validSlug(slug)) redirect(`/signup?error=${encodeURIComponent(t.signup.errorSlug)}`);
+  const { orgName, slug, offer } = input;
+  if (!orgName || !slug) return { error: t.signup.googleNeedsCenter };
+  if (!validSlug(slug)) return { error: t.signup.errorSlug };
   const { data: taken } = await createAdminClient().from('organizations').select('id').eq('slug', slug).maybeSingle();
-  if (taken) redirect(`/signup?error=${encodeURIComponent(t.signup.errorSlugTaken)}`);
-  (await cookies()).set(PENDING_ORG_COOKIE, JSON.stringify({ orgName: orgName.slice(0, 120), slug }), {
+  if (taken) return { error: t.signup.errorSlugTaken };
+  (await cookies()).set(PENDING_ORG_COOKIE, JSON.stringify({ orgName: orgName.slice(0, 120), slug, offer }), {
     path: '/',
     httpOnly: true,
     sameSite: 'lax',

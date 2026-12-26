@@ -171,12 +171,50 @@ export const fr: Dictionary = {
       },
       {
         q: 'Y a-t-il une offre pour les centres de Gaza ?',
-        a: 'Oui. Les centres de la bande de Gaza qui ont reçu le dépliant imprimé de Bustan Al-Quran bénéficient d’un mois complet gratuit : inscrivez votre centre, puis envoyez une photo du dépliant et le nom du centre sur WhatsApp.',
+        a: 'Oui : la formule Résilience, des mois gratuits avec toutes les fonctions, puis de petits frais de fonctionnement. Détails et demande : bustan-alquran.com/gaza',
       },
     ],
     finalTitle: 'Rejoignez-nous — plantez votre arbre dans le jardin du Coran',
     finalBody: '« Les meilleurs d’entre vous sont ceux qui apprennent le Coran et l’enseignent. » Commencez aujourd’hui et laissez le jardin porter l’administratif, pour vous concentrer sur l’essentiel.',
     footer: 'Bustan Al-Quran — la plateforme de gestion des centres de mémorisation du Coran',
+  },
+
+  /** /gaza: the plan for the centers of the Gaza Strip (0110); the numbers come from the plan itself. */
+  gaza: {
+    badge: 'Pour les centres coraniques de la bande de Gaza',
+    title: 'La formule Résilience',
+    metaDescription: 'Une formule pour les centres coraniques de la bande de Gaza : des mois gratuits avec toutes les fonctions de Bustan Al-Quran, puis de petits frais de fonctionnement.',
+    lead: 'Bustan Al-Quran est gratuit pendant {months}, avec toutes ses fonctions, pour les centres coraniques de la bande de Gaza. Ensuite, de petits frais de fonctionnement de {price} par mois aident à couvrir les serveurs et à maintenir le service.',
+    /** on its own, as a figure */
+    monthsAlone: { one: '1 mois', two: '2 mois', many: '{n} mois' },
+    months: { one: 'un mois', two: 'deux mois', many: '{n} mois' },
+    facts: [
+      { value: '{free}', label: 'gratuits, toutes fonctions comprises' },
+      { value: '{price}', label: 'par mois ensuite, frais de fonctionnement' },
+      { value: '{students}', label: 'élèves au maximum' },
+      { value: '{teachers}', label: 'enseignants au maximum' },
+    ],
+    stepsTitle: 'Comment l’obtenir ?',
+    steps: [
+      { title: 'Inscrivez votre centre', body: 'Le nom et le lien du centre, et vos coordonnées. Sans carte de paiement.' },
+      { title: 'Envoyez la demande', body: 'Une fois le centre créé, la page de demande s’ouvre : zone, adresse, mobile, nombre d’élèves et d’enseignants.' },
+      { title: 'Nous l’étudions et vous répondons', body: 'La réponse arrive dans les notifications de votre tableau de bord, et vos mois gratuits commencent le jour de l’accord.' },
+    ],
+    cta: 'Inscrire le centre et demander',
+    contact: 'Nous écrire sur WhatsApp',
+    haveCenter: 'Votre centre est déjà inscrit ? Ouvrez « Abonnement et paiement » dans son tableau de bord : la demande s’y trouve.',
+    faqTitle: 'Questions sur la formule',
+    faq: [
+      { q: 'Que se passe-t-il après les mois gratuits ?', a: 'Nous vous prévenons deux semaines avant la fin. Les frais sont ensuite de {price} par mois ; si vous ne pouvez pas payer, écrivez-nous : nous étudierons une exonération ou un délai.' },
+      { q: 'Perdons-nous nos données si nous ne payons pas ?', a: 'Non, les données du centre sont conservées. Si sa taille convient à la formule gratuite, il y passe ; sinon il devient consultable uniquement jusqu’au renouvellement.' },
+      { q: 'Nous avons reçu le dépliant imprimé. Que faire ?', a: 'Cette formule remplace l’offre du dépliant ; vous l’obtenez avec les mêmes étapes sur cette page.' },
+      { q: 'Nous avons plus de {students} élèves. Pouvons-nous demander ?', a: 'Écrivez-nous d’abord sur WhatsApp en indiquant le nombre d’élèves et d’enseignants.' },
+    ],
+    closed: 'Les demandes pour cette formule sont closes pour le moment. Écrivez-nous sur WhatsApp pour toute question.',
+    banner: 'Votre centre est dans la bande de Gaza ? La formule Résilience : gratuite pendant {months}, puis {price} par mois',
+    bannerCta: 'Détails',
+    pricingLink: 'Votre centre est dans la bande de Gaza ? Une formule vous est destinée : la formule Résilience',
+    signupNote: 'Une fois votre centre créé, la page de demande de la formule Résilience s’ouvre.',
   },
 
   lookup: {

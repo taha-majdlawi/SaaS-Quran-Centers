@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   return [
     { url: `${base}/`, lastModified: now, changeFrequency: 'weekly', priority: 1, alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `${base}/?lang=${l}`])) } },
+    { url: `${base}/gaza`, lastModified: now, changeFrequency: 'monthly', priority: 0.8, alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `${base}/gaza?lang=${l}`])) } },
     { url: `${base}/signup`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/login`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
   ];

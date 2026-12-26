@@ -164,12 +164,50 @@ export const en: Dictionary = {
       { q: 'Is there a free trial?', a: 'Yes. Every new center starts with a 14-day trial with every feature, and no card is needed.' },
       {
         q: 'Is there an offer for centers in Gaza?',
-        a: 'Yes. Centers in the Gaza Strip that received the printed Bustan Al-Quran leaflet get a full month free with every feature: register your center, then send a photo of the leaflet and your center’s name on WhatsApp.',
+        a: 'Yes: the Steadfastness plan, free months with every feature and then a small operating fee. Details and how to apply: bustan-alquran.com/gaza',
       },
     ],
     finalTitle: 'Join us — plant your tree in the Quran orchard',
     finalBody: '“The best of you are those who learn the Quran and teach it.” Start today and let the orchard carry the admin work, so you can focus on what matters.',
     footer: 'Bustan Al-Quran — the platform for running Quran memorization centers',
+  },
+
+  /** /gaza: the plan for the centers of the Gaza Strip (0110); the numbers come from the plan itself. */
+  gaza: {
+    badge: 'For Quran centers in the Gaza Strip',
+    title: 'The Steadfastness plan',
+    metaDescription: 'A plan for Quran centers in the Gaza Strip: free months with every Bustan Al-Quran feature, then a small operating fee.',
+    lead: 'Bustan Al-Quran is free for {months} with every feature for Quran centers in the Gaza Strip, then a small operating fee of {price} a month helps cover the servers and keep the service running.',
+    /** on its own, as a figure */
+    monthsAlone: { one: '1 month', two: '2 months', many: '{n} months' },
+    months: { one: 'one month', two: 'two months', many: '{n} months' },
+    facts: [
+      { value: '{free}', label: 'free, every feature included' },
+      { value: '{price}', label: 'a month after that, an operating fee' },
+      { value: '{students}', label: 'students at most' },
+      { value: '{teachers}', label: 'teachers at most' },
+    ],
+    stepsTitle: 'How to get it',
+    steps: [
+      { title: 'Register your center', body: 'The center’s name and link, and your details. No payment card.' },
+      { title: 'Send the request', body: 'Once the center is created, the request page opens: area, address, mobile number, and how many students and teachers you have.' },
+      { title: 'We review it and tell you', body: 'The answer arrives in your dashboard’s notifications, and your free months start on the day of approval.' },
+    ],
+    cta: 'Register and send the request',
+    contact: 'Ask us on WhatsApp',
+    haveCenter: 'Already registered your center? Open “Subscription & payment” in its dashboard; the request for this plan is there.',
+    faqTitle: 'Questions about the plan',
+    faq: [
+      { q: 'What happens after the free months?', a: 'We remind you two weeks before they end. The fee is then {price} a month; if you cannot pay it, write to us and we will look into a waiver or more time.' },
+      { q: 'Do we lose our data if we do not pay?', a: 'No, the center’s data is kept. If the center fits the free plan it moves to it; otherwise it becomes read-only until you renew.' },
+      { q: 'We received the printed leaflet. What should we do?', a: 'This plan replaces the offer on the leaflet, and you get it with the same steps on this page.' },
+      { q: 'We have more than {students} students. Can we apply?', a: 'Write to us on WhatsApp first and tell us how many students and teachers you have.' },
+    ],
+    closed: 'Requests for this plan are closed for now. Write to us on WhatsApp with any question.',
+    banner: 'Is your center in the Gaza Strip? The Steadfastness plan: free for {months}, then {price} a month',
+    bannerCta: 'Details',
+    pricingLink: 'Is your center in the Gaza Strip? There is a plan for you: the Steadfastness plan',
+    signupNote: 'Once your center is created, the request page for the Steadfastness plan opens.',
   },
 
   lookup: {

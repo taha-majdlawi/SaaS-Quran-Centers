@@ -2,7 +2,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getI18n } from '@/lib/i18n/server';
 import { fmt } from '@/lib/i18n/config';
-import { productUrl, validSlug } from './signup';
+import { firstPage, productUrl, validSlug } from './signup';
 
 export type GoogleResult = { to: string } | { error: string };
 
@@ -50,17 +50,23 @@ export async function removeIfStranger(user: User): Promise<void> {
 }
 
 /** After Google, for a new center: its name and link waited in a cookie (lib/auth/google.ts). */
-export async function finishGoogleSignUp(supabase: SupabaseClient, pending: { orgName?: string; slug?: string }): Promise<GoogleResult> {
+export async function finishGoogleSignUp(supabase: SupabaseClient, pending: PendingOrg): Promise<GoogleResult> {
   const { t } = await getI18n();
   const slug = (pending.slug ?? '').toLowerCase();
   if (!pending.orgName || !validSlug(slug)) return { error: t.signup.googleNeedsCenter };
   const { error } = await supabase.rpc('create_organization_with_owner', { org_name: pending.orgName, org_slug: slug });
   if (error) return { error: error.code === '23505' ? t.signup.errorSlugTaken : error.message };
-  return { to: productUrl('/dashboard', slug) };
+  return { to: productUrl(firstPage(pending.offer), slug) };
+}
+
+export interface PendingOrg {
+  orgName?: string;
+  slug?: string;
+  offer?: string | null;
 }
 
 /** The pending center from its cookie (JSON), or nothing. */
-export function readPendingOrg(value: string | undefined): { orgName?: string; slug?: string } {
+export function readPendingOrg(value: string | undefined): PendingOrg {
   try {
     return JSON.parse(value ?? '{}');
   } catch {

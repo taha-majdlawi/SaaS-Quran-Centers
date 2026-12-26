@@ -1,8 +1,11 @@
 import { redirect } from 'next/navigation';
+import { Leaf, Sprout, TreeDeciduous, Trees, type LucideIcon } from 'lucide-react';
 import { getOrgContext } from '@/lib/tenant/get-org-context';
 import { createClient } from '@/lib/supabase/server';
 import { SubmitButton } from '@/components/submit-button';
+import { SteadfastCard } from '@/components/steadfast-card';
 import { cancelPayment, submitPayment } from '@/lib/billing/actions';
+import type { SteadfastOverview } from '@/lib/steadfast/types';
 import {
   REQUEST_STYLES,
   plural,
@@ -27,6 +30,9 @@ interface Overview {
   requests: BillingRequest[];
 }
 
+// the garden's stages name their icons by key (marketing.stages)
+const STAGE_ICONS: Record<string, LucideIcon> = { sprout: Sprout, leaf: Leaf, tree: TreeDeciduous, trees: Trees };
+
 const input = 'mt-1 w-full rounded border px-3 py-2 text-sm';
 
 // Billing phase 1: the center pays by transfer / wallet / cash and reports it
@@ -37,21 +43,22 @@ export default async function BillingPage({
   searchParams,
 }: {
   params: Promise<{ org: string }>;
-  searchParams: Promise<{ ok?: string; error?: string }>;
+  searchParams: Promise<{ ok?: string; error?: string; offer?: string }>;
 }) {
   const { org: slug } = await params;
-  const { ok, error } = await searchParams;
+  const { ok, error, offer } = await searchParams;
   const org = await getOrgContext(slug);
   if (org.myRole !== 'admin') redirect('/dashboard' as never);
-  const { t: T } = await getI18n();
+  const { t: T, locale } = await getI18n();
   const L = T.staff.billing;
   const day = (iso: string | null) => fmtDay(iso, T.labels.dateLocale);
   const stages = T.marketing.stages;
   const gardenStage = (i: number) => stages[Math.max(0, Math.min(i, stages.length - 1))];
   const supabase = await createClient();
-  const [{ data, error: loadError }, { data: st }] = await Promise.all([
+  const [{ data, error: loadError }, { data: st }, { data: gaza }] = await Promise.all([
     supabase.rpc('billing_overview', { p_org: org.id }),
     supabase.rpc('org_storage', { p_org: org.id }),
+    supabase.rpc('steadfast_overview', { p_org: org.id }),
   ]);
   const o = data as Overview | null;
   const storage = st as { used_bytes: number; limit_mb: number | null; full: boolean } | null;
@@ -60,6 +67,11 @@ export default async function BillingPage({
   const b = o.billing;
   const pending = o.requests.find((r) => r.status === 'pending');
   const payable = o.plans.filter((p) => !p.is_free);
+  // the Gaza plan (0110) is listed only for a center that has it: beside the garden's stages, not one of them
+  const steadfast = gaza as SteadfastOverview | null;
+  const ladder = o.plans.filter((p) => p.id !== steadfast?.plan_id);
+  const planName = (p: { id: string; name: string }) => (p.id === steadfast?.plan_id && locale !== 'ar' ? L.steadfast.title : p.name);
+  const plans = [...ladder, ...o.plans.filter((p) => p.id === steadfast?.plan_id)];
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
@@ -71,7 +83,7 @@ export default async function BillingPage({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-sm text-gray-500">{L.currentPlan}</p>
-            <p className="text-xl font-bold">{o.current_plan?.name ?? L.noPlan}</p>
+            <p className="text-xl font-bold">{o.current_plan ? planName(o.current_plan) : L.noPlan}</p>
           </div>
           <span
             className={`rounded-full px-3 py-1 text-sm font-semibold ${
@@ -100,6 +112,8 @@ export default async function BillingPage({
         )}
       </section>
 
+      {steadfast && <SteadfastCard orgId={org.id} data={steadfast} L={L} day={day} startOpen={offer === 'gaza'} />}
+
       <section className="grid gap-3 sm:grid-cols-2">
         <UsageMeter label={L.studentsLabel} used={o.usage.students} max={o.usage.max_students} left={o.usage.students_left} unit={L.students} L={L} warnAt={5} />
         <UsageMeter label={L.teachersLabel} used={o.usage.teachers} max={o.usage.max_teachers} left={o.usage.teachers_left} unit={L.teachers} L={L} warnAt={1} />
@@ -126,15 +140,18 @@ export default async function BillingPage({
       <section>
         <h2 className="mb-1 font-semibold">{L.stagesTitle}</h2>
         <p className="mb-3 text-xs text-gray-500">{L.stagesHint}</p>
-        {o.plans.length ? (
+        {plans.length ? (
           <div className="grid gap-3 sm:grid-cols-2">
-            {o.plans.map((p, i) => (
+            {plans.map((p, i) => {
+              const StageIcon = i < ladder.length ? STAGE_ICONS[gardenStage(i).icon] : null;
+              return (
               <div key={p.id} className={`rounded-lg border bg-white p-4 text-sm ${o.current_plan?.id === p.id ? 'border-brand' : ''}`}>
                 <p className="text-base font-bold">
-                  {gardenStage(i).icon} {p.name}
+                  {StageIcon && <StageIcon size={18} className="-mt-0.5 me-1.5 inline text-brand" aria-hidden />}
+                  {planName(p)}
                   {o.current_plan?.id === p.id && <span className="ms-2 rounded-full bg-brand/10 px-2 py-0.5 text-xs text-brand">{L.yourPlan}</span>}
                 </p>
-                <p className="mt-0.5 text-xs text-gray-500">{gardenStage(i).tagline}</p>
+                <p className="mt-0.5 text-xs text-gray-500">{i < ladder.length ? gardenStage(i).tagline : L.steadfast.tagline}</p>
                 {p.is_free ? (
                   <p className="mt-1 font-bold text-green-700">{L.free}</p>
                 ) : (
@@ -158,7 +175,8 @@ export default async function BillingPage({
                   {p.limits?.storage_mb != null && <> · {fmt(L.storageSpace, { n: formatSize(p.limits.storage_mb * 1048576) })}</>}
                 </p>
               </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <p className="rounded-lg border bg-white p-4 text-sm text-gray-500">{L.noPlans}</p>
@@ -183,14 +201,14 @@ export default async function BillingPage({
               <select name="plan" required defaultValue={payable.some((p) => p.id === o.current_plan?.id) ? o.current_plan?.id : payable[0].id} className={input}>
                 {payable.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name}
+                    {planName(p)}
                   </option>
                 ))}
               </select>
             </label>
             <label className="text-sm">
               {L.duration}
-              <select name="period" defaultValue="yearly" className={input}>
+              <select name="period" defaultValue={payable.find((p) => p.id === o.current_plan?.id)?.yearly_price_cents === null ? 'monthly' : 'yearly'} className={input}>
                 <option value="yearly">{L.period.yearly}</option>
                 <option value="monthly">{L.period.monthly}</option>
               </select>
