@@ -12,6 +12,8 @@ declare
                            'notification_prefs', 'notifications', 'quran_bookmarks', 'quran_positions', 'calendar_reminders', 'weekly_digests_sent', 'attendance_reminders_sent',
                            -- 0066: a center locked for non-payment must still be able to report its payment (RPC-only writes)
                            'billing_requests',
+                           -- 0110: the same reason: a locked center may be the one that needs the Gaza plan (RPC-only writes)
+                           'steadfast_applications',
                            -- 0076: crash reports must arrive from view-only accounts too (RPC-only writes)
                            'app_errors'];
 begin
@@ -487,6 +489,41 @@ begin
     perform public._billing_apply(v_cert);
     v_fail := v_fail || text 'approving a payment lifted a suspension';
   exception when others then null; end;
+
+  -- ===== 0110 the Gaza plan: applied for by the center's admin, granted by the platform owner only
+  begin
+    perform set_config('request.jwt.claims', '{}', true);
+    update public.organizations set status = 'trial', trial_ends_at = now() - interval '60 days', plan_id = null where id = v_org; -- expired, so locked
+    delete from public.subscriptions where organization_id = v_org;
+    delete from public.steadfast_applications where organization_id = v_org;
+    update public.platform_settings set value = 'true' where key = 'steadfast_open';
+    perform set_config('request.jwt.claims', json_build_object('sub', v_tch, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+    begin perform public.steadfast_apply(v_org, 'gaza', 'address', '+970590000000', 10, 1); v_fail := v_fail || text 'teacher applied for the Gaza plan'; exception when others then null; end;
+    begin perform public.steadfast_overview(v_org); v_fail := v_fail || text 'teacher can read the Gaza application'; exception when others then null; end;
+    reset role;
+    perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+    begin perform public.billing_submit_request(v_org, (select id from public.plans where code = 'steadfast'), 'monthly', 'cash');
+      v_fail := v_fail || text 'the Gaza plan can be paid for without approval'; exception when others then null; end;
+    if (public.billing_overview(v_org) -> 'plans') @> jsonb_build_array(jsonb_build_object('id', (select id from public.plans where code = 'steadfast'))) then v_fail := v_fail || text 'the Gaza plan is listed for a center without it'; end if;
+    v_cert := public.steadfast_apply(v_org, 'gaza', 'address', '+970590000000', 10, 1, null, 'ps');
+    begin perform public.steadfast_apply(v_org, 'gaza', 'address', '+970590000000', 10, 1); v_fail := v_fail || text 'two open Gaza applications'; exception when others then null; end;
+    begin update public.steadfast_applications set status = 'approved' where id = v_cert; get diagnostics v_n = row_count;
+      if v_n > 0 then v_fail := v_fail || text 'steadfast_applications directly writable'; end if; exception when others then null; end;
+    if not v_adm_is_owner then
+      begin perform public.platform_steadfast_review(v_cert, 'approve'); v_fail := v_fail || text 'center admin approved its own Gaza application'; exception when others then null; end;
+      begin perform public.platform_steadfast_overview(); v_fail := v_fail || text 'center admin reads every Gaza application'; exception when others then null; end;
+    end if;
+    reset role;
+    perform set_config('request.jwt.claims', '{}', true);
+    perform public._steadfast_grant(v_org, 2);
+    if public._billing_state(v_org) ->> 'state' <> 'active' or (public._billing_state(v_org) ->> 'locked')::boolean then v_fail := v_fail || text 'the Gaza plan did not open the center'; end if;
+    raise exception 'steadfast-check-undo';
+  exception when others then
+    reset role;
+    if sqlerrm <> 'steadfast-check-undo' then v_fail := v_fail || ('Gaza plan check could not run: ' || sqlerrm); end if;
+  end;
 
   -- ===== the anonymous door is exactly six functions (public_plans: 0068, the marketing price list;
   --       report_client_error: 0076, crash reports from signed-out pages;

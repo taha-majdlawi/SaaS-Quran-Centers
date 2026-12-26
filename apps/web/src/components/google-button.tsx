@@ -14,12 +14,13 @@ function GoogleMark() {
 
 /**
  * "Continue with Google": a submit button for lib/auth/google.ts, either a form of its own or
- * (formAction) a second button inside another form whose fields it sends (the sign-up form).
+ * (name + value) a second button inside another form, whose action then knows it was this one (the sign-up form).
  */
-export function GoogleButton({ label, pendingText, formAction }: { label: string; pendingText: string; formAction?: (formData: FormData) => Promise<never> }) {
+export function GoogleButton({ label, pendingText, name, value }: { label: string; pendingText: string; name?: string; value?: string }) {
   return (
     <SubmitButton
-      formAction={formAction}
+      name={name}
+      value={value}
       formNoValidate
       className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
       pendingText={pendingText}

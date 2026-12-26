@@ -31,7 +31,8 @@ T = {'method': {'bank_transfer': 'Banka havalesi', 'wallet': 'E-cüzdan', 'cash'
  'capFull': '🌳 Bahçeniz doldu: “{plan}” planının sınırına ulaştınız ({max}) — daha fazla eklenemez',
  'capLeft': '“{plan}” planında {n} kişi daha ekleyebilirsiniz',
  'ok': {'submitted': 'Ödeme bildirimi alındı ✓ — platform ekibi ödemeyi onaylar onaylamaz bahçeniz sulanacak ve abonelik etkinleşecek 💧',
-        'cancelled': 'Ödeme bildirimi iptal edildi'},
+        'cancelled': 'Ödeme bildirimi iptal edildi',
+        'steadfastCancelled': 'Başvuru geri çekildi'},
  'loadFailed': 'Abonelik yüklenemedi',
  'heading': 'Abonelik ve ödeme',
  'currentPlan': 'Mevcut plan',
@@ -78,4 +79,7 @@ T = {'method': {'bank_transfer': 'Banka havalesi', 'wallet': 'E-cüzdan', 'cash'
  'storageFull': 'Depolama dolu: eski dosyalar silinene veya plan yükseltilene kadar yeni dosya (kayıt, resim) yüklenemez.',
  'storageHint': 'Eski dinletme kayıtları ve sohbet resimleri merkez ayarlarındaki sürelere göre otomatik silinir.',
  'storageSpace': '{n} depolama',
+ 'steadfast': {'title': 'Direnci Güçlendirme planı', 'ask': 'Merkeziniz Gazze Şeridi’nde mi? Size özel bir plan var', 'about': '{months} boyunca tüm özelliklerle ücretsiz, ardından sunucu giderlerine ve hizmetin sürmesine katkı sağlayan aylık {price} tutarında küçük bir işletme ücreti. En fazla {students} öğrenci ve {teachers} öğretmen. Başvuruyu platform ekibi inceler, yanıt bildirimlerinize gelir.', 'area': 'Bölge', 'choose': 'Bölgeyi seçin', 'address': 'Merkezin adresi', 'addressHint': 'Mahalle ve sokak, caminin adı ya da en yakın bilinen yer', 'phone': 'İletişim için cep telefonu (WhatsApp)', 'studentsCount': 'Öğrenci sayısı', 'teachersCount': 'Öğretmen sayısı', 'note': 'Not (isteğe bağlı)', 'submit': 'Başvuruyu gönder', 'sending': 'Gönderiliyor...', 'sent': 'Başvurunuz ulaştı ✓ İnceleyeceğiz, yanıt bildirimlerinize gelecek.', 'pendingTitle': 'Direnci Güçlendirme planı başvurunuz inceleniyor', 'pendingInfo': '{date} tarihinde gönderildi. Yanıt bildirimlerinize gelecek.', 'cancel': 'Başvuruyu geri çek', 'rejected': 'Önceki başvurunuz kabul edilmedi', 'again': 'Bilgileri düzeltip yeni bir başvuru gönderebilirsiniz.', 'free': 'Merkeziniz {date} tarihine kadar Direnci Güçlendirme planını ücretsiz kullanıyor', 'freeAfter': 'Sonrasında aylık {price} işletme ücreti. Ödeyemiyorsanız bize yazın, muafiyet ya da ek süre için değerlendirelim.', 'tagline': 'Gazze Şeridi’ndeki merkezler için'},
+ 'steadfastAreas': {'north': 'Kuzey Gazze', 'gaza': 'Gazze şehri', 'middle': 'Orta bölge (Deyr el-Belah)', 'khan_younis': 'Han Yunus', 'rafah': 'Refah', 'other': 'Başka bir bölge'},
+ 'steadfastMonths': {'one': 'bir ay', 'two': 'iki ay', 'many': '{n} ay'},
 }

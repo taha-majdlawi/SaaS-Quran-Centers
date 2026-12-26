@@ -13,6 +13,7 @@ import {
   Building2,
   Bug,
   CreditCard,
+  HeartHandshake,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -52,6 +53,10 @@ export default async function PlatformProtectedLayout({ children }: { children: 
   const { data: waitingChats } = await supabase.rpc('platform_ai_waiting_count');
   const chatCount = Number(waitingChats ?? 0);
 
+  // centers waiting for an answer about the Gaza plan (0110)
+  const { data: steadfast } = await supabase.rpc('platform_steadfast_pending_count');
+  const steadfastCount = Number(steadfast ?? 0);
+
   // the page being shown (middleware.ts): its menu entry is highlighted
   const here = '/' + (((await headers()).get('x-bustan-path') ?? '').split('/').filter(Boolean)[0] ?? '');
   const nav: { href: string; label: string; icon: LucideIcon; count?: number }[] = [
@@ -65,6 +70,7 @@ export default async function PlatformProtectedLayout({ children }: { children: 
     { href: '/users', label: 'الحسابات', icon: Users },
     { href: '/plans', label: 'الخطط والحدود', icon: Layers },
     { href: '/billing', label: 'المدفوعات والاشتراكات', icon: CreditCard },
+    { href: '/steadfast', label: 'خطة تعزيز الصمود', icon: HeartHandshake, count: steadfastCount },
     { href: '/feature-flags', label: 'مفاتيح الميزات', icon: ToggleLeft },
     { href: '/notices', label: 'إشعارات للمراكز', icon: Megaphone },
     { href: '/settings', label: 'إعدادات المنصة', icon: Settings },

@@ -34,10 +34,10 @@ export default async function MembersPage({
   searchParams,
 }: {
   params: Promise<{ org: string }>;
-  searchParams: Promise<{ createdEmail?: string; createdPassword?: string; error?: string; invited?: string; sent?: string }>;
+  searchParams: Promise<{ error?: string; invited?: string; sent?: string }>;
 }) {
   const { org: slug } = await params;
-  const { createdEmail, createdPassword, error: actionError, invited, sent } = await searchParams;
+  const { error: actionError, invited, sent } = await searchParams;
   const org = await getOrgContext(slug);
   const { t: T } = await getI18n();
   const S = T.staff;
@@ -61,18 +61,6 @@ export default async function MembersPage({
           {fmt(sent === '1' ? S.members.inviteSent : S.members.inviteNotSent, { email: `\u2068${invited}\u2069` })}
         </p>
       )}
-      {createdEmail && createdPassword && (
-        <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm">
-          <p className="mb-2 font-semibold text-green-800">{S.members.teacherCreated}</p>
-          <p dir="ltr" className="font-mono text-green-900">
-            {createdEmail} / {createdPassword}
-          </p>
-          <p className="mt-2 text-xs text-green-700">
-            {S.members.passwordOnce}
-          </p>
-        </div>
-      )}
-
       {actionError && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-600">{actionError}</p>}
 
       <div>

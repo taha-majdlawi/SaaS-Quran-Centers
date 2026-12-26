@@ -14,9 +14,10 @@
   // Request-rate limits per visitor IP (src/lib/rate-limit.ts, docs/SECURITY_LOAD.md).
   // period is 10 or 60 seconds; namespace_id is any number unique in the Cloudflare account.
   "ratelimits": [
-    { "name": "AUTH_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
-    { "name": "AI_RATE_LIMIT", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
-    { "name": "PAGE_RATE_LIMIT", "namespace_id": "1003", "simple": { "limit": 300, "period": 60 } }
+    { "name": "AUTH_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 150, "period": 60 } },
+    { "name": "AI_RATE_LIMIT", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } },
+    { "name": "PAGE_RATE_LIMIT", "namespace_id": "1003", "simple": { "limit": 1500, "period": 60 } },
+    { "name": "EMAIL_RATE_LIMIT", "namespace_id": "1004", "simple": { "limit": 20, "period": 60 } }
   ],
   "services": [
     {

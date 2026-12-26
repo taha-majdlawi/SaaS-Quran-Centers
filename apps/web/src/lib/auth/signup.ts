@@ -15,7 +15,14 @@ export interface PendingSignup {
   pending_org_name?: string | null;
   pending_org_slug?: string | null;
   pending_invite?: string | null;
+  pending_offer?: string | null;
 }
+
+/** The offers a sign-up link may carry (?offer=...): only these are kept. */
+export const validOffer = (v: unknown): 'gaza' | null => (v === 'gaza' ? 'gaza' : null);
+
+/** A new center's first page: its dashboard, or the request for the Gaza plan it came for (0110). */
+export const firstPage = (offer: unknown) => (validOffer(offer) ? '/billing?offer=gaza' : '/dashboard');
 
 /** The product's own address (http only for a local run). */
 export function productUrl(path: string, subdomain?: string): string {

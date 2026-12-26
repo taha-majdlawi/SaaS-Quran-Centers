@@ -25,10 +25,10 @@ export function accountKey(scope: string, identifier: string): string {
 
 /**
  * Sign-in, sign-up and password steps: too many from this visitor IP in the last minute
- * (lib/rate-limit.ts, before any database call). `weight` > 1 for a step that sends an email.
+ * (lib/rate-limit.ts, before any database call). 'email' for a step that sends an email.
  */
-export async function tooManyAuthRequests(weight = 1): Promise<boolean> {
-  return overLimit('auth', await requestIp(), weight);
+export async function tooManyAuthRequests(name: 'auth' | 'email' = 'auth'): Promise<boolean> {
+  return overLimit(name, await requestIp());
 }
 
 export async function loginBlocked(account: string, ip: string): Promise<boolean> {

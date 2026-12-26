@@ -92,7 +92,7 @@ test("the owner's sections replace the built-in facts, and prices stay live", ()
   const k = knowledgeText(plans, '## عرض رمضان' + String.fromCharCode(10) + 'خصم 20%');
   assert.match(k, /عرض رمضان/);
   assert.match(k, /بذرة: مجانية/);
-  assert.doesNotMatch(k, /عرض خاص لمراكز قطاع غزة/); // the built-in text is not mixed in
-  assert.match(knowledgeText(plans, null), /عرض خاص لمراكز قطاع غزة/); // nothing kept yet: built-in
-  assert.match(knowledgeText(plans, '  '), /عرض خاص لمراكز قطاع غزة/);
+  assert.doesNotMatch(k, /خطة تعزيز الصمود لمراكز قطاع غزة/); // the built-in text is not mixed in
+  assert.match(knowledgeText(plans, null), /خطة تعزيز الصمود لمراكز قطاع غزة/); // nothing kept yet: built-in
+  assert.match(knowledgeText(plans, '  '), /خطة تعزيز الصمود لمراكز قطاع غزة/);
 });

@@ -12,10 +12,10 @@ export default async function StudentsPage({
   searchParams,
 }: {
   params: Promise<{ org: string }>;
-  searchParams: Promise<{ createdId?: string; createdPassword?: string; q?: string; circle?: string }>;
+  searchParams: Promise<{ q?: string; circle?: string }>;
 }) {
   const { org: slug } = await params;
-  const { createdId, createdPassword, q: rawQ, circle } = await searchParams;
+  const { q: rawQ, circle } = await searchParams;
   // a name or a number; the characters that mean something to a LIKE pattern / the filter syntax are dropped
   const q = (rawQ ?? '').replace(/[%_,()*\\]/g, ' ').trim().slice(0, 60);
   const org = await getOrgContext(slug);
@@ -38,17 +38,6 @@ export default async function StudentsPage({
 
   return (
     <div>
-      {createdId && createdPassword && (
-        <div className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm">
-          <p className="mb-2 font-semibold text-green-800">{S.students.created}</p>
-          <p dir="ltr" className="font-mono text-green-900">
-            {org.slug} / {createdId} / {createdPassword}
-          </p>
-          <p className="mt-2 text-xs text-green-700">
-            {S.students.createdHint}
-          </p>
-        </div>
-      )}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">
           {S.students.title}

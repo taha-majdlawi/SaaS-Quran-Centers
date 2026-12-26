@@ -161,12 +161,50 @@ export const tr: Dictionary = {
       { q: 'Ücretsiz deneme var mı?', a: 'Evet. Her yeni merkez, tüm özellikleri içeren 14 günlük bir denemeyle başlar; kart gerekmez.' },
       {
         q: 'Gazze’deki merkezler için bir teklif var mı?',
-        a: 'Evet. Bustan Al-Quran’ın basılı broşürünü alan Gazze Şeridi’ndeki merkezler, tüm özellikleriyle bir ay ücretsiz kullanır: merkezinizi kaydedin, ardından broşürün fotoğrafını ve merkezin adını WhatsApp’tan gönderin.',
+        a: 'Evet: Direnci Güçlendirme planı; tüm özelliklerle ücretsiz aylar, ardından küçük bir işletme ücreti. Ayrıntılar ve başvuru: bustan-alquran.com/gaza',
       },
     ],
     finalTitle: 'Bize katılın — Kur’an bahçesine ağacınızı dikin',
     finalBody: '“Sizin en hayırlınız Kur’an’ı öğrenen ve öğretendir.” Bugün başlayın; idari işleri bahçe taşısın, siz önemli olana odaklanın.',
     footer: 'Bustan Al-Quran — Kur’an hafızlık merkezlerini yönetme platformu',
+  },
+
+  /** /gaza: the plan for the centers of the Gaza Strip (0110); the numbers come from the plan itself. */
+  gaza: {
+    badge: 'Gazze Şeridi’ndeki Kur’an merkezleri için',
+    title: 'Direnci Güçlendirme planı',
+    metaDescription: 'Gazze Şeridi’ndeki Kur’an merkezleri için bir plan: Bustan Al-Quran’ın tüm özellikleriyle ücretsiz aylar, ardından küçük bir işletme ücreti.',
+    lead: 'Bustan Al-Quran, Gazze Şeridi’ndeki Kur’an merkezleri için {months} boyunca tüm özellikleriyle ücretsiz. Ardından aylık {price} tutarındaki küçük işletme ücreti, sunucu giderlerine ve hizmetin sürmesine katkı sağlar.',
+    /** on its own, as a figure */
+    monthsAlone: { one: '1 ay', two: '2 ay', many: '{n} ay' },
+    months: { one: 'bir ay', two: 'iki ay', many: '{n} ay' },
+    facts: [
+      { value: '{free}', label: 'tüm özelliklerle ücretsiz' },
+      { value: '{price}', label: 'sonrasında aylık işletme ücreti' },
+      { value: '{students}', label: 'en fazla öğrenci' },
+      { value: '{teachers}', label: 'en fazla öğretmen' },
+    ],
+    stepsTitle: 'Nasıl alınır?',
+    steps: [
+      { title: 'Merkezinizi kaydedin', body: 'Merkezin adı, bağlantısı ve sizin bilgileriniz. Ödeme kartı gerekmez.' },
+      { title: 'Başvurun', body: 'Merkez oluşturulunca başvuru sayfası açılır: bölge, adres, cep telefonu, öğrenci ve öğretmen sayısı.' },
+      { title: 'İnceleyip size bildirelim', body: 'Yanıt panelinizin bildirimlerine gelir; ücretsiz aylarınız onay günü başlar.' },
+    ],
+    cta: 'Merkezinizi kaydedip başvurun',
+    contact: 'WhatsApp’tan sorun',
+    haveCenter: 'Merkeziniz zaten kayıtlı mı? Panelinde “Abonelik ve ödeme” sayfasını açın; planın başvurusu oradadır.',
+    faqTitle: 'Plan hakkında sorular',
+    faq: [
+      { q: 'Ücretsiz aylardan sonra ne olur?', a: 'Bitmeden iki hafta önce hatırlatırız. Sonrasında ücret aylık {price}; ödeyemiyorsanız bize yazın, muafiyet ya da ek süre için değerlendirelim.' },
+      { q: 'Ödemezsek verilerimizi kaybeder miyiz?', a: 'Hayır, merkezin verileri saklanır. Büyüklüğü ücretsiz plana uyuyorsa ona geçer, uymuyorsa yenileyene kadar salt okunur olur.' },
+      { q: 'Basılı broşürü aldık, ne yapmalıyız?', a: 'Bu plan broşürdeki teklifin yerini alır; bu sayfadaki aynı adımlarla alırsınız.' },
+      { q: 'Öğrencimiz {students} kişiden fazla, başvurabilir miyiz?', a: 'Önce WhatsApp’tan bize yazın, öğrenci ve öğretmen sayınızı bildirin.' },
+    ],
+    closed: 'Bu plana başvurular şu an kapalı. Sorularınız için WhatsApp’tan bize yazın.',
+    banner: 'Merkeziniz Gazze Şeridi’nde mi? Direnci Güçlendirme planı: {months} ücretsiz, sonra aylık {price}',
+    bannerCta: 'Ayrıntılar',
+    pricingLink: 'Merkeziniz Gazze Şeridi’nde mi? Size özel bir plan var: Direnci Güçlendirme planı',
+    signupNote: 'Merkeziniz oluşturulunca Direnci Güçlendirme planının başvuru sayfası açılır.',
   },
 
   lookup: {

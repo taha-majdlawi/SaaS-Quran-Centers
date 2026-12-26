@@ -6,27 +6,29 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, dirOf, fromAcceptLanguage, isLocale, typ
  * "ratelimits"; docs/SECURITY_LOAD.md). They are cheap (no database call, no network round trip)
  * so a flood is turned away before it costs a sign-in, an email or a language-model reply.
  *
- *   auth   sign-in, sign-up, password reset / change, /api/auth/*: 20 per minute per visitor IP
- *          (an email-sending step weighs EMAIL_WEIGHT, so about 5 emails a minute)
- *   ai     the assistants and the site chat (Workers AI): 10 per minute per visitor IP
- *   pages  every page and form post (middleware): 300 per minute per visitor IP - only a flood hits it
+ *   auth   sign-in, changing a password, /api/auth/*: 150 per minute per visitor IP
+ *   email  a step that sends an email (sign-up, invitation, forgotten password, new email): 20
+ *   ai     the assistants and the site chat (Workers AI): 30
+ *   pages  every page and form post (middleware): 1500 - only a flood hits it
+ *
+ * One IP is often many people: a whole center on one Wi-Fi signing in when the circle starts, or
+ * a neighborhood behind one address of its internet provider (usual in Palestine). So the limits
+ * fit a full center at its busiest minute, and still stop a script.
  *
  * Counts are kept per Cloudflare location and are approximate: this stops floods, it is not an
  * exact quota. Wrong-password limits stay with lib/auth/throttle.ts (0105), which counts per
  * account across every location. When a binding is missing (`next dev`, CI) or the check fails,
  * the request goes on - a limiter must never lock everyone out.
  */
-export type LimitName = 'auth' | 'ai' | 'pages';
+export type LimitName = 'auth' | 'email' | 'ai' | 'pages';
 
 /** The wrangler.jsonc binding each limit lives in. */
 export const LIMIT_BINDINGS: Record<LimitName, string> = {
   auth: 'AUTH_RATE_LIMIT',
+  email: 'EMAIL_RATE_LIMIT',
   ai: 'AI_RATE_LIMIT',
   pages: 'PAGE_RATE_LIMIT',
 };
-
-/** A step that sends an email counts as this many auth requests. */
-export const EMAIL_WEIGHT = 4;
 
 interface RateLimitBinding {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -38,22 +40,16 @@ export function limitKey(name: LimitName, ip: string): string | null {
   return clean ? `${name}:${clean}` : null;
 }
 
-/**
- * Whether this visitor has gone over the limit. `weight` counts the request more than once
- * (the binding takes one unit per call, so it is called that many times; weights stay small).
- */
-export async function overLimit(name: LimitName, ip: string, weight = 1): Promise<boolean> {
+/** Whether this visitor has gone over the limit. */
+export async function overLimit(name: LimitName, ip: string): Promise<boolean> {
   const key = limitKey(name, ip);
   if (!key) return false;
   try {
     const env = (await getCloudflareContext({ async: true })).env as unknown as Record<string, RateLimitBinding | undefined>;
     const binding = env[LIMIT_BINDINGS[name]];
     if (!binding) return false;
-    for (let i = 0; i < Math.max(1, Math.floor(weight)); i++) {
-      const { success } = await binding.limit({ key });
-      if (!success) return true;
-    }
-    return false;
+    const { success } = await binding.limit({ key });
+    return !success;
   } catch {
     return false;
   }

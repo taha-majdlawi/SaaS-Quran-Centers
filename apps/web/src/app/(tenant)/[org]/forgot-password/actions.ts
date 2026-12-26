@@ -6,7 +6,6 @@ import { resetEmailsForNationalId } from '@/lib/auth/national-id';
 import { productUrl } from '@/lib/auth/signup';
 import { getI18n } from '@/lib/i18n/server';
 import { tooManyAuthRequests } from '@/lib/auth/throttle';
-import { EMAIL_WEIGHT } from '@/lib/rate-limit';
 
 export interface ForgotPasswordState {
   error?: string;
@@ -39,7 +38,7 @@ export async function requestPasswordReset(
   }
 
   // each request may send reset emails: a few a minute per visitor at most
-  if (await tooManyAuthRequests(EMAIL_WEIGHT)) {
+  if (await tooManyAuthRequests('email')) {
     return { error: t.common.tooManyRequests };
   }
 

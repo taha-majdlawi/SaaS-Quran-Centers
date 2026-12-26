@@ -5,7 +5,8 @@ import { createClient } from '@/lib/supabase/server';
 import { deleteErrorMessage } from '@/lib/db-errors';
 import { logAudit } from '@/lib/audit/log';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { AccountError, provisionStudent } from '@/lib/accounts/provision';
+import { AccountError, isPlatformOwner, provisionStudent } from '@/lib/accounts/provision';
+import { accountCreated, accountFailed, type NewAccountState } from '@/lib/accounts/new-account';
 import { staffStrings } from '@/lib/i18n/server';
 import { nationalIdField } from '@/lib/auth/national-id';
 
@@ -27,7 +28,8 @@ async function clashMessage(error: { code?: string; message: string }) {
   return /national/i.test(error.message) ? S.nationalIdTaken : S.codeTaken;
 }
 
-export async function createStudent(formData: FormData) {
+/** With a password: the new sign-in goes back to the form, which shows it once (NewAccountForm). */
+export async function createStudent(prev: NewAccountState, formData: FormData): Promise<NewAccountState> {
   const orgId = formData.get('orgId') as string;
   const fields = readStudentFields(formData);
   const password = ((formData.get('password') as string) ?? '').trim();
@@ -38,10 +40,10 @@ export async function createStudent(formData: FormData) {
   };
 
   if (!fields.circle_id) {
-    return redirect(`/students/new?error=${encodeURIComponent((await staffStrings()).students.needCircle)}` as never);
+    return accountFailed(prev, (await staffStrings()).students.needCircle);
   }
   if (fields.national_id === undefined && 'national_id' in fields) {
-    return redirect(`/students/new?error=${encodeURIComponent((await staffStrings()).students.nationalIdInvalid)}` as never);
+    return accountFailed(prev, (await staffStrings()).students.nationalIdInvalid);
   }
 
   const supabase = await createClient();
@@ -64,19 +66,17 @@ export async function createStudent(formData: FormData) {
         birthDate: fields.birth_date,
         nationalId: fields.national_id ?? null,
         ...contact,
-      });
-      return redirect(
-        `/students?createdId=${encodeURIComponent(created.loginId)}&createdPassword=${encodeURIComponent(password)}` as never,
-      );
+      }, { owner: await isPlatformOwner(supabase) });
+      return accountCreated(created.loginId, password);
     } catch (e) {
       if (!(e instanceof AccountError)) throw e;
-      return redirect(`/students/new?error=${encodeURIComponent(e.message)}` as never);
+      return accountFailed(prev, e.message);
     }
   }
 
   const { error } = await supabase.from('students_profile').insert({ organization_id: orgId, ...fields, ...contact });
 
-  if (error) return redirect(`/students/new?error=${encodeURIComponent(await clashMessage(error))}` as never);
+  if (error) return accountFailed(prev, await clashMessage(error));
 
   return redirect('/students');
 }

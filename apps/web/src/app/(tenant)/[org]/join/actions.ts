@@ -6,7 +6,6 @@ import { getI18n } from '@/lib/i18n/server';
 import { fmt } from '@/lib/i18n/config';
 import { confirmUrl, isExistingAccount, type PendingSignup } from '@/lib/auth/signup';
 import { tooManyAuthRequests } from '@/lib/auth/throttle';
-import { EMAIL_WEIGHT } from '@/lib/rate-limit';
 
 // Joining a center from an invitation link. The account is always the invited email's (the
 // database refuses any other - 0097): a new password for a new account, the account's own
@@ -35,7 +34,7 @@ export async function signUpAndAcceptInvitation(formData: FormData) {
   const confirm = String(formData.get('confirm') ?? '');
   const { t } = await getI18n();
   // a new account may send a confirmation email
-  if (await tooManyAuthRequests(EMAIL_WEIGHT)) return redirect(err(token, t.common.tooManyRequests));
+  if (await tooManyAuthRequests('email')) return redirect(err(token, t.common.tooManyRequests));
   const inv = await invitation(token);
   if (!inv) return redirect(back(token));
   const email = inv.email;

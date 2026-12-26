@@ -17,12 +17,23 @@ test('a visitor is counted per limit and IP; an unknown IP is not counted', () =
 
 test('without the Cloudflare bindings (next dev, CI) nobody is limited', async () => {
   assert.equal(await overLimit('auth', '203.0.113.9'), false);
-  assert.equal(await overLimit('ai', '203.0.113.9', 4), false);
+  assert.equal(await overLimit('email', '203.0.113.9'), false);
 });
 
 test('every limit has its binding in wrangler.jsonc', () => {
   const wrangler = readFileSync(fileURLToPath(new URL('../../wrangler.jsonc', import.meta.url)), 'utf8');
   for (const name of Object.values(LIMIT_BINDINGS)) assert.ok(wrangler.includes(`"name": "${name}"`), name);
+  // each counts on its own: two bindings with one namespace_id would share a count
+  const ids = [...wrangler.matchAll(/"namespace_id": "(\d+)"/g)].map((m) => m[1]);
+  assert.equal(ids.length, Object.keys(LIMIT_BINDINGS).length);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('a full center on one connection can sign in within the same minute', () => {
+  const wrangler = readFileSync(fileURLToPath(new URL('../../wrangler.jsonc', import.meta.url)), 'utf8');
+  const limit = (name: string) => Number(new RegExp(`"${name}".*"limit": (\\d+)`).exec(wrangler)?.[1]);
+  assert.ok(limit('AUTH_RATE_LIMIT') >= 100);
+  assert.ok(limit('PAGE_RATE_LIMIT') >= limit('AUTH_RATE_LIMIT') * 5);
 });
 
 test('the message matches the dictionaries in every language', () => {

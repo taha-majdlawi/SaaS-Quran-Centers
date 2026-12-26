@@ -7,7 +7,6 @@ import { productUrl } from '@/lib/auth/signup';
 import { getI18n } from '@/lib/i18n/server';
 import { fmt } from '@/lib/i18n/config';
 import { tooManyAuthRequests } from '@/lib/auth/throttle';
-import { EMAIL_WEIGHT } from '@/lib/rate-limit';
 
 export interface AccountState {
   ok?: string;
@@ -24,7 +23,7 @@ const code = (e: unknown) => (e as { code?: string } | null)?.code;
 export async function changeEmail(_prev: AccountState, formData: FormData): Promise<AccountState> {
   const { t } = await getI18n();
   const A = t.staff.myAccount;
-  if (await tooManyAuthRequests(EMAIL_WEIGHT)) return { error: t.common.tooManyRequests };
+  if (await tooManyAuthRequests('email')) return { error: t.common.tooManyRequests };
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
   const supabase = await createClient();
   const {

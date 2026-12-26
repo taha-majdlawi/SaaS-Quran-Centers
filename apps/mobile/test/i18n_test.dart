@@ -17,6 +17,29 @@ void main() {
     expect(fmt('{a} of {b}', {'a': 3}), '3 of {b}');
   });
 
+  // first: the choice made in the next test stays on the shared controller
+  test('the phone\'s language only before a center is known', () async {
+    final c = LocaleController.instance;
+    addTearDown(() => c.setDeviceLanguage(null));
+    var changes = 0;
+    void count() => changes++;
+    c.addListener(count);
+    addTearDown(() => c.removeListener(count));
+
+    c.setDeviceLanguage('en');
+    expect(c.effective, 'en'); // an English phone reads the first screens in English
+    c.setLoginDefault('ar');
+    expect(c.effective, 'ar'); // the center typed decides
+    c.setLoginDefault(null);
+    changes = 0;
+    await c.bindCenter('org-x', (_) async => null);
+    expect(c.effective, 'ar'); // a center with no default stays Arabic, as before
+    expect(changes, 1); // and the screen is told
+    await c.bindCenter(null, (_) async => null);
+    c.setDeviceLanguage('de');
+    expect(c.effective, 'ar'); // a language the app does not speak
+  });
+
   test('the chosen language wins over the center default', () async {
     final c = LocaleController.instance;
     await c.bindCenter('org-a', (_) async => 'en');
