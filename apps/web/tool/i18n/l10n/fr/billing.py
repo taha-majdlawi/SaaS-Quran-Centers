@@ -31,7 +31,8 @@ T = {'method': {'bank_transfer': 'Virement bancaire', 'wallet': 'Portefeuille é
  'capFull': '🌳 Votre jardin est plein : vous avez atteint la limite de l’offre « {plan} » ({max}) — impossible d’en ajouter',
  'capLeft': 'Vous pouvez encore en ajouter {n} sur l’offre « {plan} »',
  'ok': {'submitted': 'Avis de paiement reçu ✓ — votre jardin sera arrosé et l’abonnement activé dès que l’équipe de la plateforme aura confirmé le paiement 💧',
-        'cancelled': 'Avis de paiement annulé'},
+        'cancelled': 'Avis de paiement annulé',
+        'steadfastCancelled': 'Demande retirée'},
  'loadFailed': 'Impossible de charger l’abonnement',
  'heading': 'Abonnement et paiement',
  'currentPlan': 'Offre actuelle',
@@ -80,4 +81,7 @@ T = {'method': {'bank_transfer': 'Virement bancaire', 'wallet': 'Portefeuille é
  'storageFull': 'L’espace est plein : aucun nouveau fichier (enregistrements, images) ne peut être envoyé tant que d’anciens ne sont pas supprimés ou que l’offre n’est pas améliorée.',
  'storageHint': 'Les anciens enregistrements et images de conversation sont supprimés automatiquement selon les durées des réglages du centre.',
  'storageSpace': '{n} de stockage',
+ 'steadfast': {'title': 'La formule Résilience', 'ask': 'Votre centre est dans la bande de Gaza ? Une formule vous est destinée', 'about': 'Gratuite pendant {months} avec toutes les fonctions, puis de petits frais de fonctionnement de {price} par mois qui aident à couvrir les serveurs et à maintenir le service. Jusqu’à {students} élèves et {teachers} enseignants. L’équipe de la plateforme étudie la demande et la réponse arrive dans vos notifications.', 'area': 'Zone', 'choose': 'Choisissez la zone', 'address': 'Adresse du centre', 'addressHint': 'Quartier et rue, nom de la mosquée ou repère le plus proche', 'phone': 'Mobile de contact (WhatsApp)', 'studentsCount': 'Nombre d’élèves', 'teachersCount': 'Nombre d’enseignants', 'note': 'Remarque (facultatif)', 'submit': 'Envoyer la demande', 'sending': 'Envoi...', 'sent': 'Votre demande est arrivée ✓ Nous allons l’étudier ; la réponse arrivera dans vos notifications.', 'pendingTitle': 'Votre demande pour la formule Résilience est à l’étude', 'pendingInfo': 'Envoyée le {date}. La réponse arrivera dans vos notifications.', 'cancel': 'Retirer la demande', 'rejected': 'Votre demande précédente n’a pas été acceptée', 'again': 'Vous pouvez corriger les informations et envoyer une nouvelle demande.', 'free': 'Votre centre profite gratuitement de la formule Résilience jusqu’au {date}', 'freeAfter': 'Ensuite, des frais de fonctionnement de {price} par mois. Si vous ne pouvez pas payer, écrivez-nous : nous étudierons une exonération ou un délai.', 'tagline': 'Pour les centres de la bande de Gaza'},
+ 'steadfastAreas': {'north': 'Nord de Gaza', 'gaza': 'Ville de Gaza', 'middle': 'Zone centrale (Deir al-Balah)', 'khan_younis': 'Khan Younès', 'rafah': 'Rafah', 'other': 'Une autre zone'},
+ 'steadfastMonths': {'one': 'un mois', 'two': 'deux mois', 'many': '{n} mois'},
 }

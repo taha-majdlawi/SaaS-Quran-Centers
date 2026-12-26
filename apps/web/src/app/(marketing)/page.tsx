@@ -8,6 +8,7 @@ import { QuranFont } from '@/components/quran-font';
 import { RevealOnScroll } from '@/components/reveal-on-scroll';
 import { SiteChat } from '@/components/site-chat';
 import { CONTACT } from '@/lib/ai/knowledge';
+import { feeText, getSteadfastOffer, monthsText, visitorCountry } from '@/lib/steadfast/offer';
 import {
   Award,
   BadgeCheck,
@@ -94,7 +95,12 @@ export default async function MarketingHomePage() {
   const m = t.marketing;
   const supabase = await createClient();
   // plans and the live platform counts (0103) together; either failing only hides its section
-  const [plansRes, statsRes] = await Promise.all([supabase.rpc('public_plans'), supabase.rpc('public_platform_stats')]);
+  const fromPalestine = (await visitorCountry()) === 'PS';
+  const [plansRes, statsRes, offer] = await Promise.all([
+    supabase.rpc('public_plans'),
+    supabase.rpc('public_platform_stats'),
+    fromPalestine ? getSteadfastOffer() : null,
+  ]);
   const plans = (plansRes.data ?? []) as PublicPlan[];
   const stats = ((statsRes.data ?? []) as PlatformStats[])[0] ?? null;
   const num = new Intl.NumberFormat('en-US'); // the same digits as the prices and facts
@@ -132,6 +138,13 @@ export default async function MarketingHomePage() {
       <span className="sr-only">{m.heroImageAlt}</span>
       <RevealOnScroll />
       <GrowingTree over />
+      {/* visitors from Palestine see the Gaza plan first (0110); everyone finds it under the prices */}
+      {offer?.open && (
+        <a href="/gaza" className="block bg-brand px-5 py-2.5 text-center text-sm font-semibold leading-6 text-white">
+          {fmt(t.gaza.banner, { months: monthsText(offer.free_months, t.gaza.months), price: feeText(offer) })}{' '}
+          <span className="underline underline-offset-4">{t.gaza.bannerCta}</span>
+        </a>
+      )}
       {/* header */}
       <header className="sticky top-0 z-20 border-b border-black/5 bg-[#FBFAF6]/90 backdrop-blur">
         <div className={`${container} flex items-center justify-between gap-3 py-3`}>
@@ -383,6 +396,9 @@ export default async function MarketingHomePage() {
                   );
                 })}
               </div>
+              <a href="/gaza" className="mt-8 inline-block font-semibold text-brand underline underline-offset-4 hover:no-underline">
+                {t.gaza.pricingLink}
+              </a>
             </div>
           </section>
         )}

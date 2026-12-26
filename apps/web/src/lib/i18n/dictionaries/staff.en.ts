@@ -164,7 +164,7 @@ export const staffEn: typeof staffAr = {
     bannerLink: 'Subscription & payment',
     capFull: '🌳 Your garden is full: you’ve reached the “{plan}” plan’s limit ({max}) — no more can be added',
     capLeft: 'You can add {n} more on the “{plan}” plan',
-    ok: { "submitted": 'Payment notice received ✓ — your garden will be watered and the subscription activated as soon as the platform team confirms the payment 💧', "cancelled": 'Payment notice cancelled' } as Record<string, string>,
+    ok: { "submitted": 'Payment notice received ✓ — your garden will be watered and the subscription activated as soon as the platform team confirms the payment 💧', "cancelled": 'Payment notice cancelled', "steadfastCancelled": 'Request withdrawn' } as Record<string, string>,
     loadFailed: 'Could not load the subscription',
     heading: 'Subscription & payment',
     currentPlan: 'Current plan',
@@ -211,6 +211,9 @@ export const staffEn: typeof staffAr = {
     activeTill: 'active until {date}',
     unlimited: 'No limit on your plan',
     gardenFull: 'The garden is full — {cta}',
+    steadfast: { "title": 'The Steadfastness plan', "ask": 'Is your center in the Gaza Strip? There is a plan for you', "about": 'Free for {months} with every feature, then a small operating fee of {price} a month that helps cover the servers and keep the service running. Up to {students} students and {teachers} teachers. The platform team reviews the request and the answer arrives in your notifications.', "area": 'Area', "choose": 'Choose the area', "address": 'The center’s address', "addressHint": 'Neighborhood and street, the mosque’s name or the nearest landmark', "phone": 'Contact mobile number (WhatsApp)', "studentsCount": 'Number of students', "teachersCount": 'Number of teachers', "note": 'Note (optional)', "submit": 'Send the request', "sending": 'Sending...', "sent": 'Your request arrived ✓ We will review it, and the answer comes in your notifications.', "pendingTitle": 'Your request for the Steadfastness plan is under review', "pendingInfo": 'Sent {date}. The answer comes in your notifications.', "cancel": 'Withdraw the request', "rejected": 'Your previous request was not accepted', "again": 'You can correct the details and send a new request.', "free": 'Your center is on the Steadfastness plan for free until {date}', "freeAfter": 'After that, an operating fee of {price} a month. If you cannot pay it, write to us and we will look into a waiver or more time.', "tagline": 'For centers in the Gaza Strip' } as Record<string, string>,
+    steadfastAreas: { "north": 'North Gaza', "gaza": 'Gaza City', "middle": 'Middle Area (Deir al-Balah)', "khan_younis": 'Khan Younis', "rafah": 'Rafah', "other": 'Another area' } as Record<string, string>,
+    steadfastMonths: { "one": 'one month', "two": 'two months', "many": '{n} months' } as Record<string, string>,
   },
   /** Calendar (admin). */
   cal: {
